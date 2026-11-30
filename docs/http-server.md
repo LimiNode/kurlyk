@@ -82,7 +82,7 @@ disconnect, and stop; this structural split does not add asynchronous replies.
 ## Backend framing requirement
 
 The pinned backend is the [LimiNode Simple-Web-Server corrective](https://github.com/LimiNode/Simple-Web-Server/pull/1)
-at `cb06136558df59c4ee0a4ada301a7027949add2a`, based on the accepted
+at `eff07fe0231add191e8433af38775153b958e426`, based on the accepted
 fork pin `27b36fe36801a40abe3401aaa9b8f0d63fe271c1`. It validates the complete chunk-size
 token and extensions, checks every chunk-data CRLF across fragmented reads,
 and rejects chunk sizes exceeding remaining buffer capacity without overflow.
