@@ -47,9 +47,28 @@ CMake can automatically download missing dependencies. Availability depends on t
 | Dependency | MinGW (Shared) | MinGW (Static) | MSVC (Shared) | MSVC (Static) | macOS (system/Homebrew) |
 |------------|---------------|---------------|---------------|---------------|-------------------------|
 | OpenSSL    | yes           | yes           | yes           | yes           | yes                     |
-| curl       | yes           | yes           | yes           | no            | yes                     |
+| curl       | yes           | no            | no            | no            | yes                     |
 
 Asio and Simple-WebSocket-Server are header-only and work for all build variants.
+
+The MSVC curl fallback fails closed before downloading: the pinned MinGW
+`.dll.a` artifact is not a verified MSVC import library. Provide a native
+`CURL::libcurl` target or an MSVC package discoverable by `find_package(CURL)`.
+This applies to shared and static builds, with downloads enabled or disabled.
+
+An existing `simple_web_server` target keeps precedence over local/remote
+sources, but its transitive usage requirements are validated first. The
+integration loader requires an include root exposing `server_http.hpp`.
+Standalone mode requires effective `ASIO_STANDALONE` and forbids Boost target
+dependencies; Boost mode forbids `ASIO_STANDALONE`. Plain target dependencies,
+aliases and build-interface include paths are supported. Unevaluated dependency
+generator expressions fail closed rather than silently selecting a backend.
+
+Run the deterministic configuration fixtures (no compiler or network required):
+
+```bash
+cmake -DKURLYK_SOURCE_DIR="$PWD" -DKURLYK_TEST_BUILD_DIR="$PWD/build/provider-contracts" -P tests/flat/check_provider_contracts.cmake
+```
 
 ### CMake fallback options
 
@@ -62,6 +81,8 @@ Asio and Simple-WebSocket-Server are header-only and work for all build variants
 | `KURLYK_OPENSSL_SHARED` | Loads OpenSSL as a shared library when fallback is enabled. |
 | `KURLYK_CURL_SHARED` | Loads libcurl as a shared library when fallback is enabled. |
 | `KURLYK_BUILD_EXAMPLES` | Builds all targets from the `examples/` directory. |
+| `KURLYK_ALLOW_DOWNLOADS` | Allows pinned remote fallbacks (default `ON`); set `OFF` for fail-closed offline configuration. |
+| `KURLYK_SIMPLE_WEB_SERVER_SOURCE_DIR` | Uses a local HTTP-server checkout when no `simple_web_server` target exists. |
 
 ## Testing
 
