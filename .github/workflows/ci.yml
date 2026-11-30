@@ -456,11 +456,11 @@ jobs:
           test -f build-${{ matrix.suite }}/_deps/openssl_dep-src/bin/libssl-3-x64.dll
           test -f build-${{ matrix.suite }}/_deps/openssl_dep-src/bin/libcrypto-3-x64.dll
 
-      - name: Configure MSVC integration
+      - name: Verify unsupported MSVC curl fallback fails closed
         if: matrix.suite == 'msvc-integration'
         shell: pwsh
         run: |
-          cmake -S tests/integration `
+          $output = & cmake -S tests/integration `
                 -B build-${{ matrix.suite }} `
                 -G "${{ matrix.generator }}" `
                 -DKURLYK_USE_FALLBACK_OPENSSL=ON `
@@ -473,26 +473,21 @@ jobs:
                 -DCMAKE_BUILD_TYPE=Release `
                 -DCMAKE_CXX_STANDARD=17 `
                 -DCMAKE_CXX_STANDARD_REQUIRED=ON `
-                -Wno-dev
+                -Wno-dev 2>&1 | Tee-Object build-${{ matrix.suite }}-configure.log
+          if ($LASTEXITCODE -eq 0) { throw 'Unsupported MSVC curl fallback unexpectedly configured' }
+          if (-not ($output -match 'MSVC libcurl fallback is unavailable')) {
+            throw 'MSVC fallback failed for an unexpected reason'
+          }
 
       - name: Build MinGW integration
         if: matrix.suite == 'mingw-integration'
         shell: msys2 {0}
         run: cmake --build build-${{ matrix.suite }}
 
-      - name: Build MSVC integration
-        if: matrix.suite == 'msvc-integration'
-        run: cmake --build build-${{ matrix.suite }} --config Release
-
       - name: Run MinGW integration suite
         if: matrix.suite == 'mingw-integration'
         shell: msys2 {0}
         run: ctest --test-dir build-${{ matrix.suite }} --output-on-failure
-
-      - name: Run MSVC integration suite
-        if: matrix.suite == 'msvc-integration'
-        shell: pwsh
-        run: ctest --test-dir build-${{ matrix.suite }} -C Release --output-on-failure
 
       - name: Upload logs
         if: failure()
