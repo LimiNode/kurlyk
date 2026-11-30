@@ -225,3 +225,7 @@ OpenSSL, and Simple-WebSocket-Server package discovery disabled, and rejects
 unexpected client targets during configuration. Mixed-case transfer-coding
 regressions verify decoded body bytes and rejection without handler dispatch
 for unsupported coding chains.
+The installed `http_server` component also validates a parent-provided
+Simple-Web-Server target before exporting it; an Asio backend mismatch or an
+unresolvable header layout fails during package configuration rather than at
+consumer compilation.

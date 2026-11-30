@@ -65,6 +65,19 @@ jobs:
           -DCMAKE_DISABLE_FIND_PACKAGE_SimpleWebSocketServer=TRUE
       - run: cmake --build build/consumer-http-only
       - run: ctest --test-dir build/consumer-http-only --output-on-failure
+      - name: Reject an incompatible installed HTTP provider
+        shell: bash
+        run: |
+          if cmake -S tests/http_server/installed -B build/consumer-http-mismatch -G Ninja \
+            -DCMAKE_PREFIX_PATH="${{ github.workspace }}/build/stage" \
+            -DKURLYK_ASIO_INCLUDE_DIR="${{ github.workspace }}/external/asio/include" \
+            -DKURLYK_TEST_SIMPLE_WEB_SERVER_SOURCE_DIR="${{ github.workspace }}/external/Simple-Web-Server" \
+            -DKURLYK_TEST_HTTP_ONLY=ON -DKURLYK_TEST_PROVIDER_MISMATCH=ON \
+            > build/consumer-http-mismatch.log 2>&1; then
+            echo "Incompatible provider unexpectedly configured"
+            exit 1
+          fi
+          grep -q "backend mismatch" build/consumer-http-mismatch.log
   sanitizers:
     runs-on: ubuntu-latest
     steps:
