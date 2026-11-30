@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ main, stable, wip/raw-development ]
+    branches: [ main, stable, wip/raw-development, refactor/http-server-boundaries ]
   pull_request:
     branches: [ main, fix/http-response-body-limit, fix/flat-dependency-resolution, feat/http-server-foundation ]
 

@@ -5,6 +5,16 @@ standalone `<kurlyk/http_server.hpp>` entry point. The option defaults to OFF;
 `kurlyk.hpp` does not include the server, and the server target does not link
 `HttpClient`, `WebSocketClient`, or `NetworkWorker`.
 
+Installed listener-only consumers use
+`find_package(kurlyk CONFIG REQUIRED COMPONENTS http_server)` and link
+`kurlyk::http_server`. This resolves only Threads, standalone Asio (or Boost.Asio
+for a Boost-mode package), and Simple-Web-Server. It does not resolve CURL,
+OpenSSL, or Simple-WebSocket-Server. Use `COMPONENTS client http_server` to load
+both targets. A lookup without components retains the legacy client package
+and also exposes the listener when it was installed. These component boundaries
+apply to installed consumers; configuring the source project still resolves the
+existing client target and its dependencies.
+
 This foundation is plain HTTP for loopback/private deployment. Public HTTPS,
 TLS configuration, Telegram authentication and acknowledgements belong to
 separate adapters/deployment work. It does not register webhooks, parse
@@ -205,3 +215,6 @@ CI also repeats that consumer with
 `KURLYK_TEST_SIMPLE_WEB_SERVER_SOURCE_DIR=/path/to/Simple-Web-Server`, providing
 a flat `simple_web_server` parent target before package discovery. This covers
 both branches of the generated installed header-layout bridge.
+The `KURLYK_TEST_HTTP_ONLY=ON` fixture repeats the listener tests with CURL,
+OpenSSL, and Simple-WebSocket-Server package discovery disabled, and rejects
+unexpected client targets during configuration.
