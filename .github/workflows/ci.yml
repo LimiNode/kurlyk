@@ -478,6 +478,7 @@ jobs:
           if (-not ($output -match 'MSVC libcurl fallback is unavailable')) {
             throw 'MSVC fallback failed for an unexpected reason'
           }
+          exit 0
 
       - name: Build MinGW integration
         if: matrix.suite == 'mingw-integration'
