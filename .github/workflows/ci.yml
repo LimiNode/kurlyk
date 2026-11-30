@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main, stable, wip/raw-development ]
   pull_request:
-    branches: [ main, fix/http-response-body-limit, fix/flat-dependency-resolution ]
+    branches: [ main, fix/http-response-body-limit, fix/flat-dependency-resolution, feat/http-server-foundation ]
 
 jobs:
   flat-offline:
