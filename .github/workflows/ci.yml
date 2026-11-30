@@ -32,6 +32,11 @@ jobs:
           cmake -DKURLYK_SOURCE_DIR="$PWD/build/flat-source" \
             -DKURLYK_TEST_BUILD_DIR="$PWD/build/offline-failures" \
             -P tests/flat/check_offline_failures.cmake
+      - name: Verify parent provider and unsupported MSVC fallback contracts
+        run: >-
+          cmake -DKURLYK_SOURCE_DIR="$PWD"
+          -DKURLYK_TEST_BUILD_DIR="$PWD/build/provider-contracts"
+          -P tests/flat/check_provider_contracts.cmake
       - name: Configure parent-provided targets without downloads
         run: |
           cmake -S tests/flat -B build/flat-${{ matrix.std }} -G Ninja \
