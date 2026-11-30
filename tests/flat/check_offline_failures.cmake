@@ -16,7 +16,12 @@ foreach(loader IN ITEMS load_asio load_simple_ws_server load_simple_web_server
         "-DKURLYK_TEST_LOADER=${loader}"
         ${configure_args}
         RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
-    if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "KURLYK_ALLOW_DOWNLOADS=OFF")
+    if(loader STREQUAL "load_curl_msvc")
+        set(expected "MSVC libcurl fallback is unavailable")
+    else()
+        set(expected "KURLYK_ALLOW_DOWNLOADS=OFF")
+    endif()
+    if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "${expected}")
         message(FATAL_ERROR "${loader} did not reject missing offline dependency: ${output}${error}")
     endif()
     if(EXISTS "${KURLYK_TEST_BUILD_DIR}/${loader}/_deps")
