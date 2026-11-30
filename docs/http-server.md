@@ -13,8 +13,8 @@ Telegram JSON, persist an inbox, or promise crash durability.
 ## Backend framing requirement
 
 The pinned backend is the [LimiNode Simple-Web-Server corrective](https://github.com/LimiNode/Simple-Web-Server/pull/1)
-at `f74866e83ae103cc6b40bb9f9f07d30e8ac09c28`, based on upstream
-`546895a93a29062bb178367b46c7afb72da9881e`. It validates the complete chunk-size
+at the accepted fork merge `27b36fe36801a40abe3401aaa9b8f0d63fe271c1`, which
+includes corrective `f74866e83ae103cc6b40bb9f9f07d30e8ac09c28`. It validates the complete chunk-size
 token and extensions, checks every chunk-data CRLF across fragmented reads,
 and rejects chunk sizes exceeding remaining buffer capacity without overflow.
 The previous upstream pin accepted malformed chunk sizes and delimiters; a
