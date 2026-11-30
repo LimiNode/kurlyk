@@ -89,6 +89,11 @@ and rejects chunk sizes exceeding remaining buffer capacity without overflow.
 The previous upstream pin accepted malformed chunk sizes and delimiters; a
 receive-byte limit alone does not validate HTTP framing.
 
+The adapter compares the single supported `chunked` transfer-coding token
+without regard to ASCII case. Coding chains, duplicate framing fields, and
+`Content-Length` combined with `Transfer-Encoding` remain rejected. The selected
+backend must apply the same case-insensitive comparison before decoding chunks.
+
 Only an empty trailer section is supported: after the zero-size chunk, the
 backend requires the final CRLF. Nonempty trailers and malformed/truncated
 terminators are rejected before an application handler is called. Valid token,
@@ -217,4 +222,6 @@ a flat `simple_web_server` parent target before package discovery. This covers
 both branches of the generated installed header-layout bridge.
 The `KURLYK_TEST_HTTP_ONLY=ON` fixture repeats the listener tests with CURL,
 OpenSSL, and Simple-WebSocket-Server package discovery disabled, and rejects
-unexpected client targets during configuration.
+unexpected client targets during configuration. Mixed-case transfer-coding
+regressions verify decoded body bytes and rejection without handler dispatch
+for unsupported coding chains.

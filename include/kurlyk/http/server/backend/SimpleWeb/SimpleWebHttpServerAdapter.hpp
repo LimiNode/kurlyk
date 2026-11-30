@@ -75,7 +75,8 @@ public:
                     valid_framing = valid_framing && !length->second.empty() &&
                         length->second.find_first_not_of("0123456789") == std::string::npos && encoding == input->header.end();
                 }
-                if (encoding != input->header.end()) valid_framing = valid_framing && encoding->second == "chunked";
+                if (encoding != input->header.end())
+                    valid_framing = valid_framing && http_server_header_equal(encoding->second, "chunked");
                 if (!valid_framing) response.status = 400;
                 else {
                     HttpServerRequest request;
