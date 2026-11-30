@@ -47,11 +47,12 @@ std::string round_trip(unsigned short port, const std::string& request) {
     send(socket, request);
     return read_closed(socket);
 }
-std::string chunked_round_trip(unsigned short port, const std::vector<std::string>& fragments, bool finish_input = false) {
+std::string chunked_round_trip(unsigned short port, const std::vector<std::string>& fragments,
+                              bool finish_input = false, const char* encoding = "chunked") {
     SimpleWeb::io_context io;
     Socket socket = connect(io, port);
     socket.set_option(net::ip::tcp::no_delay(true));
-    send(socket, "POST /echo HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n");
+    send(socket, std::string("POST /echo HTTP/1.1\r\nTransfer-Encoding: ") + encoding + "\r\n\r\n");
     for (const auto& fragment : fragments) {
         SimpleWeb::error_code error;
         net::write(socket, net::buffer(fragment), error);
@@ -249,6 +250,34 @@ void chunked_grammar() {
     server.request_stop();
     runner.join();
 }
+void transfer_encoding_case() {
+    kurlyk::HttpServerConfig config;
+    kurlyk::HttpServer server(config);
+    std::atomic<int> calls{0};
+    server.set_handler("POST", "/echo", [&calls](kurlyk::HttpServerRequest request) {
+        ++calls;
+        return echo(std::move(request));
+    });
+    const auto port = server.start();
+    std::thread runner([&server] { server.run(); });
+    for (const char* encoding : {"chunked", "Chunked", "CHUNKED", "cHuNkEd"}) {
+        std::cout << "Accept transfer coding: " << encoding << std::endl;
+        const auto response = chunked_round_trip(port,
+            {"1\r\na\r\n", "2\r\nbc\r\n", "0\r\n\r\n"}, false, encoding);
+        CHECK(response.find("HTTP/1.1 200 ") == 0);
+        CHECK(response_body(response) == "abc");
+    }
+    CHECK(calls.load() == 4);
+    for (const char* encoding : {"Chunkedx", "gzip, Chunked", "Chunked, gzip"}) {
+        const auto response = chunked_round_trip(port, {"1\r\nx\r\n0\r\n\r\n"}, false, encoding);
+        CHECK(response.find("HTTP/1.1 200 ") == std::string::npos);
+        CHECK(calls.load() == 4);
+    }
+    CHECK(round_trip(port, "POST /echo HTTP/1.1\r\nContent-Length: 0\r\nTransfer-Encoding: Chunked\r\n\r\n").find("400") != std::string::npos);
+    CHECK(calls.load() == 4);
+    server.request_stop();
+    runner.join();
+}
 void request_bounds() {
     kurlyk::HttpServerConfig config;
     config.max_request_bytes = 256;
@@ -416,6 +445,8 @@ int main(int argc, char** argv) {
         if (selected == "read-boundary") exact_receive_boundary();
         else if (selected == "status-wire") response_status_wire();
         else if (selected == "header-bytes") response_header_bytes();
+        else if (selected == "transfer-encoding") transfer_encoding_case();
+        else if (selected == "reentrant-destruction") reentrant_destruction();
         else CHECK(false && "unknown regression selection");
         return 0;
     }
@@ -424,6 +455,7 @@ int main(int argc, char** argv) {
     response_status_wire();
     response_header_bytes();
     chunked_grammar();
+    transfer_encoding_case();
     request_bounds();
     overload_and_stop();
     reentrant_destruction();

@@ -175,7 +175,7 @@ foreach(public_header IN LISTS KURLYK_PUBLIC_HEADERS)
     if(public_header STREQUAL
             "${CMAKE_CURRENT_SOURCE_DIR}/include/kurlyk/detail/simple_websocket_server_client.hpp" OR
        public_header STREQUAL
-            "${CMAKE_CURRENT_SOURCE_DIR}/include/kurlyk/detail/simple_web_server.hpp")
+            "${CMAKE_CURRENT_SOURCE_DIR}/include/kurlyk/http/server/backend/SimpleWeb/headers.hpp")
         continue()
     endif()
     file(RELATIVE_PATH public_header_relative
@@ -230,6 +230,9 @@ if(EXISTS "${KURLYK_SIMPLE_WS_HEADERS_DIR}/client_ws.hpp")
 endif()
 
 set(KURLYK_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/kurlyk")
+install(FILES cmake/deps/simple_web_server.cmake
+    DESTINATION "${KURLYK_INSTALL_CMAKEDIR}"
+    RENAME kurlykValidateHttpProvider.cmake)
 
 install(EXPORT kurlykTargets
     FILE kurlykTargets.cmake

@@ -24,7 +24,11 @@ get_target_property(server_links kurlyk_http_server INTERFACE_LINK_LIBRARIES)
 list(REMOVE_ITEM server_links simple_web_server)
 list(APPEND server_links kurlyk_package_http_server)
 set_property(TARGET kurlyk_http_server PROPERTY INTERFACE_LINK_LIBRARIES "${server_links}")
-install(TARGETS kurlyk_http_server EXPORT kurlykTargets)
+install(TARGETS kurlyk_http_server EXPORT kurlykHttpServerTargets)
+install(EXPORT kurlykHttpServerTargets
+    FILE kurlykHttpServerTargets.cmake
+    NAMESPACE kurlyk::
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/kurlyk")
 
 set(server_source "${KURLYK_SIMPLE_WEB_SERVER_SOURCE_DIR}")
 if(NOT server_source)
@@ -43,6 +47,6 @@ if(EXISTS "${server_source}/server_http.hpp")
         RENAME Simple-Web-Server-LICENSE)
 endif()
 configure_file(cmake/simple_web_server.hpp.in
-    "${CMAKE_CURRENT_BINARY_DIR}/generated/kurlyk/detail/simple_web_server.hpp" @ONLY)
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/generated/kurlyk/detail/simple_web_server.hpp"
-    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/kurlyk/detail")
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/kurlyk/http/server/backend/SimpleWeb/headers.hpp" @ONLY)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/generated/kurlyk/http/server/backend/SimpleWeb/headers.hpp"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/kurlyk/http/server/backend/SimpleWeb")
