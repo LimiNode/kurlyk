@@ -230,6 +230,9 @@ if(EXISTS "${KURLYK_SIMPLE_WS_HEADERS_DIR}/client_ws.hpp")
 endif()
 
 set(KURLYK_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/kurlyk")
+install(FILES cmake/deps/simple_web_server.cmake
+    DESTINATION "${KURLYK_INSTALL_CMAKEDIR}"
+    RENAME kurlykValidateHttpProvider.cmake)
 
 install(EXPORT kurlykTargets
     FILE kurlykTargets.cmake
