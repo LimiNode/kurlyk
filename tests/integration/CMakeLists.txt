@@ -6,6 +6,7 @@ enable_testing()
 
 #test options
 option(KURLYK_TEST_PRELOAD_DEPS "Preload deps before adding kurlyk lib" OFF)
+option(KURLYK_TEST_PROVE_PINNED_CURL "Verify the loaded Windows curl snapshot in the HTTP test" OFF)
 
 add_executable(integr_test
 	get_singletons_a.cpp
@@ -162,6 +163,9 @@ target_compile_features(http_client_auth_provider_test PRIVATE cxx_std_17)
 target_compile_features(sequential_rate_limit_test PRIVATE cxx_std_17)
 target_compile_features(rate_limit_partition_test PRIVATE cxx_std_17)
 target_compile_features(http_local_test PRIVATE cxx_std_17)
+if(KURLYK_TEST_PROVE_PINNED_CURL)
+    target_compile_definitions(http_local_test PRIVATE KURLYK_TEST_PROVE_PINNED_CURL=1)
+endif()
 target_compile_features(http_retry_streaming_test PRIVATE cxx_std_17)
 target_compile_features(http_response_body_limit_test PRIVATE cxx_std_11)
 target_compile_features(http_client_destructor_test PRIVATE cxx_std_17)

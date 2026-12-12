@@ -1,7 +1,0 @@
-function(load_curl target)
-    if(TARGET CURL::libcurl)
-        target_link_libraries(${target} INTERFACE CURL::libcurl)
-        return()
-    endif()
-    message(FATAL_ERROR "MSVC libcurl fallback is unavailable: the pinned artifact exposes a MinGW .dll.a import library, not an MSVC .lib. Provide a tested CURL::libcurl target or install a native MSVC package.")
-endfunction()

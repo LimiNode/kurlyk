@@ -9,18 +9,14 @@ if(CMAKE_GENERATOR)
     list(APPEND configure_args -G "${CMAKE_GENERATOR}")
 endif()
 foreach(loader IN ITEMS load_asio load_simple_ws_server load_simple_web_server
-        load_curl_mingw load_curl_msvc load_openssl_mingw load_openssl_msvc)
+        load_curl_windows load_openssl_mingw load_openssl_msvc)
     execute_process(COMMAND "${CMAKE_COMMAND}"
         -S "${KURLYK_SOURCE_DIR}/tests/flat/offline_failure"
         -B "${KURLYK_TEST_BUILD_DIR}/${loader}"
         "-DKURLYK_TEST_LOADER=${loader}"
         ${configure_args}
         RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
-    if(loader STREQUAL "load_curl_msvc")
-        set(expected "MSVC libcurl fallback is unavailable")
-    else()
-        set(expected "KURLYK_ALLOW_DOWNLOADS=OFF")
-    endif()
+    set(expected "KURLYK_ALLOW_DOWNLOADS=OFF")
     if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "${expected}")
         message(FATAL_ERROR "${loader} did not reject missing offline dependency: ${output}${error}")
     endif()
@@ -28,4 +24,4 @@ foreach(loader IN ITEMS load_asio load_simple_ws_server load_simple_web_server
         message(FATAL_ERROR "${loader} attempted dependency population")
     endif()
 endforeach()
-message(STATUS "All seven missing-dependency loaders rejected offline configuration")
+message(STATUS "All six missing-dependency loaders rejected offline configuration")
