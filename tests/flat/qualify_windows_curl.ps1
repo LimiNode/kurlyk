@@ -18,6 +18,8 @@ New-Item -ItemType Directory -Path "$Work/source" | Out-Null
 function Invoke-Checked {
     $Program = $args[0]
     $Arguments = $args[1..($args.Count - 1)]
+    # Windows PowerShell can surface a native warning on stderr as an error record.
+    $ErrorActionPreference = 'Continue'
     & $Program @Arguments
     if ($LASTEXITCODE -ne 0) {
         throw "$Program exited $LASTEXITCODE"
