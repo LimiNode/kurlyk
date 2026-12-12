@@ -1,5 +1,6 @@
 #define KURLYK_AUTO_INIT 0
 #include <kurlyk.hpp>
+#include "pending_loopback.hpp"
 
 #include <atomic>
 #include <iostream>
@@ -17,6 +18,7 @@ std::unique_ptr<kurlyk::HttpRequest> make_sequential_request(
         const kurlyk::HttpRateLimitHandlePtr& limit,
         uint64_t request_id,
         uint64_t group_id,
+        const std::string& host,
         const std::string& path) {
 #if __cplusplus >= 201402L
     auto request = std::make_unique<kurlyk::HttpRequest>();
@@ -26,7 +28,7 @@ std::unique_ptr<kurlyk::HttpRequest> make_sequential_request(
     request->request_id = request_id;
     request->group_id = group_id;
     request->method = "GET";
-    request->set_url("http://127.0.0.1", path);
+    request->set_url(host, path);
     request->specific_rate_limit = limit;
     return request;
 }
@@ -34,6 +36,8 @@ std::unique_ptr<kurlyk::HttpRequest> make_sequential_request(
 } // namespace
 
 int main() {
+    const test::PendingLoopback listener;
+    const auto host = listener.url();
     kurlyk::init(false);
 
     const uint64_t request_id_1 = kurlyk::generate_request_id();
@@ -49,7 +53,7 @@ int main() {
 
     // Submit first request — it should be allowed through immediately.
     require(kurlyk::submit_http_request(
-        make_sequential_request(limit, request_id_1, group_id_1, "/first"),
+        make_sequential_request(limit, request_id_1, group_id_1, host, "/first"),
         [&first_callback_count, &first_status](kurlyk::HttpResponsePtr response) {
             first_status = response ? response->status_code : 0;
             ++first_callback_count;
@@ -57,7 +61,7 @@ int main() {
 
     // Submit second request — it must remain blocked because the first is still in-flight.
     require(kurlyk::submit_http_request(
-        make_sequential_request(limit, request_id_2, group_id_2, "/second"),
+        make_sequential_request(limit, request_id_2, group_id_2, host, "/second"),
         [&second_callback_count, &second_status](kurlyk::HttpResponsePtr response) {
             second_status = response ? response->status_code : 0;
             ++second_callback_count;
@@ -82,7 +86,7 @@ int main() {
     // The sequential lock is now released; the second request can start.
     kurlyk::process();
     require(second_callback_count.load() == 0,
-            "Second request callback must not fire yet (connection refused, needs deinit cleanup)");
+            "Second request must remain active until shutdown cleanup");
 
     // Clean up — deinit delivers the final callback for the second request.
     kurlyk::deinit();

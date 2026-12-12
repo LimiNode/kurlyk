@@ -1,5 +1,6 @@
 #define KURLYK_AUTO_INIT 0
 #include <kurlyk.hpp>
+#include "pending_loopback.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -20,6 +21,7 @@ std::unique_ptr<kurlyk::HttpRequest> make_limited_request(
         const kurlyk::HttpRateLimitHandlePtr& limit,
         uint64_t request_id,
         uint64_t group_id,
+        const std::string& host,
         const std::string& path) {
 #if __cplusplus >= 201402L
     auto request = std::make_unique<kurlyk::HttpRequest>();
@@ -29,7 +31,7 @@ std::unique_ptr<kurlyk::HttpRequest> make_limited_request(
     request->request_id = request_id;
     request->group_id = group_id;
     request->method = "GET";
-    request->set_url("http://127.0.0.1", path);
+    request->set_url(host, path);
     request->specific_rate_limit = limit;
     return request;
 }
@@ -37,6 +39,8 @@ std::unique_ptr<kurlyk::HttpRequest> make_limited_request(
 } // namespace
 
 int main() {
+    const test::PendingLoopback listener;
+    const auto host = listener.url();
     kurlyk::init(false);
 
     const uint64_t request_id_a = kurlyk::generate_request_id();
@@ -57,16 +61,16 @@ int main() {
     };
 
     require(kurlyk::submit_http_request(
-        make_limited_request(limit, request_id_a, group_id, "/request-a"),
+        make_limited_request(limit, request_id_a, group_id, host, "/request-a"),
         collect_status).accepted, "Request A was unexpectedly rejected");
     require(kurlyk::submit_http_request(
-        make_limited_request(limit, request_id_b, group_id, "/request-b"),
+        make_limited_request(limit, request_id_b, group_id, host, "/request-b"),
         collect_status).accepted, "Request B was unexpectedly rejected");
     require(kurlyk::submit_http_request(
-        make_limited_request(limit, request_id_c, other_group_id, "/request-c"),
+        make_limited_request(limit, request_id_c, other_group_id, host, "/request-c"),
         collect_status).accepted, "Request C was unexpectedly rejected");
     require(kurlyk::submit_http_request(
-        make_limited_request(limit, request_id_d, 0, "/request-d"),
+        make_limited_request(limit, request_id_d, 0, host, "/request-d"),
         collect_status).accepted, "Request D was unexpectedly rejected");
 
     bool cancel_zero_done = false;

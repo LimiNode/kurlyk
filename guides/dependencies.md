@@ -36,8 +36,8 @@ when the parent provides the used dependencies.
 
 Set `KURLYK_ALLOW_DOWNLOADS=OFF` for an offline configure. Missing dependencies
 then fail with an actionable error instead of downloading. The default `ON`
-preserves standalone fallback behavior; remote fallbacks use pinned commits,
-including Simple-Web-Server `546895a93a29062bb178367b46c7afb72da9881e`.
+preserves standalone fallback behavior. The [HTTP provider loader](../cmake/deps/fallbacks/load_simple_web_server.cmake)
+records the pinned Simple-Web-Server commit for this branch.
 Offline mode does not acquire or initialize dependencies: provide their targets,
 installed packages, or local checkouts beforehand.
 
