@@ -72,6 +72,8 @@ if(KURLYK_TEST_INSTALLED)
         include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/copy_runtime_dlls.cmake")
         copy_runtime_dlls(flat_installed_consumer)
         add_executable(flat_installed_http ../integration/http_local_main.cpp)
+        # Avoid Windows installer detection on the MinGW test executable.
+        set_target_properties(flat_installed_http PROPERTIES OUTPUT_NAME flat_http_consumer)
         target_link_libraries(flat_installed_http PRIVATE kurlyk::kurlyk simple_web_server)
         target_compile_definitions(flat_installed_http PRIVATE KURLYK_TEST_PROVE_PINNED_CURL=1)
         copy_runtime_dlls(flat_installed_http)
