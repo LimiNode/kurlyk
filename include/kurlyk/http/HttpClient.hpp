@@ -434,6 +434,12 @@ namespace kurlyk {
             m_request.proxy_tunnel = value;
         }
 
+        /// \brief Use a direct connection for subsequently created HTTP requests.
+        /// \param value True disables explicit and environment proxies. False restores normal proxy selection.
+        void set_direct_connection(bool value) {
+            m_request.direct_connection = value;
+        }
+
         /// \brief Configures whether to send only the HTTP headers (HEAD request).
         /// \param value If true, the request will not download the response body (uses CURLOPT_NOBODY internally).
         /// Useful for measuring latency or checking resource availability without downloading content.

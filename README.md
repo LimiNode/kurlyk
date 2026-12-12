@@ -199,6 +199,11 @@ int main() {
 }
 ```
 
+`HttpClient::set_direct_connection(true)` sends subsequent requests directly to
+their origin even when a proxy is configured on the client or in the
+environment. Pass `false` to restore normal proxy selection. For a manually
+constructed request, set `HttpRequest::direct_connection`.
+
 ### Proxy checks
 
 `ProxyChecker` checks a passive `ProxyConfig` with one asynchronous `HEAD` request through the proxy. The test URL is configurable and defaults to `https://example.com/`; use an endpoint you control when reproducible availability checks matter. Redirect following and proxy tunneling are disabled by default so that a probe measures one endpoint through a regular HTTP proxy. `options.proxy_tunnel = true` forces HTTP CONNECT tunneling; HTTPS requests through an HTTP proxy may use CONNECT automatically even when this option is false. For an HTTPS endpoint signed by a private CA, set `options.ca_file` to the CA bundle path. The checker disables retries and does not download the response body, matching the lightweight availability probe used for host discovery.
