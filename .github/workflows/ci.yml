@@ -32,7 +32,7 @@ jobs:
           cmake -DKURLYK_SOURCE_DIR="$PWD/build/flat-source" \
             -DKURLYK_TEST_BUILD_DIR="$PWD/build/offline-failures" \
             -P tests/flat/check_offline_failures.cmake
-      - name: Verify parent provider and unsupported MSVC fallback contracts
+      - name: Verify parent providers and unsupported curl fallback profiles
         run: >-
           cmake -DKURLYK_SOURCE_DIR="$PWD"
           -DKURLYK_TEST_BUILD_DIR="$PWD/build/provider-contracts"
@@ -441,6 +441,7 @@ jobs:
                 -DKURLYK_TEST_PRELOAD_DEPS=${{ matrix.preload_deps }} \
                 -DKURLYK_OPENSSL_SHARED=${{ matrix.openssl_shared }} \
                 -DKURLYK_CURL_SHARED=${{ matrix.curl_shared }} \
+                -DKURLYK_TEST_PROVE_PINNED_CURL=ON \
                 -DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL=TRUE \
                 -DCMAKE_DISABLE_FIND_PACKAGE_CURL=TRUE \
                 -DCMAKE_CXX_STANDARD=17 \
@@ -456,11 +457,16 @@ jobs:
           test -f build-${{ matrix.suite }}/_deps/openssl_dep-src/bin/libssl-3-x64.dll
           test -f build-${{ matrix.suite }}/_deps/openssl_dep-src/bin/libcrypto-3-x64.dll
 
-      - name: Verify unsupported MSVC curl fallback fails closed
+      - name: Expose the MinGW toolchain to PowerShell steps
+        if: matrix.suite == 'mingw-integration'
+        shell: msys2 {0}
+        run: cygpath -w /ucrt64/bin >> "$GITHUB_PATH"
+
+      - name: Configure MSVC integration
         if: matrix.suite == 'msvc-integration'
         shell: pwsh
         run: |
-          $output = & cmake -S tests/integration `
+          cmake -S tests/integration `
                 -B build-${{ matrix.suite }} `
                 -G "${{ matrix.generator }}" `
                 -DKURLYK_USE_FALLBACK_OPENSSL=ON `
@@ -470,25 +476,40 @@ jobs:
                 -DKURLYK_TEST_PRELOAD_DEPS=${{ matrix.preload_deps }} `
                 -DKURLYK_OPENSSL_SHARED=${{ matrix.openssl_shared }} `
                 -DKURLYK_CURL_SHARED=${{ matrix.curl_shared }} `
+                -DKURLYK_TEST_PROVE_PINNED_CURL=ON `
+                -DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL=TRUE `
+                -DCMAKE_DISABLE_FIND_PACKAGE_CURL=TRUE `
                 -DCMAKE_BUILD_TYPE=Release `
                 -DCMAKE_CXX_STANDARD=17 `
                 -DCMAKE_CXX_STANDARD_REQUIRED=ON `
-                -Wno-dev 2>&1 | Tee-Object build-${{ matrix.suite }}-configure.log
-          if ($LASTEXITCODE -eq 0) { throw 'Unsupported MSVC curl fallback unexpectedly configured' }
-          if (-not ($output -match 'MSVC libcurl fallback is unavailable')) {
-            throw 'MSVC fallback failed for an unexpected reason'
-          }
-          exit 0
+                -Wno-dev
 
       - name: Build MinGW integration
         if: matrix.suite == 'mingw-integration'
         shell: msys2 {0}
         run: cmake --build build-${{ matrix.suite }}
 
+      - name: Build MSVC integration
+        if: matrix.suite == 'msvc-integration'
+        run: cmake --build build-${{ matrix.suite }} --config Release
+
       - name: Run MinGW integration suite
         if: matrix.suite == 'mingw-integration'
         shell: msys2 {0}
-        run: ctest --test-dir build-${{ matrix.suite }} --output-on-failure
+        run: ctest --test-dir build-${{ matrix.suite }} --output-on-failure --no-tests=error
+
+      - name: Run MSVC integration suite
+        if: matrix.suite == 'msvc-integration'
+        shell: pwsh
+        run: ctest --test-dir build-${{ matrix.suite }} -C Release --output-on-failure --no-tests=error
+
+      - name: Verify pinned fallback and run offline parent and installed consumers
+        shell: pwsh
+        run: >-
+          ./tests/flat/qualify_windows_curl.ps1
+          -IntegrationBuild build-${{ matrix.suite }}
+          -Work build-${{ matrix.suite }}-flat
+          -Compiler ${{ matrix.suite == 'mingw-integration' && 'g++' || 'cl' }}
 
       - name: Upload logs
         if: failure()
