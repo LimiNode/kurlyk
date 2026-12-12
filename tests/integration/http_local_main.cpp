@@ -2,6 +2,10 @@
 #include <kurlyk.hpp>
 #include <server_http.hpp>
 
+#ifdef KURLYK_TEST_PROVE_PINNED_CURL
+#include <windows.h>
+#endif
+
 #include <chrono>
 #include <future>
 #include <iostream>
@@ -47,6 +51,16 @@ std::string header_value(const std::shared_ptr<HttpServer::Request>& request, co
 } // namespace
 
 int main() {
+#ifdef KURLYK_TEST_PROVE_PINNED_CURL
+    require(curl_version_info(CURLVERSION_NOW)->version_num == LIBCURL_VERSION_NUM,
+            "curl runtime version differs from the headers");
+    HMODULE module = GetModuleHandleA("libcurl-x64.dll");
+    require(module != nullptr, "the pinned curl DLL is not loaded");
+    char path[32768] = {};
+    DWORD length = GetModuleFileNameA(module, path, static_cast<DWORD>(sizeof(path)));
+    require(length != 0 && length < sizeof(path), "cannot identify the loaded curl DLL");
+    std::cout << "Loaded curl DLL: " << path << std::endl;
+#endif
     HttpServer server;
     server.config.address = "127.0.0.1";
     server.config.port = 0;

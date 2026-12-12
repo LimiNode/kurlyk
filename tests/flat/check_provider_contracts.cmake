@@ -1,7 +1,7 @@
 if(NOT KURLYK_SOURCE_DIR OR NOT KURLYK_TEST_BUILD_DIR)
     message(FATAL_ERROR "KURLYK_SOURCE_DIR and KURLYK_TEST_BUILD_DIR are required")
 endif()
-foreach(case IN ITEMS curl-parent curl-shared-online curl-shared-offline curl-static-online curl-static-offline
+foreach(case IN ITEMS curl-parent curl-shared-offline curl-static-online curl-static-offline curl-non-x64
         standalone boost namespaced mixed boost-conflict missing-header missing-definition)
     execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja
         -S "${KURLYK_SOURCE_DIR}/tests/flat/provider_contract"
@@ -12,8 +12,12 @@ foreach(case IN ITEMS curl-parent curl-shared-online curl-shared-offline curl-st
             message(FATAL_ERROR "${case} unexpectedly rejected: ${output}${error}")
         endif()
     else()
-        if(case MATCHES "^curl-")
-            set(expected "MSVC libcurl fallback is unavailable")
+        if(case MATCHES "^curl-static")
+            set(expected "supports only the shared snapshot")
+        elseif(case STREQUAL "curl-shared-offline")
+            set(expected "KURLYK_ALLOW_DOWNLOADS=OFF")
+        elseif(case STREQUAL "curl-non-x64")
+            set(expected "requires an x64 compiler target")
         elseif(case STREQUAL "missing-header")
             set(expected "provider include layout")
         else()

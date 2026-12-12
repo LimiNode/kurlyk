@@ -664,6 +664,12 @@ curl-8.22.0_1-win64-mingw/lib
 libcurl.dll.a
 ```
 
+В закреплённом пакете curl-for-win использован LLVM-MinGW. Совместимость
+динамической сборки x64 проверяется с потребителями на MinGW и MSVC.
+`libcurl.dll.a` служит импортной библиотекой. Разместите `bin/libcurl-x64.dll`
+рядом с исполняемым файлом или добавьте её каталог в `PATH` при запуске.
+В комплект входят DLL, заголовки и импортная библиотека для динамической линковки.
+
 ### Simple-WebSocket-Server
 
 Добавьте в проект путь к заголовочным файлам библиотеки:
@@ -689,7 +695,7 @@ crypt32
 | Dependency | MinGW (Shared) | MinGW (Static) | MSVC (Shared) | MSVC (Static) | macOS (system/Homebrew) |
 |------------|---------------|---------------|---------------|---------------|-------------------------|
 | OpenSSL    | yes           | yes           | yes           | yes           | yes                     |
-| curl       | yes           | yes           | yes           | no            | yes                     |
+| curl       | yes           | no            | yes           | no            | yes                     |
 
 Asio и Simple-WebSocket-Server — header-only библиотеки и подходят для всех указанных вариантов сборок.
 
@@ -853,7 +859,7 @@ cmake --build build-full-cpp11-smoke
 doxygen Doxyfile
 ```
 
-Опубликованная документация: <https://newyaroslav.github.io/kurlyk/>.
+Опубликованная документация: <https://liminode.github.io/kurlyk/>.
 
 ## Лицензия
 
@@ -866,3 +872,8 @@ doxygen Doxyfile
 Одним словом, **kurlyk!**
 
 ![logo](docs/logo-mini-end.png)
+
+
+## LimiNode Lab
+
+[Сайт лаборатории](https://liminode.github.io/ru/) · [Страница проекта](https://liminode.github.io/ru/projects/kurlyk/) · [Поддержать лабораторию](https://liminode.github.io/ru/support/)
