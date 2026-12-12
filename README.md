@@ -853,7 +853,7 @@ Generate Doxygen documentation:
 doxygen Doxyfile
 ```
 
-Published documentation: <https://newyaroslav.github.io/kurlyk/>.
+Published documentation: <https://liminode.github.io/kurlyk/>.
 
 ## License
 
@@ -866,3 +866,8 @@ If you have questions or issues while using the library, consult the documentati
 In short, **kurlyk!**
 
 ![logo](docs/logo-mini-end.png)
+
+
+## LimiNode Lab
+
+[Lab website](https://liminode.github.io/) · [Project page](https://liminode.github.io/projects/kurlyk/) · [Support the lab](https://liminode.github.io/support/)

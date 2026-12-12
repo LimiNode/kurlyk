@@ -852,7 +852,7 @@ cmake --build build-full-cpp11-smoke
 doxygen Doxyfile
 ```
 
-Опубликованная документация: <https://newyaroslav.github.io/kurlyk/>.
+Опубликованная документация: <https://liminode.github.io/kurlyk/>.
 
 ## Лицензия
 
@@ -865,3 +865,8 @@ doxygen Doxyfile
 Одним словом, **kurlyk!**
 
 ![logo](docs/logo-mini-end.png)
+
+
+## LimiNode Lab
+
+[Сайт лаборатории](https://liminode.github.io/ru/) · [Страница проекта](https://liminode.github.io/ru/projects/kurlyk/) · [Поддержать лабораторию](https://liminode.github.io/ru/support/)
