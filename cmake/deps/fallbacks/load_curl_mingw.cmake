@@ -5,8 +5,8 @@ function(load_curl target)
 		message(STATUS "CURL: using fallback curl (MinGW SHARED) from remote repository")
 		include(FetchContent)
 		FetchContent_Declare(curl_dep
-			GIT_REPOSITORY https://github.com/LimiNode/curl-8.22.0_1-win64-mingw.git
-			GIT_TAG 5a639c3fbe1c322a9048f4d54f66ba48f48a2d7d
+			GIT_REPOSITORY https://github.com/LimiNode/curl-8.24.0_1-win64-mingw.git
+			GIT_TAG 6b3207decfb4a7b04b086ab47eb186e6784edf0c
 		)
 		FetchContent_GetProperties(curl_dep)
 		if (NOT curl_dep_POPULATED)
