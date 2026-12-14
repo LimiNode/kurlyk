@@ -85,8 +85,9 @@ namespace kurlyk {
         }
 
         /// \brief Waits until all requests associated with this client group finish.
-        /// \warning Blocks until all callbacks for this client's group are delivered.
-        /// Must not be called from the network worker thread.
+        /// \note Final callbacks have returned and admitted response futures are ready
+        /// when this wait completes.
+        /// \warning Must not be called from the network worker thread.
         /// \throws std::logic_error If called from the network worker thread.
         void wait_requests() {
             auto& worker = core::NetworkWorker::get_instance();
@@ -148,7 +149,7 @@ namespace kurlyk {
             return m_max_in_flight;
         }
 
-        /// \brief Returns the number of admitted requests whose final callback is still pending for this group.
+        /// \brief Returns the number of admitted requests still accounted for in this group.
         /// \return Number of outstanding requests with this client's group ID.
         /// \note This is a snapshot of HttpRequestManager state and may change immediately in concurrent code.
         std::size_t in_flight_requests() const {
@@ -594,23 +595,7 @@ namespace kurlyk {
         SubmitResult submit_request(
                 std::unique_ptr<HttpRequest> request_ptr,
                 HttpResponseCallback callback) {
-            SubmitResult submit_result;
-            {
-                std::lock_guard<std::mutex> lock(m_submit_mutex);
-
-                if (m_max_in_flight != 0 &&
-                    HttpRequestManager::get_instance().group_request_count(m_request.group_id) >= m_max_in_flight) {
-                    return SubmitResult{false, utils::make_error_code(utils::ClientError::QueueLimitExceeded)};
-                }
-
-                submit_result = HttpRequestManager::get_instance().submit_request(
-                    std::move(request_ptr), std::move(callback));
-            }
-
-            if (submit_result) {
-                core::NetworkWorker::get_instance().notify();
-            }
-            return submit_result;
+            return submit_request_impl(std::move(request_ptr), std::move(callback), nullptr);
         }
 
         /// \brief Sends an HTTP request with the specified method, path, and parameters.
@@ -981,15 +966,34 @@ namespace kurlyk {
             return request_ptr;
         }
 
+        SubmitResult submit_request_impl(
+                std::unique_ptr<HttpRequest> request_ptr,
+                HttpResponseCallback callback,
+                const std::shared_ptr<std::promise<HttpResponsePtr>>& promise) {
+            SubmitResult submit_result;
+            {
+                std::lock_guard<std::mutex> lock(m_submit_mutex);
+
+                if (m_max_in_flight != 0 &&
+                    HttpRequestManager::get_instance().group_request_count(m_request.group_id) >= m_max_in_flight) {
+                    return SubmitResult{false, utils::make_error_code(utils::ClientError::QueueLimitExceeded)};
+                }
+
+                submit_result = HttpRequestManager::get_instance().submit_request_impl(
+                    std::move(request_ptr), std::move(callback), promise);
+            }
+
+            if (submit_result) {
+                core::NetworkWorker::get_instance().notify();
+            }
+            return submit_result;
+        }
+
         std::future<HttpResponsePtr> submit_future_request(std::unique_ptr<HttpRequest> request_ptr) {
             auto promise = std::make_shared<std::promise<HttpResponsePtr>>();
             auto future = promise->get_future();
 
-            HttpResponseCallback callback = [promise](HttpResponsePtr response) {
-                safe_set_response(promise, std::move(response));
-            };
-
-            safe_submit_request(promise, std::move(request_ptr), std::move(callback));
+            safe_submit_request(promise, std::move(request_ptr));
             return future;
         }
 
@@ -1065,13 +1069,11 @@ namespace kurlyk {
         /// \brief Submits a request and propagates any failure to the provided promise.
         /// \param promise Promise to signal upon success or failure.
         /// \param request_ptr Prepared HTTP request to enqueue.
-        /// \param callback Callback executed when the request completes.
         void safe_submit_request(
                 std::shared_ptr<std::promise<HttpResponsePtr>> promise,
-                std::unique_ptr<HttpRequest> request_ptr,
-                HttpResponseCallback callback) {
+                std::unique_ptr<HttpRequest> request_ptr) {
             try {
-                const SubmitResult submit_result = submit_request(std::move(request_ptr), std::move(callback));
+                const SubmitResult submit_result = submit_request_impl(std::move(request_ptr), nullptr, promise);
                 if (!submit_result) {
                     safe_set_response(promise, make_submit_error_response(submit_result));
                 }
