@@ -145,6 +145,8 @@ target_link_libraries(http_client_destructor_test PRIVATE kurlyk)
 target_link_libraries(proxy_checker_test PRIVATE kurlyk)
 
 include(fallbacks/load_simple_web_server)
+load_simple_web_server(request_group_cancel_test)
+load_simple_web_server(sequential_rate_limit_test)
 load_simple_web_server(http_local_test)
 load_simple_web_server(http_retry_streaming_test)
 load_simple_web_server(http_response_body_limit_test)
@@ -168,6 +170,8 @@ target_compile_features(http_client_destructor_test PRIVATE cxx_std_17)
 target_compile_features(proxy_checker_test PRIVATE cxx_std_17)
 
 if(MINGW)
+	target_compile_options(request_group_cancel_test PRIVATE -Wa,-mbig-obj)
+	target_compile_options(sequential_rate_limit_test PRIVATE -Wa,-mbig-obj)
 	target_compile_options(ws_local_test PRIVATE -Wa,-mbig-obj)
 	target_compile_options(http_local_test PRIVATE -Wa,-mbig-obj)
 	target_compile_options(http_retry_streaming_test PRIVATE -Wa,-mbig-obj)
@@ -202,6 +206,9 @@ add_test(NAME http_client_rate_limit_api_test COMMAND http_client_rate_limit_api
 add_test(NAME http_client_wait_requests_test COMMAND http_client_wait_requests_test)
 add_test(NAME http_client_auth_provider_test COMMAND http_client_auth_provider_test)
 add_test(NAME sequential_rate_limit_test COMMAND sequential_rate_limit_test)
+set_tests_properties(request_group_cancel_test sequential_rate_limit_test PROPERTIES
+	TIMEOUT 30
+	ENVIRONMENT "no_proxy=127.0.0.1;NO_PROXY=127.0.0.1")
 add_test(NAME rate_limit_partition_test COMMAND rate_limit_partition_test)
 add_test(NAME http_local_test COMMAND http_local_test)
 add_test(NAME http_retry_streaming_test COMMAND http_retry_streaming_test)
