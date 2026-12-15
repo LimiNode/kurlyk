@@ -30,19 +30,66 @@ lifecycle integration tests, and compile a repository HTTP example in both
 language modes. Native DLL load and HTTPS/CA behavior are qualified separately
 in the snapshot repository.
 
-The pinned Simple-WebSocket-Server commit must be available when reproducing
-full integration tests. If the remote does not serve the recorded gitlink,
-recover that exact object from an existing checkout rather than changing the
-submodule version during curl validation.
+## Recorded qualification
+
+The functional dependency change was qualified at
+`81a31a9a83099917ca7adbf06f96bb6a8626eb7f`. On 2026-12-15 the
+[GitHub Actions run 49282089073](https://github.com/LimiNode/kurlyk/actions/runs/49282089073)
+was verified as completed successfully with all 10/10 jobs. Its
+[MinGW integration job](https://github.com/LimiNode/kurlyk/actions/runs/49282089073/job/151627255677)
+passed all 15/15 tests, including `request_group_cancel_test` and
+`sequential_rate_limit_test`. The matrix also exercised Linux C++11/17,
+macOS, MSVC integration, package delivery, remote fallbacks, ODR and auth.
+This evidence belongs to that exact functional revision; later documentation
+commits do not retroactively change the tested source SHA.
+
+The earlier local MinGW qualification built all 15 integration targets and
+passed 13/15. The two cancellation tests failed their expected status-499
+assertions. A focused repeat on 2026-12-15 reproduced both failures with the
+new snapshot and with only the runtime DLL replaced by the previous snapshot
+at `5a639c3fbe1c322a9048f4d54f66ba48f48a2d7d`. The new DLL was restored and
+its hash rechecked. The repository HTTP example compiled with actual
+`-std=gnu++11` and `-std=gnu++17` flags against the new fallback.
+
+[Issue #58](https://github.com/LimiNode/kurlyk/issues/58) tracks the difference
+between the passing CI results and the failing local cancellation assertions.
+The tests use loopback port 80 without starting a server. A completion/cancel
+race affected by that environment is an investigation target; the precise
+cause is unconfirmed. The comparison does not establish a curl-update
+regression. Historical local failures remain recorded separately from passing
+CI evidence.
+
+## Dependency acquisition
+
+Initialize pinned submodules from their public remotes before configuration:
+
+```sh
+git submodule update --init --depth 1 -- external/asio external/Simple-WebSocket-Server
+```
+
+A clean HTTPS checkout of the qualified kurlyk revision on 2026-12-15 fetched
+all five direct submodules with `git submodule update --init --depth 1 --jobs 36`:
+
+| Submodule | Exact fetched commit |
+| --- | --- |
+| Simple-WebSocket-Server | `de7cb7c39edd6b4178adcc3f5f17d219720b3cdb` |
+| Asio | `03cf5f86a780dd102f1cdd3a59d1244d12143e46` |
+| Simple-Web-Server (GitLab) | `546895a93a29062bb178367b46c7afb72da9881e` |
+| JSON | `b1bb9fce0c9ae9db5cecf8e3bd78519ac70683ee` |
+| Doxygen theme | `d52eafe3e9303399fda15661f3d7bb8fe3d7eabc` |
+
+No local references, alternate object databases or object recovery were supplied.
+A separate clean HTTPS RateWeaver checkout at
+`e0ad27f87cbe67ecf954994ea0382a0cb5327bad` also fetched its exact nested
+Asio/SWS gitlinks from the public remotes. The earlier SWS availability failure
+was not reproduced on this date; its cause remains unknown. Do not substitute
+newer refs or require an existing local object database as the normal
+acquisition path. These checks confirm availability at the check date, not a
+permanent remote-availability guarantee.
 
 The [receive-memory and cancellation proposal](proposals/http-receive-memory-and-cancellation.md)
-is a separate future contract discussion and adds no runtime behavior.
-
-Observed qualification result: all 15 integration targets build; 13 tests pass.
-`request_group_cancel_test` and `sequential_rate_limit_test` fail their expected
-status-499 assertions on this machine. Replacing only the runtime DLL with the
-previous snapshot at `5a639c3fbe1c322a9048f4d54f66ba48f48a2d7d`
-reproduces both failures. The tests target loopback port 80 without starting a
-server; the precise cause remains unconfirmed. These failures are not waived as
-passes. The repository HTTP example compiles with actual `-std=gnu++11` and
-`-std=gnu++17` flags against the new fallback.
+remains separate future work and adds no runtime behavior here. The current
+upstream `max_response_body_bytes` accepted-body budget already exists; it must
+not be reimplemented or described as a hard retained receive-memory guarantee.
+Nonblocking targeted cancellation is also a separate API task. Preserve existing
+client defaults, native retries, group accounting and rate limiting.
