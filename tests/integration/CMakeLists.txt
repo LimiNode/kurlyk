@@ -206,9 +206,7 @@ add_test(NAME http_client_rate_limit_api_test COMMAND http_client_rate_limit_api
 add_test(NAME http_client_wait_requests_test COMMAND http_client_wait_requests_test)
 add_test(NAME http_client_auth_provider_test COMMAND http_client_auth_provider_test)
 add_test(NAME sequential_rate_limit_test COMMAND sequential_rate_limit_test)
-set_tests_properties(request_group_cancel_test sequential_rate_limit_test PROPERTIES
-	TIMEOUT 30
-	ENVIRONMENT "no_proxy=127.0.0.1;NO_PROXY=127.0.0.1")
+set_tests_properties(request_group_cancel_test sequential_rate_limit_test PROPERTIES TIMEOUT 30)
 add_test(NAME rate_limit_partition_test COMMAND rate_limit_partition_test)
 add_test(NAME http_local_test COMMAND http_local_test)
 add_test(NAME http_retry_streaming_test COMMAND http_retry_streaming_test)
@@ -216,3 +214,10 @@ add_test(NAME http_response_body_limit_test COMMAND http_response_body_limit_tes
 set_tests_properties(http_response_body_limit_test PROPERTIES TIMEOUT 60)
 add_test(NAME http_client_destructor_test COMMAND http_client_destructor_test)
 add_test(NAME proxy_checker_test COMMAND proxy_checker_test)
+
+# Keep loopback traffic local. Inherited NO_PROXY can also bypass the
+# explicit CONNECT proxy that proxy_checker_test expects to handle HTTPS.
+get_property(integration_tests DIRECTORY PROPERTY TESTS)
+set_property(TEST ${integration_tests} APPEND PROPERTY ENVIRONMENT
+	"http_proxy=" "HTTP_PROXY=" "https_proxy=" "HTTPS_PROXY="
+	"all_proxy=" "ALL_PROXY=" "no_proxy=" "NO_PROXY=")
