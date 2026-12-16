@@ -51,13 +51,21 @@ at `5a639c3fbe1c322a9048f4d54f66ba48f48a2d7d`. The new DLL was restored and
 its hash rechecked. The repository HTTP example compiled with actual
 `-std=gnu++11` and `-std=gnu++17` flags against the new fallback.
 
-[Issue #58](https://github.com/LimiNode/kurlyk/issues/58) tracks the difference
-between the passing CI results and the failing local cancellation assertions.
-The tests use loopback port 80 without starting a server. A completion/cancel
-race affected by that environment is an investigation target; the precise
-cause is unconfirmed. The comparison does not establish a curl-update
-regression. Historical local failures remain recorded separately from passing
-CI evidence.
+The [#58 investigation](https://github.com/LimiNode/kurlyk/issues/58)
+reproduced the failures when nothing listened on loopback port 80. The
+connection could fail before cancellation was processed. [PR #59](https://github.com/LimiNode/kurlyk/pull/59)
+starts a local server, gates responses until cancellation and checks the
+completed-request case separately. With those fixtures and the 8.24.0 fallback,
+all 15 local MinGW Release integration tests passed with a clean proxy
+environment on 2026-12-16. The original qualification results above predate
+the fixture change.
+
+[PR #60](https://github.com/LimiNode/kurlyk/pull/60) also isolates CTest
+integration processes from inherited proxy variables. Without isolation,
+a proxy could divert loopback requests or a loopback exclusion could bypass
+the explicit CONNECT proxy test. In the combined MinGW Release build with
+curl 8.24.0, all 15 tests passed in each of six proxy environments. The
+library and the parent process retain their own proxy configuration.
 
 ## Dependency acquisition
 
