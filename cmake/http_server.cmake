@@ -8,9 +8,11 @@ target_include_directories(kurlyk_http_server INTERFACE
     "$<INSTALL_INTERFACE:include>")
 
 include(cmake/deps/fallbacks/load_simple_web_server.cmake)
-load_simple_web_server(kurlyk_http_server)
+kurlyk_resolve_simple_web_server()
+# Keep the selected build-tree provider out of installed exports.
+kurlyk_add_package_dependency_proxy(kurlyk_package_http_server simple_web_server)
 target_link_libraries(kurlyk_http_server INTERFACE
-    kurlyk_package_asio kurlyk_package_threads)
+    kurlyk_package_asio kurlyk_package_threads kurlyk_package_http_server)
 if(KURLYK_USE_STANDALONE_ASIO)
     target_compile_definitions(kurlyk_http_server INTERFACE ASIO_STANDALONE)
 endif()
@@ -18,23 +20,14 @@ if(WIN32)
     target_link_libraries(kurlyk_http_server INTERFACE ws2_32 mswsock)
 endif()
 
-# Imported dependency proxy keeps build-tree providers out of installed exports.
-kurlyk_add_package_dependency_proxy(kurlyk_package_http_server simple_web_server)
-get_target_property(server_links kurlyk_http_server INTERFACE_LINK_LIBRARIES)
-list(REMOVE_ITEM server_links simple_web_server)
-list(APPEND server_links kurlyk_package_http_server)
-set_property(TARGET kurlyk_http_server PROPERTY INTERFACE_LINK_LIBRARIES "${server_links}")
 install(TARGETS kurlyk_http_server EXPORT kurlykHttpServerTargets)
 install(EXPORT kurlykHttpServerTargets
     FILE kurlykHttpServerTargets.cmake
     NAMESPACE kurlyk::
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/kurlyk")
 
-set(server_source "${KURLYK_SIMPLE_WEB_SERVER_SOURCE_DIR}")
-if(NOT server_source)
-    set(server_source "${CMAKE_CURRENT_SOURCE_DIR}/external/Simple-Web-Server")
-endif()
-if(EXISTS "${server_source}/server_http.hpp")
+get_target_property(server_source simple_web_server KURLYK_SERVER_SOURCE_DIR)
+if(server_source)
     install(FILES
         "${server_source}/server_http.hpp"
         "${server_source}/asio_compatibility.hpp"

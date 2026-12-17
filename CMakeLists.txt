@@ -184,6 +184,14 @@ foreach(public_header IN LISTS KURLYK_PUBLIC_HEADERS)
         "${CMAKE_CURRENT_SOURCE_DIR}/include"
         "${public_header}"
     )
+    # Keep the transport-neutral DTOs available without installing a facade
+    # whose backend include bridge and target are disabled.
+    if(NOT KURLYK_HTTP_SERVER_SUPPORT AND
+       (public_header_relative STREQUAL "kurlyk/http_server.hpp" OR
+        public_header_relative MATCHES "^kurlyk/http/server/") AND
+       NOT public_header_relative STREQUAL "kurlyk/http/server/data.hpp")
+        continue()
+    endif()
     get_filename_component(public_header_directory
         "${public_header_relative}"
         DIRECTORY
@@ -232,9 +240,11 @@ if(EXISTS "${KURLYK_SIMPLE_WS_HEADERS_DIR}/client_ws.hpp")
 endif()
 
 set(KURLYK_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/kurlyk")
-install(FILES cmake/deps/simple_web_server.cmake
-    DESTINATION "${KURLYK_INSTALL_CMAKEDIR}"
-    RENAME kurlykValidateHttpProvider.cmake)
+if(KURLYK_HTTP_SERVER_SUPPORT)
+    install(FILES cmake/deps/simple_web_server.cmake
+        DESTINATION "${KURLYK_INSTALL_CMAKEDIR}"
+        RENAME kurlykValidateHttpProvider.cmake)
+endif()
 
 install(EXPORT kurlykTargets
     FILE kurlykTargets.cmake

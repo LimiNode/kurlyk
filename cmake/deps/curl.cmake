@@ -4,7 +4,7 @@ function(use_or_fetch_curl out_target)
 	
 	# if targets were added earlier
 	if(TARGET CURL::libcurl)
-		message(AUTHOR_WARNING "Target CURL::libcurl was found")
+		message(STATUS "CURL: using parent target CURL::libcurl")
 		target_link_libraries(${out_target} INTERFACE CURL::libcurl)
 		return()
 	endif()

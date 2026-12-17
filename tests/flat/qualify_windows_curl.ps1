@@ -104,7 +104,7 @@ Move-Item -LiteralPath $Stage -Destination "$Work/moved"
 Invoke-Checked cmake -S "$Repo/tests/flat" -B "$Work/installed" @Common `
     "-DCMAKE_PREFIX_PATH=$Work/moved" -DKURLYK_TEST_INSTALLED=ON
 Invoke-Checked cmake --build "$Work/installed" --config Release
-Invoke-Checked ctest --test-dir "$Work/installed" -C Release -R '^flat_installed_http(_direct_connection)?$' --no-tests=error --output-on-failure
+Invoke-Checked ctest --test-dir "$Work/installed" -C Release --no-tests=error --output-on-failure
 Confirm-LoadedCurl "$Work/installed"
 foreach ($Build in @("$Work/flat", "$Work/installed")) {
     if (Get-ChildItem -LiteralPath $Build -Filter '_deps' -Directory -Recurse) {

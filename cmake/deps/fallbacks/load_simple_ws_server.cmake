@@ -16,10 +16,6 @@ function(load_simple_ws_server target)
 		return()
 	endif()
 
-	if(NOT DEFINED USE_STANDALONE_ASIO)
-		set(USE_STANDALONE_ASIO ${KURLYK_USE_STANDALONE_ASIO}
-		  CACHE BOOL "Synchronization for Simple-WebSocket-Server" FORCE)
-	endif()
 	if(DEFINED KURLYK_ALLOW_DOWNLOADS AND NOT KURLYK_ALLOW_DOWNLOADS)
 		message(FATAL_ERROR "Simple-WebSocket-Server is unavailable and KURLYK_ALLOW_DOWNLOADS=OFF. Provide simple_ws_server or initialize the local submodule.")
 	endif()

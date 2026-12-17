@@ -1,6 +1,6 @@
-# MinGW curl fallback qualification
+# Windows x64 curl fallback qualification
 
-The shared MinGW fallback uses
+The shared MinGW and MSVC fallbacks use
 [`LimiNode/curl-8.24.0_1-win64-mingw`](https://github.com/LimiNode/curl-8.24.0_1-win64-mingw)
 at immutable commit `6b3207decfb4a7b04b086ab47eb186e6784edf0c`.
 The snapshot preserves the upstream curl-for-win package layout, including
@@ -15,22 +15,43 @@ other library functionality. The archive has no CA bundle; the application must
 provision a trusted bundle and select it as required by its deployment. Copying
 the curl DLL alone does not configure CA discovery.
 
-This changes only the MinGW shared fallback. Existing package discovery takes
-precedence over fallback selection. Static MinGW fallback remains unsupported,
-and the unqualified MSVC fallback remains pinned to its previous snapshot.
-The existing Windows system curl minimum remains unchanged.
+An existing `CURL::libcurl` target takes precedence, followed by Windows
+package discovery with a minimum curl version of 8.11.0. The fallback supports
+only shared x64 builds. Supply a compatible parent target for static builds,
+other architectures, or fully offline builds.
+
+The fallback exposes only the snapshot's `include/curl` subtree. Its private
+`include/openssl` directory contains LibreSSL headers. Kurlyk's independent
+OpenSSL target supplies the headers and libraries used for OAuth and secure
+WebSockets. In a manual build using the full snapshot include path, put the
+OpenSSL include directory before it.
 
 ## Validation
 
-Validation uses MinGW gcc/g++, C++11/17 and the MinGW Makefiles generator.
+Windows CI exercises the same shared snapshot with MinGW and MSVC.
 Force the fallback with `CMAKE_DISABLE_FIND_PACKAGE_CURL=ON` and enable
 `KURLYK_USE_FALLBACK_CURL=ON`; otherwise a system curl may satisfy discovery.
 Run the local HTTP, retry/streaming, body-limit, cancellation, backpressure and
 lifecycle integration tests, and compile a repository HTTP example in both
-language modes. Native DLL load and HTTPS/CA behavior are qualified separately
-in the snapshot repository.
+language modes. Enable `KURLYK_TEST_PROVE_PINNED_CURL=ON` for the Windows
+integration build and run the complete CTest suite. Then run
+[the Windows qualification script](../tests/flat/qualify_windows_curl.ps1)
+with `-IntegrationBuild` pointing to that build and `-Work` pointing to a
+new directory. Use `-Generator "MinGW Makefiles" -Compiler g++` or
+`-Generator "Visual Studio 17 2022" -Architecture x64` for local builds.
 
-## Recorded qualification
+The script checks the exact curl commit, compares the exported curl headers
+with the snapshot and verifies the DLL actually loaded by each HTTP process.
+The SHA-256 of `bin/libcurl-x64.dll` is
+`c4eb7c87fa30fe72a46bebf14a82a4407b1a3794a4cdb6b687c876ef5f9fbeeb`.
+The tests also check that the OpenSSL headers match the linked crypto runtime.
+Both local HTTP and direct connection tests run against the original build,
+offline parent-provided targets and a relocated install. The direct test
+configures its own loopback proxy after CTest clears inherited variables. It
+expects two requests at the origin and four at the proxy. This local test does
+not cover public HTTPS trust. The snapshot repository records the CA checks.
+
+## Historical MinGW qualification
 
 The functional dependency change was qualified at
 `81a31a9a83099917ca7adbf06f96bb6a8626eb7f`. On 2026-12-15 the
@@ -69,13 +90,15 @@ library and the parent process retain their own proxy configuration.
 
 ## Dependency acquisition
 
-Initialize pinned submodules from their public remotes before configuration:
+Initialize the pinned submodules before running the qualification script.
 
 ```sh
-git submodule update --init --depth 1 -- external/asio external/Simple-WebSocket-Server
+git submodule update --init --depth 1 -- external/asio external/Simple-WebSocket-Server external/Simple-Web-Server external/json
 ```
 
-A clean HTTPS checkout of the qualified kurlyk revision on 2026-12-15 fetched
+See [Dependencies](../guides/dependencies.md) for the current transport pins.
+The following table records the earlier checkout, before the HTTP listener
+adopted the LimiNode Simple-Web-Server fork. A clean HTTPS checkout on 2026-12-15 fetched
 all five direct submodules with `git submodule update --init --depth 1 --jobs 36`:
 
 | Submodule | Exact fetched commit |
@@ -95,9 +118,4 @@ newer refs or require an existing local object database as the normal
 acquisition path. These checks confirm availability at the check date, not a
 permanent remote-availability guarantee.
 
-The [receive-memory and cancellation proposal](proposals/http-receive-memory-and-cancellation.md)
-remains separate future work and adds no runtime behavior here. The current
-upstream `max_response_body_bytes` accepted-body budget already exists; it must
-not be reimplemented or described as a hard retained receive-memory guarantee.
-Nonblocking targeted cancellation is also a separate API task. Preserve existing
-client defaults, native retries, group accounting and rate limiting.
+For the HTTP client API and resource limits, see the [usage guide](../README.md).
