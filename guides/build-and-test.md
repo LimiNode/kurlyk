@@ -98,6 +98,11 @@ The repository includes auth unit tests, integration tests, ODR checks, and port
 
 ### Windows integration suite
 
+The PowerShell runner configures both MinGW and MSVC profiles, builds Release
+targets and runs each registered test through CTest. This includes the controlled
+proxy routes, per-test deadlines and isolation of inherited proxy variables.
+Any failed configuration, build or test makes the script exit unsuccessfully.
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File tests/integration/run_integration_tests.ps1
 ```

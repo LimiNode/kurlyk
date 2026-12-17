@@ -28,11 +28,11 @@ $configs = @(
         CurlShared                 = "ON"
     },
     [pscustomobject]@{
-        Name                       = "MSVC, native curl, shared OpenSSL fallback, no preload"
-        FolderName                 = "MSVC_shared_native_curl"
+        Name                       = "MSVC, all shared, fallback all, no preload"
+        FolderName                 = "MSVC_shared_fallback"
         Generator                  = "Visual Studio 17 2022"
         UseFallbackOpenSSL         = "ON"
-        UseFallbackCurl            = "OFF"
+        UseFallbackCurl            = "ON"
         UseFallbackAsio            = "ON"
         UseFallbackSimpleWsServer  = "ON"
         TestPreloadDeps            = "OFF"
@@ -40,11 +40,11 @@ $configs = @(
         CurlShared                 = "ON"
     },
     [pscustomobject]@{
-        Name                       = "MSVC, native curl, shared OpenSSL fallback, with preload"
-        FolderName                 = "MSVC_shared_native_curl_preload"
+        Name                       = "MSVC, all shared, fallback all, with preload"
+        FolderName                 = "MSVC_shared_fallback_preload"
         Generator                  = "Visual Studio 17 2022"
         UseFallbackOpenSSL         = "ON"
-        UseFallbackCurl            = "OFF"
+        UseFallbackCurl            = "ON"
         UseFallbackAsio            = "ON"
         UseFallbackSimpleWsServer  = "ON"
         TestPreloadDeps            = "ON"
@@ -52,11 +52,11 @@ $configs = @(
         CurlShared                 = "ON"
     },
     [pscustomobject]@{
-        Name                       = "MSVC, native curl, static OpenSSL fallback, no preload"
-        FolderName                 = "MSVC_static_ssl_native_curl"
+        Name                       = "MSVC, shared curl and static OpenSSL, fallback all, no preload"
+        FolderName                 = "MSVC_shared_static_fallback"
         Generator                  = "Visual Studio 17 2022"
         UseFallbackOpenSSL         = "ON"
-        UseFallbackCurl            = "OFF"
+        UseFallbackCurl            = "ON"
         UseFallbackAsio            = "ON"
         UseFallbackSimpleWsServer  = "ON"
         TestPreloadDeps            = "OFF"
@@ -64,11 +64,11 @@ $configs = @(
         CurlShared                 = "ON"
     },
     [pscustomobject]@{
-        Name                       = "MSVC, native curl, static OpenSSL fallback, with preload"
-        FolderName                 = "MSVC_static_ssl_native_curl_preload"
+        Name                       = "MSVC, shared curl and static OpenSSL, fallback all, with preload"
+        FolderName                 = "MSVC_shared_static_fallback_preload"
         Generator                  = "Visual Studio 17 2022"
         UseFallbackOpenSSL         = "ON"
-        UseFallbackCurl            = "OFF"
+        UseFallbackCurl            = "ON"
         UseFallbackAsio            = "ON"
         UseFallbackSimpleWsServer  = "ON"
         TestPreloadDeps            = "ON"
@@ -77,21 +77,7 @@ $configs = @(
     }
 )
 
-$TestExecutables = @(
-    "integr_test.exe",
-    "backpressure_test.exe",
-    "ws_local_test.exe",
-    "rate_limit_lifetime_test.exe",
-    "request_group_cancel_test.exe",
-    "http_client_rate_limit_api_test.exe",
-    "sequential_rate_limit_test.exe",
-    "rate_limit_partition_test.exe",
-    "http_local_test.exe",
-    "http_retry_streaming_test.exe",
-    "http_response_body_limit_test.exe",
-    "http_client_destructor_test.exe"
-)
-
+$failures = @()
 foreach ($cfg in $configs) {
     Write-Host "============ Configuration: $($cfg.Name) ============" -ForegroundColor yellow
 
@@ -102,6 +88,7 @@ foreach ($cfg in $configs) {
     cmake -G "$($cfg.Generator)" `
         -S $ScriptDir `
         -B $BuildDir `
+        -DCMAKE_BUILD_TYPE=Release `
         -DCMAKE_CXX_STANDARD=17 `
         -DCMAKE_CXX_STANDARD_REQUIRED=ON `
         -Wno-dev `
@@ -114,46 +101,29 @@ foreach ($cfg in $configs) {
         "-DKURLYK_CURL_SHARED=$($cfg.CurlShared)"
 
     if ($LASTEXITCODE -ne 0) {
-        Write-Error "Configure failed for config $($cfg.Name)"
+        $failures += "Configure failed for $($cfg.Name)"
         continue
     }
 
     Write-Host "--- Build ---" -ForegroundColor cyan
     cmake --build $BuildDir --config Release
     if ($LASTEXITCODE -ne 0) {
-        Write-Error "Build failed for config $($cfg.Name)"
+        $failures += "Build failed for $($cfg.Name)"
         continue
     }
 
-    $TestDir = $BuildDir
-    if ($cfg.Generator -like "Visual Studio*") {
-        $TestDir = Join-Path $BuildDir "Release"
-    }
-
-    $ConfigFailed = $false
-    foreach ($TestExe in $TestExecutables) {
-        $ExePath = Join-Path $TestDir $TestExe
-        if (-not (Test-Path $ExePath)) {
-            Write-Error "Executable not found for config $($cfg.Name): $ExePath"
-            $ConfigFailed = $true
-            continue
-        }
-
-        Write-Host "--- Run $TestExe ($($cfg.Name)) ---" -ForegroundColor cyan
-        & $ExePath
-        $ExitCode = $LASTEXITCODE
-        Write-Host "Exit code: $ExitCode"
-        if ($ExitCode -ne 0) {
-            Write-Error "$TestExe failed for config $($cfg.Name)"
-            $ConfigFailed = $true
-        }
-    }
-
-    if ($ConfigFailed) {
+    # CTest owns the test arguments, deadlines and loopback proxy isolation.
+    ctest --test-dir $BuildDir -C Release --output-on-failure --no-tests=error
+    if ($LASTEXITCODE -ne 0) {
+        $failures += "CTest failed for $($cfg.Name)"
         continue
     }
 
     Write-Host "Config $($cfg.Name) finished OK." -ForegroundColor green
+}
+
+if ($failures.Count -gt 0) {
+    throw ($failures -join [Environment]::NewLine)
 }
 
 Write-Host "All configurations finished" -ForegroundColor Magenta
