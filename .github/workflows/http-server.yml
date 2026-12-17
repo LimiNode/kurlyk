@@ -1,14 +1,15 @@
 name: Optional HTTP server
 on:
   pull_request:
+    branches: [main]
   push:
-    branches: [feat/http-server-foundation, refactor/http-server-boundaries]
+    branches: [main]
 jobs:
   loopback:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         std: [11, 17]
         config: [Debug, Release]
     runs-on: ${{ matrix.os }}
@@ -17,9 +18,9 @@ jobs:
       - run: git submodule update --init external/asio external/Simple-Web-Server
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
-      - run: cmake -S tests/http_server -B build/server -G Ninja -DCMAKE_CXX_STANDARD=${{ matrix.std }} -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_BUILD_TYPE=${{ matrix.config }}
-      - run: cmake --build build/server
-      - run: ctest --test-dir build/server --output-on-failure
+      - run: cmake -S tests/http_server -B build/server -DCMAKE_CXX_STANDARD=${{ matrix.std }} -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_BUILD_TYPE=${{ matrix.config }}
+      - run: cmake --build build/server --config ${{ matrix.config }}
+      - run: ctest --test-dir build/server -C ${{ matrix.config }} --no-tests=error --output-on-failure
   installed:
     runs-on: ubuntu-latest
     steps:

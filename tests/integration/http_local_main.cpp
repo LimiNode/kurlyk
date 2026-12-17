@@ -3,7 +3,11 @@
 #include <server_http.hpp>
 
 #ifdef KURLYK_TEST_PROVE_PINNED_CURL
+#include <openssl/crypto.h>
 #include <windows.h>
+#ifdef LIBRESSL_VERSION_NUMBER
+#error "curl-for-win LibreSSL headers shadowed the linked OpenSSL provider"
+#endif
 #endif
 
 #include <atomic>
@@ -120,6 +124,10 @@ void check_direct_connection(const std::string& host, const std::atomic<unsigned
 int main(int argc, char** argv) {
     const bool direct_test = argc == 2 && std::string(argv[1]) == "direct-connection";
 #ifdef KURLYK_TEST_PROVE_PINNED_CURL
+    require(OpenSSL_version_num() == OPENSSL_VERSION_NUMBER,
+            "OpenSSL runtime version differs from the headers");
+    std::cout << "Linked crypto provider: " << OpenSSL_version(OPENSSL_VERSION) << std::endl;
+    require(LIBCURL_VERSION_NUM == 0x081800, "expected curl 8.24.0 headers");
     require(curl_version_info(CURLVERSION_NOW)->version_num == LIBCURL_VERSION_NUM,
             "curl runtime version differs from the headers");
     HMODULE module = GetModuleHandleA("libcurl-x64.dll");

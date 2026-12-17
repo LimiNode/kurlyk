@@ -26,7 +26,8 @@ public:
 
     void set_handler(const std::string& method, const std::string& path, HttpServerHandler handler) {
         auto state = m_state;
-        if (state->m_started) throw std::logic_error("HTTP server already started");
+        if (state->m_start != Start::Idle || state->m_stopping.load())
+            throw std::logic_error("HTTP server no longer accepts routes");
         if (method.empty() || path.empty() || path[0] != '/' || !handler)
             throw std::invalid_argument("Invalid HTTP server route");
         state->m_routes[std::make_pair(method, path)] = std::move(handler);
@@ -34,18 +35,22 @@ public:
 
     unsigned short start() {
         auto state = m_state;
-        if (state->m_started || state->m_stopping.load()) throw std::logic_error("HTTP server is one-shot");
-        state->m_started = true;
+        if (state->m_start != Start::Idle || state->m_stopping.load())
+            throw std::logic_error("HTTP server is one-shot");
+        // A setup or bind exception consumes the single start attempt.
+        state->m_start = Start::Attempted;
         const std::weak_ptr<State> weak(state);
         const char* methods[] = {"GET", "POST", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE", "CONNECT"};
         for (const char* method : methods) state->install(method, weak);
         for (const auto& route : state->m_routes) state->install(route.first.first, weak);
-        return state->m_backend.start();
+        const auto port = state->m_backend.start();
+        state->m_start = Start::Bound;
+        return port;
     }
 
     void run() {
         auto state = m_state; // Runner retains backend and callbacks after facade destruction.
-        if (!state->m_started || state->m_run_called.exchange(true))
+        if (state->m_start != Start::Bound || state->m_run_called.exchange(true))
             throw std::logic_error("HTTP server requires start and exactly one runner");
         state->m_backend.run();
     }
@@ -56,10 +61,12 @@ public:
     }
 
 private:
+    enum class Start { Idle, Attempted, Bound };
+
     struct State {
         Backend m_backend;
         std::map<std::pair<std::string, std::string>, HttpServerHandler> m_routes;
-        bool m_started = false;
+        Start m_start = Start::Idle;
         std::atomic<bool> m_run_called{false};
         std::atomic<bool> m_stopping{false};
 

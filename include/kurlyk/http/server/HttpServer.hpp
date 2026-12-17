@@ -37,10 +37,12 @@ public:
     }
 
     /// \brief Bind/listen synchronously and return the actual port; throws on configuration/bind failure.
+    /// \details A failed attempt consumes this listener. Create another instance before retrying.
     unsigned short start() { return m_implementation.start(); }
 
     /// \brief Execute I/O once until stop; return establishes handler quiescence for this runner.
-    /// \details Caller owns its thread and joins it. User handlers cannot be preempted by stop.
+    /// \details Requires a successful start(). Caller owns its thread and joins it.
+    /// User handlers cannot be preempted by stop.
     void run() { m_implementation.run(); }
 
     /// \brief Request abortive shutdown from any thread; no completion or delivery acknowledgement.
