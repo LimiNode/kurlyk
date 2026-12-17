@@ -28,11 +28,11 @@ $configs = @(
         CurlShared                 = "ON"
     },
     [pscustomobject]@{
-        Name                       = "MSVC, all shared, fallback all, no preload"
-        FolderName                 = "MSVC_shared_fallback"
+        Name                       = "MSVC, native curl, shared OpenSSL fallback, no preload"
+        FolderName                 = "MSVC_shared_native_curl"
         Generator                  = "Visual Studio 17 2022"
         UseFallbackOpenSSL         = "ON"
-        UseFallbackCurl            = "ON"
+        UseFallbackCurl            = "OFF"
         UseFallbackAsio            = "ON"
         UseFallbackSimpleWsServer  = "ON"
         TestPreloadDeps            = "OFF"
@@ -40,11 +40,11 @@ $configs = @(
         CurlShared                 = "ON"
     },
     [pscustomobject]@{
-        Name                       = "MSVC, all shared, fallback all, with preload"
-        FolderName                 = "MSVC_shared_fallback_preload"
+        Name                       = "MSVC, native curl, shared OpenSSL fallback, with preload"
+        FolderName                 = "MSVC_shared_native_curl_preload"
         Generator                  = "Visual Studio 17 2022"
         UseFallbackOpenSSL         = "ON"
-        UseFallbackCurl            = "ON"
+        UseFallbackCurl            = "OFF"
         UseFallbackAsio            = "ON"
         UseFallbackSimpleWsServer  = "ON"
         TestPreloadDeps            = "ON"
@@ -52,11 +52,11 @@ $configs = @(
         CurlShared                 = "ON"
     },
     [pscustomobject]@{
-        Name                       = "MSVC, shared and static, fallback all, no preload"
-        FolderName                 = "MSVC_shared_static_fallback"
+        Name                       = "MSVC, native curl, static OpenSSL fallback, no preload"
+        FolderName                 = "MSVC_static_ssl_native_curl"
         Generator                  = "Visual Studio 17 2022"
         UseFallbackOpenSSL         = "ON"
-        UseFallbackCurl            = "ON"
+        UseFallbackCurl            = "OFF"
         UseFallbackAsio            = "ON"
         UseFallbackSimpleWsServer  = "ON"
         TestPreloadDeps            = "OFF"
@@ -64,11 +64,11 @@ $configs = @(
         CurlShared                 = "ON"
     },
     [pscustomobject]@{
-        Name                       = "MSVC, shared and static, fallback all, with preload"
-        FolderName                 = "MSVC_shared_static_fallback_preload"
+        Name                       = "MSVC, native curl, static OpenSSL fallback, with preload"
+        FolderName                 = "MSVC_static_ssl_native_curl_preload"
         Generator                  = "Visual Studio 17 2022"
         UseFallbackOpenSSL         = "ON"
-        UseFallbackCurl            = "ON"
+        UseFallbackCurl            = "OFF"
         UseFallbackAsio            = "ON"
         UseFallbackSimpleWsServer  = "ON"
         TestPreloadDeps            = "ON"

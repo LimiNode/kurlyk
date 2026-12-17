@@ -649,12 +649,12 @@ units, подключающих WebSocket-заголовки Kurlyk.
 
 ### curl
 
-Добавьте в проект пути для `curl`, например для версии *8.22.0*:
+Добавьте в проект пути для `curl`, например для версии *8.24.0*:
 
 ```text
-curl-8.22.0_1-win64-mingw/bin
-curl-8.22.0_1-win64-mingw/include
-curl-8.22.0_1-win64-mingw/lib
+curl-8.24.0_1-win64-mingw/bin
+curl-8.24.0_1-win64-mingw/include
+curl-8.24.0_1-win64-mingw/lib
 ```
 
 Подключите библиотеки `curl` из папки `lib`:
@@ -662,6 +662,12 @@ curl-8.22.0_1-win64-mingw/lib
 ```text
 libcurl.dll.a
 ```
+
+В закреплённом пакете curl-for-win использован LLVM-MinGW. Совместимость
+динамической сборки x64 проверяется с потребителями на MinGW и MSVC.
+`libcurl.dll.a` служит импортной библиотекой. Разместите `bin/libcurl-x64.dll`
+рядом с исполняемым файлом или добавьте её каталог в `PATH` при запуске.
+В комплект входят DLL, заголовки и импортная библиотека для динамической линковки.
 
 ### Simple-WebSocket-Server
 
@@ -688,7 +694,7 @@ crypt32
 | Dependency | MinGW (Shared) | MinGW (Static) | MSVC (Shared) | MSVC (Static) | macOS (system/Homebrew) |
 |------------|---------------|---------------|---------------|---------------|-------------------------|
 | OpenSSL    | yes           | yes           | yes           | yes           | yes                     |
-| curl       | yes           | yes           | yes           | no            | yes                     |
+| curl       | yes           | no            | yes           | no            | yes                     |
 
 Asio и Simple-WebSocket-Server — header-only библиотеки и подходят для всех указанных вариантов сборок.
 
