@@ -467,6 +467,7 @@ jobs:
                 -G "${{ matrix.generator }}" \
                 -DCMAKE_C_COMPILER=gcc \
                 -DCMAKE_CXX_COMPILER=g++ \
+                -DCMAKE_BUILD_TYPE=Debug \
                 -DKURLYK_USE_FALLBACK_OPENSSL=ON \
                 -DKURLYK_USE_FALLBACK_CURL=ON \
                 -DKURLYK_USE_FALLBACK_ASIO=ON \

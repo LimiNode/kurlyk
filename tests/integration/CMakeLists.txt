@@ -4,9 +4,12 @@ project(integration_test LANGUAGES CXX)
 
 enable_testing()
 
+# Debug fixtures can exceed the standard COFF section count. Restrict
+# these flags to the integration tree, including newly added test targets.
 if(MSVC)
-	# Debug template instantiations in the loopback fixtures can exceed 65k sections.
 	add_compile_options(/bigobj)
+elseif(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+	add_compile_options(-Wa,-mbig-obj)
 endif()
 
 #test options
@@ -203,23 +206,6 @@ target_compile_features(http_response_body_limit_test PRIVATE cxx_std_11)
 target_compile_features(http_receive_memory_test PRIVATE cxx_std_11)
 target_compile_features(http_client_destructor_test PRIVATE cxx_std_17)
 target_compile_features(proxy_checker_test PRIVATE cxx_std_17)
-
-if(MINGW)
-	target_compile_options(rate_limit_lifetime_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_client_rate_limit_api_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(request_group_cancel_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(sequential_rate_limit_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(ws_local_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_local_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_future_completion_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_processing_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_cancel_intent_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_retry_streaming_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_response_body_limit_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_receive_memory_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_client_destructor_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(proxy_checker_test PRIVATE -Wa,-mbig-obj)
-endif()
 
 include(copy_runtime_dlls)
 copy_runtime_dlls(integr_test)
