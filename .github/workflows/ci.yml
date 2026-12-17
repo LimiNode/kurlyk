@@ -170,11 +170,11 @@ jobs:
             -DKURLYK_USE_FALLBACK_SIMPLE_WS_SERVER=ON
           cmake --build build/http-sanitizers --parallel 2 --target \
             http_processing_test http_cancel_intent_test http_future_completion_test \
-            http_response_body_limit_test http_receive_memory_test proxy_checker_test
+            http_response_body_limit_test http_receive_memory_test http_retry_streaming_test proxy_checker_test
       - name: Exercise completion, receive budgets, cancellation and shutdown
         run: |
           ctest --test-dir build/http-sanitizers --no-tests=error --output-on-failure \
-            -R '^(http_(processing_.*|cancel_.*|future_completion_.*|response_body_limit_test|receive_memory_test)|proxy_checker_test)$'
+            -R '^(http_(processing_.*|cancel_.*|future_completion_.*|response_body_limit_test|receive_memory_test|retry_streaming_test)|proxy_checker_test)$'
 
   remote-fallback:
     runs-on: ubuntu-latest
