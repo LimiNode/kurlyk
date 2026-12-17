@@ -19,6 +19,7 @@ namespace utils {
         QueueLimitExceeded,         ///< Operation was rejected because the bounded queue is already full.
         ShuttingDown,               ///< Operation was rejected because the owning subsystem is shutting down.
         ResponseTooLarge,           ///< Actual HTTP response body bytes exceeded the request's configured limit.
+        ReceiveMemoryLimitExceeded, ///< HTTP receive storage exceeded the request or engine budget.
     };
 
     /// \class ClientErrorCategory
@@ -47,6 +48,8 @@ namespace utils {
                     return "Operation was rejected because the client is shutting down";
                 case ClientError::ResponseTooLarge:
                     return "HTTP response body exceeded the configured limit";
+                case ClientError::ReceiveMemoryLimitExceeded:
+                    return "HTTP receive memory budget exceeded";
                 default:
                     return "Unknown HTTP client error";
             }

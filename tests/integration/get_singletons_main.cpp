@@ -23,6 +23,7 @@ bool check_request_aggregate() {
     };
     return partial.timeout == 20 && partial.connect_timeout == 7 &&
            partial.max_response_body_bytes == 0 && !partial.direct_connection &&
+           partial.max_receive_memory_bytes == 0 && full.max_receive_memory_bytes == 0 &&
            full.interface_name == "127.0.0.1" && full.use_interface && full.streaming &&
            full.timeout == 20 && full.connect_timeout == 7 && full.retry_delay_ms == 125 &&
            full.clear_cookie_file && !full.verbose && full.debug_header;

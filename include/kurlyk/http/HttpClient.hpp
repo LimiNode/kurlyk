@@ -448,6 +448,12 @@ namespace kurlyk {
             m_request.max_response_body_bytes = bytes;
         }
 
+        /// \brief Sets the receive storage budget for subsequent attempts on this client.
+        /// \param bytes Maximum charged storage per attempt, or zero to disable the local limit.
+        void set_max_receive_memory_bytes(std::size_t bytes) {
+            m_request.max_receive_memory_bytes = bytes;
+        }
+
         /// \brief Sets the proxy server address.
         /// \param ip Proxy server IP address.
         /// \param port Proxy server port.

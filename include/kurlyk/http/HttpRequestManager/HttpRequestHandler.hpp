@@ -5,6 +5,8 @@
 /// \file RequestHandler.hpp
 /// \brief Defines the HttpRequestHandler class for managing asynchronous HTTP requests.
 
+#include "receive_memory.hpp"
+
 namespace kurlyk {
 
     /// \class HttpRequestHandler
@@ -14,15 +16,17 @@ namespace kurlyk {
 
         /// \brief Constructs an HttpRequestHandler with the specified request context.
         /// \param context Unique pointer to the HttpRequestContext object.
-        explicit HttpRequestHandler(std::unique_ptr<HttpRequestContext> context)
-            : m_request_context(std::move(context)) {
+        explicit HttpRequestHandler(std::unique_ptr<HttpRequestContext>&& context)
+            : m_response(new HttpResponse()),
+              m_storage(context && context->request ? context->request->max_receive_memory_bytes : 0),
+              m_request_context(std::move(context)) {
             std::fill(m_error_buffer, m_error_buffer + CURL_ERROR_SIZE, '\0');
-#           if __cplusplus >= 201402L
-            m_response = std::make_unique<HttpResponse>();
-#           else
-            m_response = std::unique_ptr<HttpResponse>(new HttpResponse());
-#           endif
-            init_curl();
+            try {
+                init_curl();
+            } catch (...) {
+                // Leave the context available to the batch's setup-failure path.
+                cleanup_curl();
+            }
         }
 
         /// \brief Destructor for HttpRequestHandler, handling cleanup of CURL and headers.
@@ -30,51 +34,49 @@ namespace kurlyk {
         /// If the callback has not been called yet, this indicates the request was incomplete,
         /// and an error response is passed to the callback.
         ~HttpRequestHandler() {
-            if (m_curl) {
-                curl_easy_cleanup(m_curl);
-                curl_slist_free_all(m_headers);
-            }
+            cleanup_curl();
             if (!m_callback_called && m_response && m_request_context) {
-                m_response->error_code = utils::make_error_code(utils::ClientError::AbortedDuringDestruction);
-                m_response->status_code = 499; // Client closed request
-                m_response->ready = true;
-                m_callback_called = true;
-                m_done = true;
-                m_request_context->invoke_final_callback(std::move(m_response));
+                abort_request(utils::ClientError::AbortedDuringDestruction);
             }
         }
 
         /// \brief Processes body data received from server and appends it to response content.
-        static size_t write_http_response_body(char* data, size_t size, size_t nmemb, void* userdata) {
+        static size_t write_http_response_body(char* data, size_t size, size_t nmemb, void* userdata) noexcept {
             auto* handler = static_cast<HttpRequestHandler*>(userdata);
             const size_t max_size = (std::numeric_limits<size_t>::max)();
             if (size != 0 && nmemb > max_size / size) {
-                if (handler) handler->m_response_too_large = true;
+                if (handler) handler->m_receive_error = utils::make_error_code(utils::ClientError::ResponseTooLarge);
                 return 0;
             }
             const size_t total_size = size * nmemb;
-            if (handler) return handler->write_response_body(data, total_size);
-            return total_size;
+            if (!handler) return total_size;
+            if (!data || !total_size || handler->m_receive_error || !handler->m_response ||
+                !handler->m_request_context || !handler->m_request_context->request) return 0;
+            try {
+                return handler->write_response_body(data, total_size);
+            } catch (...) {
+                handler->m_receive_error = std::make_error_code(std::errc::not_enough_memory);
+                return 0;
+            }
         }
 
         /// \brief Parses and stores response headers in the Headers container.
-        static size_t parse_http_response_header(char* buffer, size_t size, size_t nitems, void* userdata) {
-            size_t buffer_size = size * nitems;
-            auto* headers = static_cast<Headers*>(userdata);
-            std::string key, value;
-            utils::parse_http_header_pair(buffer, buffer_size, key, value);
-            if (!key.empty()) {
-                headers->emplace(key, value);
+        static size_t parse_http_response_header(char* buffer, size_t size, size_t nitems, void* userdata) noexcept {
+            if (!buffer || !userdata || !size || nitems > (std::numeric_limits<size_t>::max)() / size) return 0;
+            const size_t bytes = size * nitems;
+            try {
+                insert_header(*static_cast<Headers*>(userdata), buffer, bytes);
+                return bytes;
+            } catch (...) {
+                return 0;
             }
-            return buffer_size;
         }
 
         /// \brief Processes a CURL message and determines if a callback should be invoked.
         bool handle_curl_message(CURLMsg* message) {
-            if (!m_response) return true;
+            if (!m_response || !m_request_context || !m_request_context->request) return true;
 
-            m_response->error_message = std::string(m_error_buffer, std::strlen(m_error_buffer));
-            // m_response->error_code = utils::make_error_code(message->data.result);
+            prepare_delivery();
             curl_easy_getinfo(m_curl, CURLINFO_RESPONSE_CODE, &m_response->status_code);
 
             // If a timeout occurred, override the HTTP response code.
@@ -87,13 +89,11 @@ namespace kurlyk {
                 m_response->status_code = 451; // Unavailable For Legal Reasons
             }
 
-            if (m_response_too_large) {
-                m_response->error_code = utils::make_error_code(utils::ClientError::ResponseTooLarge);
-                m_response->error_message = m_response->error_code.message();
+            if (m_receive_error) {
+                m_response->error_code = m_receive_error;
             } else if (message->data.result != CURLE_OK) {
                 m_response->error_code = utils::make_error_code(message->data.result);
-            } else 
-            if (m_response->status_code >= 400) {
+            } else if (m_response->status_code >= 400) {
                 m_response->error_code = utils::make_http_error(m_response->status_code);
             } else {
                 m_response->error_code = {};
@@ -111,21 +111,13 @@ namespace kurlyk {
                 retry_attempts &&
                 (has_curl_error || !has_valid_status) &&
                 retry_attempt < retry_attempts &&
-                !m_response_too_large &&
+                !m_receive_error &&
                 !m_has_stream_chunk;
 
-            if (!should_retry) {
-                fill_response_timings();
-                m_response->ready = true;
-                m_callback_called = true;
-                m_done = true;
-                m_request_context->invoke_final_callback(std::move(m_response));
-                return true;
-            }
-            m_request_context->start_time = std::chrono::steady_clock::now();
-            m_callback_called = true;
-            m_request_context->invoke_callback(std::move(m_response));
-            return false;
+            if (should_retry) m_request_context->start_time = std::chrono::steady_clock::now();
+            else fill_response_timings();
+            publish_attempt(!should_retry);
+            return !should_retry;
         }
 
         /// \brief Retrieves the CURL handle associated with this request.
@@ -159,33 +151,104 @@ namespace kurlyk {
 
         /// \brief Marks the request as cancelled.
         void cancel() {
-            if (!m_callback_called) {
-                m_response->error_code = utils::make_error_code(utils::ClientError::CancelledByUser);
-                m_response->status_code = 499; // Client closed request
-                m_response->ready = true;
-                m_callback_called = true;
-                m_done = true;
-                if (m_request_context) {
-                    m_request_context->invoke_final_callback(std::move(m_response));
-                }
-            }
+            if (!m_callback_called) abort_request(utils::ClientError::CancelledByUser);
         }
 
     private:
-        std::unique_ptr<HttpRequestContext> m_request_context;  ///< Context for the current request.
+        // Setup must leave the caller's context intact if response allocation fails.
         std::unique_ptr<HttpResponse>       m_response;         ///< Response object.
+        detail::HttpReceiveStorage          m_storage;          ///< Active attempt's storage and reservations.
+        std::unique_ptr<HttpRequestContext> m_request_context;  ///< Context for the current request.
         CURL*                               m_curl = nullptr;   ///< CURL handle for the request.
         struct curl_slist*                  m_headers = nullptr; ///< CURL headers list.
         char                                m_error_buffer[CURL_ERROR_SIZE]; ///< Buffer for CURL error messages.
         bool                                m_callback_called = false; ///< Indicates if the callback was called.
         bool                                m_has_stream_chunk = false; ///< Indicates if a streaming body chunk was emitted.
-        bool                                m_response_too_large = false; ///< Indicates a terminal response body limit violation.
+        std::error_code                     m_receive_error; ///< Terminal receive error, never retried.
         bool                                m_done = false; ///< Indicates if the request has received its final callback.
         mutable std::string                 m_ca_file; ///< Cached CA file path.
 
+        /// \brief Frees libcurl resources after setup failure or transfer completion.
+        void cleanup_curl() noexcept {
+            if (m_curl) curl_easy_cleanup(m_curl);
+            m_curl = nullptr;
+            curl_slist_free_all(m_headers);
+            m_headers = nullptr;
+        }
+
+        /// \brief Preserves the accepted prefix when cancelling an incomplete response.
+        void abort_request(utils::ClientError reason) noexcept {
+            prepare_delivery();
+            m_response->error_code = m_receive_error ? m_receive_error : utils::make_error_code(reason);
+            m_response->status_code = 499;
+            publish_attempt(true);
+        }
+
+        /// \brief Materializes a complete response or the prefix allowed by the body byte limit.
+        void prepare_delivery() noexcept {
+            if (m_storage.enabled() && (!m_receive_error ||
+                    m_receive_error == utils::make_error_code(utils::ClientError::ResponseTooLarge))) {
+                try {
+                    if (!m_storage.deliver(*m_response)) reject_memory();
+                } catch (...) {
+                    m_receive_error = std::make_error_code(std::errc::not_enough_memory);
+                }
+            }
+        }
+
+        /// \brief Releases staging exactly at the ownership handoff, including retries and aborts.
+        void publish_attempt(bool final) noexcept {
+            try {
+                if (m_receive_error) m_response->error_message = m_receive_error.message();
+                else m_response->error_message.assign(m_error_buffer);
+            } catch (...) {
+                // A diagnostic allocation must never prevent terminal completion.
+            }
+            m_response->ready = final;
+            m_callback_called = true;
+            m_done = final;
+            m_storage.release();
+            if (!m_request_context) return;
+            if (final) m_request_context->invoke_final_callback(std::move(m_response));
+            else m_request_context->invoke_callback(std::move(m_response));
+        }
+
+        /// \brief Records a terminal receive rejection for either budget.
+        size_t reject_memory() noexcept {
+            m_receive_error = utils::make_error_code(utils::ClientError::ReceiveMemoryLimitExceeded);
+            return 0;
+        }
+
+        /// \brief Stores header fields directly when both limits are disabled.
+        static void insert_header(Headers& headers, const char* data, size_t bytes) {
+            std::string key, value;
+            utils::parse_http_header_pair(data, bytes, key, value);
+            if (!key.empty()) headers.emplace(std::move(key), std::move(value));
+        }
+
+        /// \brief Retains a received header only after successful receive admission.
+        static size_t receive_header(char* data, size_t size, size_t count, void* userdata) noexcept {
+            auto* handler = static_cast<HttpRequestHandler*>(userdata);
+            if (!data || !handler || !handler->m_response || handler->m_receive_error || !size) return 0;
+            if (count > (std::numeric_limits<size_t>::max)() / size) return handler->reject_memory();
+            const size_t bytes = size * count;
+            try {
+                if (handler->m_storage.enabled()) {
+                    const auto fields = utils::detail::split_http_header_pair(data, bytes);
+                    if (!handler->m_storage.append_header(data, fields)) return handler->reject_memory();
+                } else {
+                    insert_header(handler->m_response->headers, data, bytes);
+                }
+                return bytes;
+            } catch (...) {
+                handler->m_receive_error = std::make_error_code(std::errc::not_enough_memory);
+                return 0;
+            }
+        }
+
         /// \brief Initializes CURL options for the request, setting headers, method, SSL, timeouts, and other parameters.
         void init_curl() {
-            if (!m_request_context) return;
+            if (!m_request_context || !m_request_context->request) return;
             const auto& request = m_request_context->request;
             m_curl = curl_easy_init();
             if (!m_curl) return;
@@ -209,25 +272,26 @@ namespace kurlyk {
             curl_easy_setopt(m_curl, CURLOPT_ERRORBUFFER, m_error_buffer);
             curl_easy_setopt(m_curl, CURLOPT_WRITEFUNCTION, write_http_response_body);
             curl_easy_setopt(m_curl, CURLOPT_WRITEDATA, this);
-            curl_easy_setopt(m_curl, CURLOPT_HEADERDATA, &m_response->headers);
-            curl_easy_setopt(m_curl, CURLOPT_HEADERFUNCTION, parse_http_response_header);
+            curl_easy_setopt(m_curl, CURLOPT_HEADERDATA, this);
+            curl_easy_setopt(m_curl, CURLOPT_HEADERFUNCTION, receive_header);
             curl_easy_setopt(m_curl, CURLOPT_PRIVATE, this);
         }
 
         /// \brief Stores received body data and emits a streaming chunk when enabled.
         size_t write_response_body(const char* data, size_t total_size) {
             const size_t limit = m_request_context->request->max_response_body_bytes;
-            if (limit != 0 && m_response &&
-                (m_response->content.size() > limit ||
-                 total_size > limit - m_response->content.size())) {
-                m_response_too_large = true;
+            const size_t received = m_storage.enabled() ? m_storage.body_size() : m_response->content.size();
+            if (limit && (received > limit || total_size > limit - received)) {
+                m_receive_error = utils::make_error_code(utils::ClientError::ResponseTooLarge);
                 return 0; // Abort libcurl before retaining or streaming the rejected chunk.
             }
-            if (m_response) {
+            if (m_storage.enabled()) {
+                if (!m_storage.append_body(data, total_size)) return reject_memory();
+            } else {
                 m_response->content.append(data, total_size);
             }
             emit_stream_chunk(data, total_size);
-            return total_size;
+            return m_receive_error ? 0 : total_size;
         }
 
         /// \brief Invokes the response callback with an intermediate body chunk.
@@ -245,10 +309,15 @@ namespace kurlyk {
             auto chunk = std::unique_ptr<HttpResponse>(new HttpResponse());
 #           endif
 
-            if (m_response) {
+            if (m_storage.enabled()) {
+                if (!m_storage.deliver(*chunk, data, total_size)) {
+                    reject_memory();
+                    return;
+                }
+            } else {
                 chunk->headers = m_response->headers;
+                chunk->content.assign(data, total_size);
             }
-            chunk->content.assign(data, total_size);
             chunk->retry_attempt = m_request_context->retry_attempt + 1;
             chunk->ready = false;
             chunk->stream_chunk = true;
@@ -322,11 +391,9 @@ namespace kurlyk {
 
             for (const auto& header : request.headers) {
                 std::string header_line = header.first + ": " + header.second;
-                m_headers = curl_slist_append(m_headers, header_line.c_str());
-                if (!m_headers) {
-                    curl_slist_free_all(m_headers);
-                    break;
-                }
+                curl_slist* next = curl_slist_append(m_headers, header_line.c_str());
+                if (!next) throw std::bad_alloc();
+                m_headers = next;
             }
             if (m_headers) {
                 curl_easy_setopt(m_curl, CURLOPT_HTTPHEADER, m_headers);

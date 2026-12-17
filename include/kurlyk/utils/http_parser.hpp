@@ -8,6 +8,31 @@
 namespace kurlyk {
 namespace utils {
 
+namespace detail {
+    /// \brief Non-owning fields valid for the duration of a libcurl header callback.
+    struct HttpHeaderFields {
+        std::size_t key_size = 0;
+        const char* value = nullptr;
+        std::size_t value_size = 0;
+    };
+
+    /// \brief Splits one header without allocating a scratch string before budget admission.
+    inline HttpHeaderFields split_http_header_pair(const char* line, std::size_t size) noexcept {
+        HttpHeaderFields fields;
+        if (!line || size < 3) return fields;
+        std::size_t pos = 0;
+        while (pos < size && line[pos] != ':') ++pos;
+        if (pos == 0 || pos == size) return fields;
+        fields.key_size = pos;
+        ++pos;
+        while (pos < size && line[pos] == ' ') ++pos;
+        while (size > pos && (line[size - 1] == '\r' || line[size - 1] == '\n')) --size;
+        fields.value = line + pos;
+        fields.value_size = size - pos;
+        return fields;
+    }
+} // namespace detail
+
     /// \brief Parses a header pair from a buffer.
     /// \param buffer The buffer containing the header.
     /// \param size The size of the buffer.
@@ -18,19 +43,12 @@ namespace utils {
             const size_t& size,
             std::string& key,
             std::string& value) {
-        std::string header(buffer, size);
-        if (header.size() < 3) return;
-        std::size_t colon_pos = header.find_first_of(":");
-        std::size_t start_pos = colon_pos + 1;
-        if (colon_pos == std::string::npos || colon_pos == 0) return;
-        key = header.substr(0, colon_pos);
-        std::size_t end_pos = header.find_first_not_of(" ", start_pos);
-        value = (end_pos != std::string::npos) ? header.substr(end_pos) : std::string();
-
-        // Trim newline characters from value
-        while (!value.empty() && (value.back() == '\r' || value.back() == '\n')) {
-            value.pop_back();
-        }
+        const auto fields = detail::split_http_header_pair(buffer, size);
+        if (!fields.key_size) return;
+        // The input buffer may point into the caller's key or value string.
+        std::string parsed_value(fields.value, fields.value_size);
+        key.assign(buffer, fields.key_size);
+        value.swap(parsed_value);
     }
     
 #   ifdef KURLYK_USE_CURL

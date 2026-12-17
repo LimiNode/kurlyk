@@ -84,6 +84,28 @@ namespace kurlyk {
         return HttpRequestManager::get_instance().max_pending_requests();
     }
 
+    /// \brief Sets the engine receive budget and starts a new peak measurement.
+    /// \param bytes Maximum total charge across attempts, or zero for no aggregate limit.
+    /// \return False if any transfer is active. The previous policy then stays in force.
+    inline bool set_max_total_receive_memory_bytes(std::size_t bytes) {
+        return detail::receive_memory_budget().set_limit(bytes);
+    }
+
+    /// \brief Returns the configured aggregate receive limit, or zero if unlimited.
+    inline std::size_t max_total_receive_memory_bytes() {
+        return detail::receive_memory_budget().limit();
+    }
+
+    /// \brief Returns current storage charges for all budgeted attempts.
+    inline std::size_t receive_memory_bytes() {
+        return detail::receive_memory_budget().used();
+    }
+
+    /// \brief Returns the maximum concurrent charge since the last successful configuration.
+    inline std::size_t peak_receive_memory_bytes() {
+        return detail::receive_memory_budget().peak();
+    }
+
     /// \brief Registers cancellation of a request without waiting for the processor.
     /// \param request_id Zero or an unknown ID produces a no-op acknowledgement.
     /// \param callback Optional acknowledgement, delivered only if accepted.
