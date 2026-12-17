@@ -261,5 +261,6 @@ add_test(NAME http_response_body_limit_test COMMAND http_response_body_limit_tes
 set_tests_properties(http_response_body_limit_test PROPERTIES TIMEOUT 60)
 add_test(NAME http_client_destructor_test COMMAND http_client_destructor_test)
 add_test(NAME proxy_checker_test COMMAND proxy_checker_test)
+set_tests_properties(proxy_checker_test PROPERTIES TIMEOUT 30)
 
 include(../isolate_loopback_tests.cmake)
