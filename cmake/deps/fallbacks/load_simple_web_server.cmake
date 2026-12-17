@@ -46,7 +46,7 @@ function(load_simple_web_server target)
 	include(FetchContent)
 	FetchContent_Declare(simple_web_server
 		GIT_REPOSITORY https://github.com/LimiNode/Simple-Web-Server.git
-		GIT_TAG 27b36fe36801a40abe3401aaa9b8f0d63fe271c1
+		GIT_TAG eff07fe0231add191e8433af38775153b958e426
 	)
 	FetchContent_GetProperties(simple_web_server)
 	if (NOT simple_web_server_POPULATED)

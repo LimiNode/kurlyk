@@ -5,20 +5,95 @@ standalone `<kurlyk/http_server.hpp>` entry point. The option defaults to OFF;
 `kurlyk.hpp` does not include the server, and the server target does not link
 `HttpClient`, `WebSocketClient`, or `NetworkWorker`.
 
+Installed listener-only consumers use
+`find_package(kurlyk CONFIG REQUIRED COMPONENTS http_server)` and link
+`kurlyk::http_server`. This resolves only Threads, standalone Asio (or Boost.Asio
+for a Boost-mode package), and Simple-Web-Server. It does not resolve CURL,
+OpenSSL, or Simple-WebSocket-Server. Use `COMPONENTS client http_server` to load
+both targets. A lookup without components retains the legacy client package
+and also exposes the listener when it was installed. These component boundaries
+apply to installed consumers; configuring the source project still resolves the
+existing client target and its dependencies.
+
 This foundation is plain HTTP for loopback/private deployment. Public HTTPS,
 TLS configuration, Telegram authentication and acknowledgements belong to
 separate adapters/deployment work. It does not register webhooks, parse
 Telegram JSON, persist an inbox, or promise crash durability.
 
+## Module boundaries
+
+`<kurlyk/http_server.hpp>` remains the public aggregate and selects the default
+SimpleWeb implementation at compile time. `<kurlyk/http/server/data.hpp>` is a
+separate, self-contained public contract for `HttpServerConfig`,
+`HttpServerRequest`, `HttpServerResponse`, and `HttpServerHandler`. It requires
+only the standard library: a provider-specific request handler can use it
+without including SimpleWeb, Asio, or the outbound HTTP client.
+`HttpServer::Handler` remains an alias for the same handler type.
+
+Ownership is divided as follows:
+
+| Owner | Responsibility |
+|---|---|
+| `http/server/HttpServer.hpp` | Public listener facade and its documented lifecycle operations. |
+| `http/server/detail/BasicHttpServer.hpp` | Exact route table, handler exceptions, one-shot flags, stop admission, and state retained by the caller-owned runner. |
+| `http/server/detail/response_policy.hpp` | Status/header/body validation and HEAD/204/205/304 body/length policy, without vendor helpers. |
+| `http/server/backend/SimpleWeb/SimpleWebHttpServerAdapter.hpp` | Backend request conversion, framing admission, connection bounds, I/O execution and drain, and serialization of the common response policy result. |
+| `http/server/backend/SimpleWeb/HttpServerSocket.hpp` | Cumulative receive-time wire-byte budget before backend buffering. |
+| `http/server/backend/SimpleWeb/headers.hpp` | Source-tree versus installed vendor-header layout bridge. |
+
+The internal `BasicHttpServer<Backend>` contract is deliberately not a public
+customization API. A backend is constructed from configuration, installs a
+method dispatch callback, binds synchronously, runs serially until stopped and
+drained, and offers a nonthrowing stop request. Dispatch receives an owned
+request and fills an owned response; `false` means abort without writing a
+response, not a successful empty response. The common state is the sole owner
+of routing and lifecycle flags; adapters do not repeat that state machine.
+A small fake backend tests this contract without vendor include paths or
+network libraries. There is no public virtual server hierarchy or runtime
+backend factory.
+
+This remains a header-only implementation: the complete listener aggregate
+necessarily includes its selected backend. Splitting headers is not binary
+isolation. Only the data/handler contract and internal common state/policy can
+be compiled without backend headers. Internal headers are implementation
+details, even though their definitions must accompany installed public headers.
+
+The installed bridge is generated at the same backend-owned path and chooses
+flat parent-provided headers or the installed `simple-web-server/` layout.
+The vendor pin and flat dependency-resolution order are unchanged.
+
+## Implementation status and webhook boundary
+
+The bounded, synchronous HTTP listener and its SimpleWeb adapter are
+implemented. Telegram webhook ingestion is not implemented here. A future
+Telegram-specific handler belongs above `HttpServerHandler`; it must not own
+the listener or turn the generic HTTP DTO into a Telegram/JSON DTO. Request
+body bytes are preserved after HTTP framing, without JSON parsing or
+reserialization, and duplicate headers remain available for authentication
+checks. Client request types remain separate from server request types.
+
+A future webhook contract must state whether a successful HTTP response means
+completed processing, durable inbox admission, or only volatile admission.
+Returning a synchronous `2xx` alone proves none of those storage properties.
+Deferred durable admission would require a separate, explicit completion
+contract covering exactly-once response completion and lifetime on timeout,
+disconnect, and stop; this structural split does not add asynchronous replies.
+
 ## Backend framing requirement
 
 The pinned backend is the [LimiNode Simple-Web-Server corrective](https://github.com/LimiNode/Simple-Web-Server/pull/1)
-at the accepted fork merge `27b36fe36801a40abe3401aaa9b8f0d63fe271c1`, which
-includes corrective `f74866e83ae103cc6b40bb9f9f07d30e8ac09c28`. It validates the complete chunk-size
+at `eff07fe0231add191e8433af38775153b958e426`, descended from the accepted
+fork merge `27b36fe36801a40abe3401aaa9b8f0d63fe271c1` and its framing corrective
+`f74866e83ae103cc6b40bb9f9f07d30e8ac09c28`. It validates the complete chunk-size
 token and extensions, checks every chunk-data CRLF across fragmented reads,
 and rejects chunk sizes exceeding remaining buffer capacity without overflow.
 The previous upstream pin accepted malformed chunk sizes and delimiters; a
 receive-byte limit alone does not validate HTTP framing.
+
+The adapter compares the single supported `chunked` transfer-coding token
+without regard to ASCII case. Coding chains, duplicate framing fields, and
+`Content-Length` combined with `Transfer-Encoding` remain rejected. The selected
+backend must apply the same case-insensitive comparison before decoding chunks.
 
 Only an empty trailer section is supported: after the zero-size chunk, the
 backend requires the final CRLF. Nonempty trailers and malformed/truncated
@@ -133,3 +208,25 @@ verify that a valid request still succeeds after each rejection. Loopback
 fragmented writes complement the backend's deterministic scripted-read tests;
 TCP packet boundaries are not treated as parser-read boundaries.
 CTest sets an independent 30-second liveness timeout.
+
+The same configuration also builds a standard-library-only first-include data
+test and a fake-backend test. They do not link `kurlyk::http_server` or inherit
+its vendor include paths. The fake checks route replacement and exact matching,
+handler exceptions, one-shot failure paths, stop rejection, retained runner
+state after destruction in a handler, and common response policy boundaries.
+All checks use active `CHECK` assertions in Release as well as Debug. The
+independent installed consumer repeats the data, fake, and real backend tests
+and compiles a combined client/server consumer against the installed exports.
+CI also repeats that consumer with
+`KURLYK_TEST_SIMPLE_WEB_SERVER_SOURCE_DIR=/path/to/Simple-Web-Server`, providing
+a flat `simple_web_server` parent target before package discovery. This covers
+both branches of the generated installed header-layout bridge.
+The `KURLYK_TEST_HTTP_ONLY=ON` fixture repeats the listener tests with CURL,
+OpenSSL, and Simple-WebSocket-Server package discovery disabled, and rejects
+unexpected client targets during configuration. Mixed-case transfer-coding
+regressions verify decoded body bytes and rejection without handler dispatch
+for unsupported coding chains.
+The installed `http_server` component also validates a parent-provided
+Simple-Web-Server target before exporting it; an Asio backend mismatch or an
+unresolvable header layout fails during package configuration rather than at
+consumer compilation.
