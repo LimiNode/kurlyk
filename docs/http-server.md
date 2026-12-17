@@ -15,6 +15,10 @@ and also exposes the listener when it was installed. These component boundaries
 apply to installed consumers; configuring the source project still resolves the
 existing client target and its dependencies.
 
+With the option disabled, the installed package still provides the
+transport-neutral `<kurlyk/http/server/data.hpp>` contracts. The listener
+facade, backend headers and CMake target require the option to be enabled.
+
 This foundation is plain HTTP for loopback/private deployment. Public HTTPS,
 TLS configuration, Telegram authentication and acknowledgements belong to
 separate adapters/deployment work. It does not register webhooks, parse
@@ -60,7 +64,10 @@ details, even though their definitions must accompany installed public headers.
 
 The installed bridge is generated at the same backend-owned path and chooses
 flat parent-provided headers or the installed `simple-web-server/` layout.
-The vendor pin and flat dependency-resolution order are unchanged.
+The package installs the Simple-Web-Server headers and license when Kurlyk
+resolves a local checkout, submodule or pinned download. A parent-provided
+`simple_web_server` owns its own files. Supply the same target or a compatible
+namespaced installation when consuming that package.
 
 ## Implementation status and webhook boundary
 
@@ -223,8 +230,9 @@ independent installed consumer repeats the data, fake, and real backend tests
 and compiles a combined client/server consumer against the installed exports.
 CI also repeats that consumer with
 `KURLYK_TEST_SIMPLE_WEB_SERVER_SOURCE_DIR=/path/to/Simple-Web-Server`, providing
-a flat `simple_web_server` parent target before package discovery. This covers
-both branches of the generated installed header-layout bridge.
+a flat `simple_web_server` parent target through a build-interface dependency
+before package discovery. The fixture checks that the installed target actually
+selects the parent headers even when bundled headers are present.
 The `KURLYK_TEST_HTTP_ONLY=ON` fixture repeats the listener tests with CURL,
 OpenSSL, and Simple-WebSocket-Server package discovery disabled, and rejects
 unexpected client targets during configuration. Mixed-case transfer-coding
