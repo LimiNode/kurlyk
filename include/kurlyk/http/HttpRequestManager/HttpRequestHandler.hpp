@@ -296,12 +296,11 @@ namespace kurlyk {
 
         /// \brief Invokes the response callback with an intermediate body chunk.
         void emit_stream_chunk(const char* data, size_t total_size) {
-            if (!data || total_size == 0 || !m_request_context ||
-                !m_request_context->request ||
-                !m_request_context->request->streaming ||
-                !m_request_context->callback) {
-                return;
-            }
+            if (!m_request_context->request->streaming) return;
+            // A streaming future consumes the same body as a callback request.
+            // Suppress replay even when no intermediate delivery is needed.
+            m_has_stream_chunk = true;
+            if (!m_request_context->callback) return;
 
 #           if __cplusplus >= 201402L
             auto chunk = std::make_unique<HttpResponse>();
@@ -324,8 +323,6 @@ namespace kurlyk {
             if (m_curl) {
                 curl_easy_getinfo(m_curl, CURLINFO_RESPONSE_CODE, &chunk->status_code);
             }
-
-            m_has_stream_chunk = true;
 
             m_request_context->invoke_callback(std::move(chunk));
         }

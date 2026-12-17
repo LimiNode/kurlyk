@@ -55,6 +55,7 @@ int main() {
 
     std::atomic<int> unstable_hits(0);
     std::atomic<int> stream_partial_hits(0);
+    std::atomic<int> streaming_future_hits(0);
 
     server.resource["^/unstable$"]["GET"] = [&unstable_hits](std::shared_ptr<HttpServer::Response> response,
                                                               std::shared_ptr<HttpServer::Request>) {
@@ -69,6 +70,12 @@ int main() {
     server.resource["^/always-fail$"]["GET"] = [](std::shared_ptr<HttpServer::Response> response,
                                                    std::shared_ptr<HttpServer::Request>) {
         *response << make_response(500, "Internal Server Error", "still-failing");
+    };
+
+    server.resource["^/stream-future$"]["POST"] = [&streaming_future_hits](
+            std::shared_ptr<HttpServer::Response> response, std::shared_ptr<HttpServer::Request>) {
+        ++streaming_future_hits;
+        *response << make_response(500, "Internal Server Error", "received");
     };
 
     server.resource["^/stream$"]["GET"] = [](std::shared_ptr<HttpServer::Response> response,
@@ -142,6 +149,23 @@ int main() {
 
         kurlyk::HttpClient streaming_client(host);
         streaming_client.set_streaming(true);
+        streaming_client.set_retry_attempts(3, 0);
+
+        auto posted = streaming_client.request("POST", "/stream-future", {}, {}, "client").get();
+        require(posted && posted->ready && posted->status_code == 500 && posted->content == "received" &&
+                posted->retry_attempt == 1 && streaming_future_hits.load() == 1,
+                "Client future replayed a streaming POST after accepting body data");
+        std::unique_ptr<kurlyk::HttpRequest> post(new kurlyk::HttpRequest());
+        post->set_url(host, "/stream-future");
+        post->method = "POST";
+        post->content = "standalone";
+        post->streaming = true;
+        post->set_retry_attempts(3, 0);
+        post->max_receive_memory_bytes = 64 * 1024;
+        auto standalone = kurlyk::http_request(std::move(post)).get();
+        require(standalone && standalone->ready && standalone->status_code == 500 &&
+                standalone->content == "received" && standalone->retry_attempt == 1 &&
+                streaming_future_hits.load() == 2, "Standalone streaming future replayed a POST");
 
         CallbackStats stream_stats;
         std::promise<void> stream_done;
