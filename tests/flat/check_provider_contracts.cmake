@@ -1,9 +1,16 @@
 if(NOT KURLYK_SOURCE_DIR OR NOT KURLYK_TEST_BUILD_DIR)
     message(FATAL_ERROR "KURLYK_SOURCE_DIR and KURLYK_TEST_BUILD_DIR are required")
 endif()
+set(configure_args "")
+if(CMAKE_CXX_COMPILER)
+    list(APPEND configure_args "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}")
+endif()
+if(CMAKE_GENERATOR)
+    list(APPEND configure_args -G "${CMAKE_GENERATOR}")
+endif()
 foreach(case IN ITEMS curl-parent curl-shared-offline curl-static-online curl-static-offline curl-non-x64
         standalone boost namespaced mixed boost-conflict missing-header missing-definition)
-    execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja
+    execute_process(COMMAND "${CMAKE_COMMAND}" ${configure_args}
         -S "${KURLYK_SOURCE_DIR}/tests/flat/provider_contract"
         -B "${KURLYK_TEST_BUILD_DIR}/${case}" "-DCASE=${case}"
         RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
