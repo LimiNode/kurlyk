@@ -184,6 +184,11 @@ namespace kurlyk {
             const auto& request = m_request_context->request;
             m_curl = curl_easy_init();
             if (!m_curl) return;
+            if (request->direct_connection && curl_easy_setopt(m_curl, CURLOPT_PROXY, "") != CURLE_OK) {
+                curl_easy_cleanup(m_curl);
+                m_curl = nullptr;
+                return;
+            }
 
             curl_easy_setopt(m_curl, CURLOPT_URL, request->url.c_str());
             curl_easy_setopt(m_curl, CURLOPT_NOSIGNAL, 1L); // Disable signals for thread safety.
@@ -294,7 +299,7 @@ namespace kurlyk {
             set_proxy_options(request);
             set_cookie_options(request);
             set_request_body(request);
-            if (request.use_interface && request.proxy_server.empty()) {
+            if (request.use_interface && (request.direct_connection || request.proxy_server.empty())) {
                 curl_easy_setopt(m_curl, CURLOPT_INTERFACE, request.interface_name.c_str());
             }
             curl_easy_setopt(m_curl, CURLOPT_VERBOSE, request.verbose);
@@ -325,7 +330,7 @@ namespace kurlyk {
 
         /// \brief Configures proxy options if set in the request.
         void set_proxy_options(const HttpRequest& request) {
-            if (!request.proxy_server.empty()) {
+            if (!request.direct_connection && !request.proxy_server.empty()) {
                 curl_easy_setopt(m_curl, CURLOPT_PROXY, request.proxy_server.c_str());
                 curl_easy_setopt(m_curl, CURLOPT_PROXYTYPE, to_curl_proxy_type(request.proxy_type));
                 curl_easy_setopt(m_curl, CURLOPT_HTTPPROXYTUNNEL, request.proxy_tunnel);

@@ -31,6 +31,9 @@ If, for some reason, other libraries such as *easyhttp-cpp, curl_request, curlpp
 - Bearer token and API-key auth providers (`BearerTokenAuthProvider`, `ApiKeyAuthProvider`).
 - OAuth2 Authorization Code + PKCE client (`OAuthPkceClient`) using standalone HTTP helpers.
 - Support for C++11 and newer toolchains.
+- Optional [bounded plain HTTP listener](docs/http-server.md) with owned requests/responses, explicit runner ownership, and abortive shutdown (`KURLYK_HTTP_SERVER_SUPPORT=ON`, default OFF).
+  Its standalone `<kurlyk/http/server/data.hpp>` DTO/handler contract has no backend dependencies; the listener keeps `<kurlyk/http_server.hpp>` as its aggregate entry point.
+  Installed HTTP-only consumers use `find_package(kurlyk CONFIG REQUIRED COMPONENTS http_server)` without client dependencies; `COMPONENTS client http_server` loads both targets, while a lookup without components retains the existing full package behavior.
 
 ## Quick start
 
@@ -195,6 +198,11 @@ int main() {
     return 0;
 }
 ```
+
+`HttpClient::set_direct_connection(true)` sends subsequent requests directly to
+their origin even when a proxy is configured on the client or in the
+environment. Pass `false` to restore normal proxy selection. For a manually
+constructed request, set `HttpRequest::direct_connection`.
 
 ### Proxy checks
 
@@ -650,19 +658,24 @@ includes Kurlyk WebSocket headers.
 
 ### curl
 
-Add paths for `curl`, for example for version *8.22.0*:
+Add paths for `curl`, for example for version *8.24.0*:
 
 ```text
-curl-8.22.0_1-win64-mingw/bin
-curl-8.22.0_1-win64-mingw/include
-curl-8.22.0_1-win64-mingw/lib
+curl-8.24.0_1-win64-mingw/bin
+curl-8.24.0_1-win64-mingw/include
+curl-8.24.0_1-win64-mingw/lib
 ```
 
-Link the `curl` libraries from the `lib` folder:
+Link the `libcurl.dll.a` import library from the `lib` folder:
 
 ```text
 libcurl.dll.a
 ```
+
+The pinned curl-for-win snapshot uses LLVM-MinGW. Its x64 shared build
+is tested with both MinGW and MSVC consumers. Deploy `bin/libcurl-x64.dll`
+beside the executable or place its directory on the runtime `PATH`.
+The snapshot has the DLL, headers and import library for shared linking.
 
 ### Simple-WebSocket-Server
 
@@ -689,7 +702,7 @@ The library supports automatically downloading dependencies when they are missin
 | Dependency | MinGW (Shared) | MinGW (Static) | MSVC (Shared) | MSVC (Static) | macOS (system/Homebrew) |
 |------------|---------------|---------------|---------------|---------------|-------------------------|
 | OpenSSL    | yes           | yes           | yes           | yes           | yes                     |
-| curl       | yes           | yes           | yes           | no            | yes                     |
+| curl       | yes           | no            | yes           | no            | yes                     |
 
 Asio and Simple-WebSocket-Server are header-only libraries and work for all listed build variants.
 

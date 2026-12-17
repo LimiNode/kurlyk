@@ -31,6 +31,9 @@
 - Провайдеры аутентификации Bearer token и API key (`BearerTokenAuthProvider`, `ApiKeyAuthProvider`).
 - OAuth2 Authorization Code + PKCE клиент (`OAuthPkceClient`) поверх standalone HTTP helpers.
 - Поддержка C++11 и более новых toolchains.
+- Необязательный [ограниченный plain HTTP listener](docs/http-server.md) с владеющими запросами/ответами, явно управляемым runner и аварийной остановкой (`KURLYK_HTTP_SERVER_SUPPORT=ON`, по умолчанию OFF).
+  Самодостаточный контракт DTO/обработчика `<kurlyk/http/server/data.hpp>` не зависит от backend; входным заголовком listener остаётся `<kurlyk/http_server.hpp>`.
+  Для установленного HTTP listener без клиентских зависимостей используйте `find_package(kurlyk CONFIG REQUIRED COMPONENTS http_server)`; `COMPONENTS client http_server` подключает обе цели, а вызов без компонентов сохраняет прежнее поведение полного пакета.
 
 ## Быстрый старт
 
@@ -195,6 +198,11 @@ int main() {
     return 0;
 }
 ```
+
+`HttpClient::set_direct_connection(true)` отправляет последующие запросы
+напрямую, даже если прокси задан в клиенте или в переменных окружения. Значение
+`false` возвращает обычный выбор прокси. Если запрос создаётся вручную,
+задайте `HttpRequest::direct_connection`.
 
 ### Проверка proxy
 
@@ -649,12 +657,12 @@ units, подключающих WebSocket-заголовки Kurlyk.
 
 ### curl
 
-Добавьте в проект пути для `curl`, например для версии *8.22.0*:
+Добавьте в проект пути для `curl`, например для версии *8.24.0*:
 
 ```text
-curl-8.22.0_1-win64-mingw/bin
-curl-8.22.0_1-win64-mingw/include
-curl-8.22.0_1-win64-mingw/lib
+curl-8.24.0_1-win64-mingw/bin
+curl-8.24.0_1-win64-mingw/include
+curl-8.24.0_1-win64-mingw/lib
 ```
 
 Подключите библиотеки `curl` из папки `lib`:
@@ -662,6 +670,12 @@ curl-8.22.0_1-win64-mingw/lib
 ```text
 libcurl.dll.a
 ```
+
+В закреплённом пакете curl-for-win использован LLVM-MinGW. Совместимость
+динамической сборки x64 проверяется с потребителями на MinGW и MSVC.
+`libcurl.dll.a` служит импортной библиотекой. Разместите `bin/libcurl-x64.dll`
+рядом с исполняемым файлом или добавьте её каталог в `PATH` при запуске.
+В комплект входят DLL, заголовки и импортная библиотека для динамической линковки.
 
 ### Simple-WebSocket-Server
 
@@ -688,7 +702,7 @@ crypt32
 | Dependency | MinGW (Shared) | MinGW (Static) | MSVC (Shared) | MSVC (Static) | macOS (system/Homebrew) |
 |------------|---------------|---------------|---------------|---------------|-------------------------|
 | OpenSSL    | yes           | yes           | yes           | yes           | yes                     |
-| curl       | yes           | yes           | yes           | no            | yes                     |
+| curl       | yes           | no            | yes           | no            | yes                     |
 
 Asio и Simple-WebSocket-Server — header-only библиотеки и подходят для всех указанных вариантов сборок.
 

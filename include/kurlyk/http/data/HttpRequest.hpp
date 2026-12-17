@@ -33,6 +33,7 @@ namespace kurlyk {
         std::string proxy_auth;          ///< Proxy authentication in <username:password> format.
         ProxyType proxy_type = ProxyType::PROXY_HTTP; ///< Proxy type (e.g., HTTP, SOCKS5).
         bool proxy_tunnel  = true;       ///< Enable proxy tunneling.
+        bool direct_connection = false;  ///< Disable explicit and environment proxies when true.
         std::string interface_name;      ///< Network interface name to use for the request.
         bool use_interface = false;      ///< Enable the specified network interface.
 
