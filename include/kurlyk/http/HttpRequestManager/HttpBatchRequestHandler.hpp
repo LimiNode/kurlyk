@@ -15,25 +15,9 @@ namespace kurlyk {
         /// \brief Constructs a handler for managing multiple HTTP requests asynchronously.
         /// \param context_list List of unique pointers to HttpRequestContext objects.
         explicit HttpBatchRequestHandler(std::vector<std::unique_ptr<HttpRequestContext>>& context_list) {
+            // Allocate handlers before creating the multi handle. A failed
+            // allocation then unwinds only independent RAII-owned attempts.
             m_handlers.reserve(context_list.size());
-            m_multi_handle = curl_multi_init();
-            if (!m_multi_handle) {
-                // libcurl multi handle creation failed: fail all requests immediately.
-                for (auto& context : context_list) {
-                    if (!context) continue;
-#                   if __cplusplus >= 201402L
-                    auto response = std::make_unique<HttpResponse>();
-#                   else
-                    auto response = std::unique_ptr<HttpResponse>(new HttpResponse());
-#                   endif
-                    response->error_code = utils::make_error_code(utils::ClientError::AbortedDuringDestruction);
-                    response->status_code = 499; // Client closed request
-                    response->ready = true;
-                    context->invoke_final_callback(std::move(response));
-                    context.reset();
-                }
-                return;
-            }
             for (auto& context : context_list) {
                 if (!context) continue;
 #               if __cplusplus >= 201402L
@@ -41,16 +25,20 @@ namespace kurlyk {
 #               else
                 auto handler = std::unique_ptr<HttpRequestHandler>(new HttpRequestHandler(std::move(context)));
 #               endif
-                CURL* curl = handler->get_curl();
-                // The handler destructor reports a terminal error and releases
-                // the attempt if setup fails before the multi handle takes it.
-                if (!curl || curl_multi_add_handle(m_multi_handle, curl) != CURLM_OK) continue;
-                m_handlers.push_back(std::move(handler));
+                if (handler->get_curl()) m_handlers.push_back(std::move(handler));
             }
-            // Ensure the source vector is empty after moving contexts into handlers or failing them.
-            for (auto& context : context_list) {
-                context.reset();
+            if (m_handlers.empty()) return;
+            m_multi_handle = curl_multi_init();
+            if (!m_multi_handle) {
+                m_handlers.clear();
+                return;
             }
+            // Failed additions are never attached. Their destructors report
+            // setup failure and settle the same admission as every other abort.
+            m_handlers.erase(std::remove_if(m_handlers.begin(), m_handlers.end(),
+                [this](const std::unique_ptr<HttpRequestHandler>& handler) {
+                    return curl_multi_add_handle(m_multi_handle, handler->get_curl()) != CURLM_OK;
+                }), m_handlers.end());
         }
 
         /// \brief Cleans up the multi handle and removes all request handles.

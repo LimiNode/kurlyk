@@ -33,8 +33,8 @@ namespace kurlyk {
         core::NetworkWorker::get_instance().process();
     }
 
-    /// \brief Shuts down all network operations, resetting the state of the network worker and clearing pending requests.
-    /// Use this function to stop all network operations and prepare the library for shutdown.
+    /// \brief Requests the same one-shot shutdown as deinit().
+    /// \note From a callback the processor drains after returning. External callers wait for completion.
     inline void shutdown() {
         core::NetworkWorker::get_instance().shutdown();
     }

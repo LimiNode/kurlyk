@@ -107,6 +107,42 @@ void test_client() {
     kurlyk::deinit();
 }
 
+void test_admission() {
+    kurlyk::init(false);
+    LoopbackHttpFixture server;
+    kurlyk::HttpClient client(server.origin());
+    client.set_max_in_flight(1);
+    std::promise<void> start;
+    auto gate = start.get_future().share();
+    std::atomic<int> admitted(0), callbacks(0);
+    std::vector<std::thread> threads;
+    for (int i = 0; i < 12; ++i) {
+        threads.emplace_back([gate, &client, &admitted, &callbacks]() {
+            gate.wait();
+            if (client.request_with_id("GET", "/pending", {}, {}, "",
+                    [&callbacks](HttpResponsePtr result) {
+                        require(result && result->ready && result->error_code == cancelled,
+                                "Wrong terminal response after concurrent admission");
+                        ++callbacks;
+                    })) ++admitted;
+        });
+    }
+    start.set_value();
+    for (auto& thread : threads) thread.join();
+    require(admitted == 1 && callbacks == 0 && client.in_flight_requests() == 1,
+            "Concurrent submissions exceeded the client cap");
+    auto rejected = client.request_with_id("GET", "/rejected", {}, {}, "");
+    require(rejected.second.wait_for(now) == std::future_status::ready &&
+            rejected.second.get()->error_code == make_error_code(ClientError::QueueLimitExceeded),
+            "Expected an immediate admission failure");
+    client.cancel_requests();
+    require(callbacks == 1 && client.in_flight_requests() == 0, "Incorrect post-cancel client count");
+    auto next = client.get("/next", {}, {});
+    client.cancel_requests();
+    require(next.get()->error_code == cancelled, "Client cap did not reopen");
+    kurlyk::deinit();
+}
+
 void test_callback_cancel() {
     kurlyk::init(false);
     LoopbackHttpFixture server;
@@ -265,6 +301,7 @@ int main(int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     if (mode == "snapshot") test_snapshot();
     else if (mode == "client") test_client();
+    else if (mode == "admission") test_admission();
     else if (mode == "callback") test_callback_cancel();
     else if (mode == "stop_manual") test_stop_race(false);
     else if (mode == "stop_background") test_stop_race(true);

@@ -193,24 +193,16 @@ namespace kurlyk {
     inline SubmitResult submit_http_request(
             std::unique_ptr<HttpRequest> request_ptr,
             HttpResponseCallback callback) {
-        SubmitResult submit_result = HttpRequestManager::get_instance().submit_request(
+        return HttpRequestManager::get_instance().submit_request(
             std::move(request_ptr), std::move(callback));
-        if (submit_result) {
-            ::kurlyk::core::NetworkWorker::get_instance().notify();
-        }
-        return submit_result;
     }
 
     namespace detail {
         inline SubmitResult submit_http_future_request(
                 std::unique_ptr<HttpRequest> request,
                 const std::shared_ptr<std::promise<HttpResponsePtr>>& promise) {
-            auto result = HttpRequestManager::get_instance().submit_request_impl(
+            return HttpRequestManager::get_instance().submit_request_impl(
                 std::move(request), nullptr, promise);
-            if (result) {
-                core::NetworkWorker::get_instance().notify();
-            }
-            return result;
         }
     }
 

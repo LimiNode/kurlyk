@@ -65,14 +65,17 @@ namespace kurlyk {
         SubmitResult submit_request_impl(
                 std::unique_ptr<HttpRequest> request_ptr,
                 HttpResponseCallback callback,
-                std::shared_ptr<std::promise<HttpResponsePtr>> promise) {
-            std::lock_guard<std::mutex> lock(m_mutex);
+                std::shared_ptr<std::promise<HttpResponsePtr>> promise,
+                uint64_t client_group_id = 0,
+                std::size_t client_limit = 0) {
+            std::unique_lock<std::mutex> lock(m_mutex);
             if (m_shutdown || core::NetworkWorker::get_instance().is_stopping()) {
                 return SubmitResult{false, utils::make_error_code(utils::ClientError::ShuttingDown)};
             }
 
             const std::size_t queue_limit = m_max_pending_requests.load();
-            if (queue_limit && m_pending_requests.size() >= queue_limit) {
+            if ((queue_limit && m_pending_requests.size() >= queue_limit) ||
+                (client_limit && group_request_count_unlocked(client_group_id) >= client_limit)) {
                 return SubmitResult{false, utils::make_error_code(utils::ClientError::QueueLimitExceeded)};
             }
 
@@ -111,6 +114,8 @@ namespace kurlyk {
                 }
                 throw;
             }
+            lock.unlock();
+            core::NetworkWorker::get_instance().notify();
             return SubmitResult{true, std::error_code()};
         }
 
@@ -577,10 +582,9 @@ namespace kurlyk {
                 const auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(now - request_context->start_time);
                 const auto& retry_delay_ms = request_context->request->retry_delay_ms;
                 if (duration.count() >= retry_delay_ms) {
-                    std::unique_lock<std::mutex> lock(m_mutex);
-                    m_pending_requests.push_back(std::move(request_context));
-                    lock.unlock();
-                    it = m_failed_requests.erase(it);
+                    std::lock_guard<std::mutex> lock(m_mutex);
+                    auto ready = it++;
+                    m_pending_requests.splice(m_pending_requests.end(), m_failed_requests, ready);
                     continue;
                 }
                 ++it;
@@ -605,8 +609,8 @@ namespace kurlyk {
                     ++pending_it;
                     continue;
                 }
-                canceled_pending_requests.push_back(std::move(*pending_it));
-                pending_it = m_pending_requests.erase(pending_it);
+                auto canceled = pending_it++;
+                canceled_pending_requests.splice(canceled_pending_requests.end(), m_pending_requests, canceled);
             }
             lock.unlock();
 

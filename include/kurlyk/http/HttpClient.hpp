@@ -125,15 +125,13 @@ namespace kurlyk {
         /// \note Concurrent submissions through the same HttpClient are serialized for this
         /// admission check.
         void set_max_in_flight(std::size_t max_in_flight) {
-            std::lock_guard<std::mutex> lock(m_submit_mutex);
-            m_max_in_flight = max_in_flight;
+            m_max_in_flight.store(max_in_flight);
         }
 
         /// \brief Returns this client's configured admission cap.
         /// \return Configured per-client admission cap, or `0` if disabled.
         std::size_t max_in_flight() const {
-            std::lock_guard<std::mutex> lock(m_submit_mutex);
-            return m_max_in_flight;
+            return m_max_in_flight.load();
         }
 
         /// \brief Returns the number of admitted requests still accounted for in this group.
@@ -946,8 +944,7 @@ namespace kurlyk {
         std::string m_host;     ///< The base host URL for the HTTP client.
         bool m_owns_general_rate_limit = false; ///< Flag indicating if the client owns the general rate limit.
         bool m_owns_specific_rate_limit = false; ///< Flag indicating if the client owns the specific rate limit.
-        mutable std::mutex m_submit_mutex; ///< Protects client-side submission settings and admission checks.
-        std::size_t m_max_in_flight = 0; ///< Maximum number of in-flight requests for this client group, or 0 for disabled.
+        std::atomic<std::size_t> m_max_in_flight{0}; ///< Client cap sampled at submission, zero disables it.
 #       if KURLYK_AUTH_SUPPORT
         std::shared_ptr<http::auth::IAuthProvider> m_auth_provider; ///< Optional authentication provider applied to every request.
 #       endif
@@ -996,23 +993,10 @@ namespace kurlyk {
                 std::unique_ptr<HttpRequest> request_ptr,
                 HttpResponseCallback callback,
                 const std::shared_ptr<std::promise<HttpResponsePtr>>& promise) {
-            SubmitResult submit_result;
-            {
-                std::lock_guard<std::mutex> lock(m_submit_mutex);
-
-                if (m_max_in_flight != 0 &&
-                    HttpRequestManager::get_instance().group_request_count(m_request.group_id) >= m_max_in_flight) {
-                    return SubmitResult{false, utils::make_error_code(utils::ClientError::QueueLimitExceeded)};
-                }
-
-                submit_result = HttpRequestManager::get_instance().submit_request_impl(
-                    std::move(request_ptr), std::move(callback), promise);
-            }
-
-            if (submit_result) {
-                core::NetworkWorker::get_instance().notify();
-            }
-            return submit_result;
+            // The group limit check and admission share the manager lock. In
+            // particular, no outer client mutex spans destruction of a rejected callback.
+            return HttpRequestManager::get_instance().submit_request_impl(
+                std::move(request_ptr), std::move(callback), promise, m_request.group_id, max_in_flight());
         }
 
         std::future<HttpResponsePtr> submit_future_request(std::unique_ptr<HttpRequest> request_ptr) {
