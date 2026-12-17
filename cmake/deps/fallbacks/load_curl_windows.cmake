@@ -42,13 +42,18 @@ int main() { static_assert(sizeof(void*) == 8, "x64 pointer size"); }
         message(FATAL_ERROR "Windows libcurl snapshot requires version 8.24.0 headers.")
     endif()
 
+    # The snapshot also contains private TLS and compression headers.
+    # Publish only curl/ so they cannot shadow unrelated parent providers.
+    set(curl_public_include "${CMAKE_CURRENT_BINARY_DIR}/kurlyk-curl/include")
+    file(COPY "${curl_dep_SOURCE_DIR}/include/curl" DESTINATION "${curl_public_include}")
+
     # Both Windows toolchains link against this snapshot's import archive.
     message(STATUS "CURL: using pinned Windows x64 shared fallback at ${curl_dep_SOURCE_DIR}")
     add_library(CURL::libcurl SHARED IMPORTED GLOBAL)
     set_target_properties(CURL::libcurl PROPERTIES
         IMPORTED_IMPLIB "${curl_dep_SOURCE_DIR}/lib/libcurl.dll.a"
         IMPORTED_LOCATION "${curl_dep_SOURCE_DIR}/bin/libcurl-x64.dll"
-        INTERFACE_INCLUDE_DIRECTORIES "${curl_dep_SOURCE_DIR}/include"
+        INTERFACE_INCLUDE_DIRECTORIES "${curl_public_include}"
     )
     target_link_libraries(${target} INTERFACE CURL::libcurl)
 endfunction()

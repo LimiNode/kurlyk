@@ -139,10 +139,12 @@ if(KURLYK_USE_STANDALONE_ASIO)
 else()
     target_compile_definitions(kurlyk_package INTERFACE KURLYK_USE_BOOST_ASIO=1)
 endif()
+# Match the source target order. Parent curl-for-win snapshots may also
+# expose private LibreSSL headers under their shared include directory.
 target_link_libraries(kurlyk_package INTERFACE
-    kurlyk_package_curl
     kurlyk_package_ssl
     kurlyk_package_crypto
+    kurlyk_package_curl
     kurlyk_package_threads
     kurlyk_package_asio
     kurlyk_package_simple_ws

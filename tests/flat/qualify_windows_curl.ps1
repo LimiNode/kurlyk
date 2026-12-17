@@ -51,6 +51,15 @@ $CurlHash = Get-FileHash -LiteralPath "$Curl/bin/libcurl-x64.dll" -Algorithm SHA
 if ($CurlHash.Hash -ne 'c4eb7c87fa30fe72a46bebf14a82a4407b1a3794a4cdb6b687c876ef5f9fbeeb') {
     throw 'Wrong curl 8.24.0 DLL payload'
 }
+$PublicInclude = Join-Path $IntegrationBuild 'build/kurlyk-curl/include'
+if (Test-Path -LiteralPath "$PublicInclude/openssl") {
+    throw 'Windows curl fallback exported private TLS headers'
+}
+foreach ($Header in Get-ChildItem -LiteralPath "$Curl/include/curl" -File) {
+    $Original = Get-FileHash -LiteralPath $Header.FullName -Algorithm SHA256
+    $Published = Get-FileHash -LiteralPath "$PublicInclude/curl/$($Header.Name)" -Algorithm SHA256
+    if ($Original.Hash -ne $Published.Hash) { throw "Windows curl header mismatch: $($Header.Name)" }
+}
 Get-FileHash -LiteralPath "$Curl/lib/libcurl.dll.a", "$Curl/include/curl/curl.h" -Algorithm SHA256 | Format-List
 Confirm-LoadedCurl $IntegrationBuild
 
