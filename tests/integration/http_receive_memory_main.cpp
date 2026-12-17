@@ -294,11 +294,21 @@ void check_formats(kurlyk::HttpClient& client, std::size_t exact) {
     configure(0);
 }
 
-/// \brief Separates streaming rejection, body-limit precedence, retry and active cancellation.
+/// \brief Verifies handoff of retained chunks, body-limit precedence and retry cleanup.
 void check_streams(kurlyk::HttpClient& client, HeldTransfer& held, std::size_t exact) {
-    configure(exact);
+    configure(generous);
     client.set_max_receive_memory_bytes(0);
     client.set_streaming(true);
+    Capture accepted;
+    accepted.start(client, "/hold");
+    accepted.wait_for_chunk();
+    held.release();
+    accepted.finish(client);
+    require(!accepted.final->error_code && accepted.final->content == "ab" &&
+            accepted.chunks.size() == 2 && accepted.chunks[0]->content == "a" &&
+            accepted.chunks[1]->content == "b", "Successful streaming did not preserve both chunks");
+
+    configure(exact);
     Capture limited;
     limited.start(client, "/hold");
     limited.wait_for_chunk();
@@ -357,6 +367,20 @@ void check_concurrent(kurlyk::HttpClient& client, const std::string& host,
     configure(0);
 }
 
+/// \brief Stops the engine while a charged response is still in flight.
+void check_shutdown(kurlyk::HttpClient& client, HeldTransfer& held, std::size_t exact) {
+    configure(exact);
+    client.set_streaming(true);
+    Capture active;
+    active.start(client, "/hold");
+    active.wait_for_chunk();
+    kurlyk::deinit();
+    held.release();
+    active.finish(client);
+    require(active.final->error_code == make_error_code(ClientError::AbortedDuringDestruction) &&
+            active.final->content == "a" && active.attempts.empty(), "Shutdown lost the active prefix");
+}
+
 } // namespace
 
 int main() {
@@ -385,8 +409,8 @@ int main() {
         check_formats(client, exact);
         check_streams(client, held, exact);
         check_concurrent(client, host, held, exact);
+        check_shutdown(client, held, exact);
     }
-    kurlyk::deinit();
     configure(0);
     server.stop();
     thread.join();
