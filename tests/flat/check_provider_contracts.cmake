@@ -9,12 +9,12 @@ if(CMAKE_GENERATOR)
     list(APPEND configure_args -G "${CMAKE_GENERATOR}")
 endif()
 foreach(case IN ITEMS curl-parent curl-shared-offline curl-static-online curl-static-offline curl-non-x64
-        standalone boost namespaced mixed boost-conflict missing-header missing-definition)
+        standalone boost namespaced ws-namespaced mixed boost-conflict missing-header missing-definition)
     execute_process(COMMAND "${CMAKE_COMMAND}" ${configure_args}
         -S "${KURLYK_SOURCE_DIR}/tests/flat/provider_contract"
         -B "${KURLYK_TEST_BUILD_DIR}/${case}" "-DCASE=${case}"
         RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
-    if(case STREQUAL "curl-parent" OR case STREQUAL "standalone" OR case STREQUAL "boost" OR case STREQUAL "namespaced")
+    if(case MATCHES "^(curl-parent|standalone|boost|namespaced|ws-namespaced)$")
         if(NOT result EQUAL 0)
             message(FATAL_ERROR "${case} unexpectedly rejected: ${output}${error}")
         endif()
@@ -38,4 +38,4 @@ foreach(case IN ITEMS curl-parent curl-shared-offline curl-static-online curl-st
         message(FATAL_ERROR "${case} attempted dependency population")
     endif()
 endforeach()
-message(STATUS "All twelve provider contracts passed")
+message(STATUS "All thirteen provider contracts passed")
