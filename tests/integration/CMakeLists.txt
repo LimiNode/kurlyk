@@ -4,6 +4,11 @@ project(integration_test LANGUAGES CXX)
 
 enable_testing()
 
+if(MSVC)
+	# Debug template instantiations in the loopback fixtures can exceed 65k sections.
+	add_compile_options(/bigobj)
+endif()
+
 #test options
 option(KURLYK_TEST_PRELOAD_DEPS "Preload deps before adding kurlyk lib" OFF)
 option(KURLYK_TEST_PROVE_PINNED_CURL "Verify the loaded Windows curl snapshot in the HTTP test" OFF)
@@ -40,6 +45,10 @@ add_executable(http_client_wait_requests_test
 
 add_executable(http_future_completion_test
 	http_future_completion_main.cpp
+)
+
+add_executable(http_processing_test
+	http_processing_main.cpp
 )
 
 add_executable(http_client_auth_provider_test
@@ -139,6 +148,7 @@ target_link_libraries(request_group_cancel_test PRIVATE kurlyk)
 target_link_libraries(http_client_rate_limit_api_test PRIVATE kurlyk)
 target_link_libraries(http_client_wait_requests_test PRIVATE kurlyk)
 target_link_libraries(http_future_completion_test PRIVATE kurlyk)
+target_link_libraries(http_processing_test PRIVATE kurlyk)
 target_link_libraries(http_client_auth_provider_test PRIVATE kurlyk)
 target_link_libraries(sequential_rate_limit_test PRIVATE kurlyk)
 target_link_libraries(rate_limit_partition_test PRIVATE kurlyk)
@@ -155,6 +165,7 @@ load_simple_web_server(http_client_wait_requests_test)
 load_simple_web_server(http_client_auth_provider_test)
 load_simple_web_server(http_local_test)
 load_simple_web_server(http_future_completion_test)
+load_simple_web_server(http_processing_test)
 load_simple_web_server(http_retry_streaming_test)
 load_simple_web_server(http_response_body_limit_test)
 load_simple_web_server(http_client_destructor_test)
@@ -168,6 +179,7 @@ target_compile_features(request_group_cancel_test PRIVATE cxx_std_17)
 target_compile_features(http_client_rate_limit_api_test PRIVATE cxx_std_17)
 target_compile_features(http_client_wait_requests_test PRIVATE cxx_std_17)
 target_compile_features(http_future_completion_test PRIVATE cxx_std_11)
+target_compile_features(http_processing_test PRIVATE cxx_std_11)
 target_compile_features(http_client_auth_provider_test PRIVATE cxx_std_17)
 target_compile_features(sequential_rate_limit_test PRIVATE cxx_std_17)
 target_compile_features(rate_limit_partition_test PRIVATE cxx_std_17)
@@ -186,6 +198,7 @@ if(MINGW)
 	target_compile_options(ws_local_test PRIVATE -Wa,-mbig-obj)
 	target_compile_options(http_local_test PRIVATE -Wa,-mbig-obj)
 	target_compile_options(http_future_completion_test PRIVATE -Wa,-mbig-obj)
+	target_compile_options(http_processing_test PRIVATE -Wa,-mbig-obj)
 	target_compile_options(http_retry_streaming_test PRIVATE -Wa,-mbig-obj)
 	target_compile_options(http_response_body_limit_test PRIVATE -Wa,-mbig-obj)
 	target_compile_options(http_client_destructor_test PRIVATE -Wa,-mbig-obj)
@@ -201,6 +214,7 @@ copy_runtime_dlls(request_group_cancel_test)
 copy_runtime_dlls(http_client_rate_limit_api_test)
 copy_runtime_dlls(http_client_wait_requests_test)
 copy_runtime_dlls(http_future_completion_test)
+copy_runtime_dlls(http_processing_test)
 copy_runtime_dlls(http_client_auth_provider_test)
 copy_runtime_dlls(sequential_rate_limit_test)
 copy_runtime_dlls(rate_limit_partition_test)
@@ -220,6 +234,10 @@ add_test(NAME http_client_wait_requests_test COMMAND http_client_wait_requests_t
 add_test(NAME http_future_completion_manual COMMAND http_future_completion_test manual)
 add_test(NAME http_future_completion_background COMMAND http_future_completion_test background)
 set_tests_properties(http_future_completion_manual http_future_completion_background PROPERTIES TIMEOUT 90)
+foreach(mode terminal manual background retry shutdown)
+	add_test(NAME http_processing_${mode} COMMAND http_processing_test ${mode})
+	set_tests_properties(http_processing_${mode} PROPERTIES TIMEOUT 30)
+endforeach()
 add_test(NAME http_client_auth_provider_test COMMAND http_client_auth_provider_test)
 add_test(NAME sequential_rate_limit_test COMMAND sequential_rate_limit_test)
 set_tests_properties(request_group_cancel_test sequential_rate_limit_test PROPERTIES TIMEOUT 30)

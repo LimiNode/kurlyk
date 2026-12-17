@@ -140,6 +140,11 @@ namespace kurlyk {
         /// \return The unique ID of the HTTP request if the context exists, or 0 if no context is set.
         uint64_t get_request_id() { return m_request_context ? m_request_context->request->request_id : 0; }
 
+        /// \brief Returns the admission token used to scope cancellation.
+        uint64_t get_in_flight_token() const noexcept {
+            return m_request_context ? m_request_context->in_flight_token : 0;
+        }
+
         /// \brief Retrieves the group ID of the HTTP request.
         /// \return The group ID of the HTTP request if the context exists, or 0 if no context is set.
         uint64_t get_group_id() { return m_request_context ? m_request_context->request->group_id : 0; }

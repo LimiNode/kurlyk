@@ -67,7 +67,7 @@ namespace kurlyk {
                 HttpResponseCallback callback,
                 std::shared_ptr<std::promise<HttpResponsePtr>> promise) {
             std::lock_guard<std::mutex> lock(m_mutex);
-            if (m_shutdown) {
+            if (m_shutdown || core::NetworkWorker::get_instance().is_stopping()) {
                 return SubmitResult{false, utils::make_error_code(utils::ClientError::ShuttingDown)};
             }
 
@@ -82,7 +82,7 @@ namespace kurlyk {
             auto context = std::unique_ptr<HttpRequestContext>(
                 new HttpRequestContext(std::move(request_ptr), std::move(callback)));
 #           endif
-            context->in_flight_token = m_next_in_flight_token.fetch_add(1, std::memory_order_relaxed);
+            context->in_flight_token = m_next_in_flight_token++;
             const uint64_t group_id = context->request ? context->request->group_id : 0;
             if (promise) {
                 context->m_settle_future = [this, group_id, promise](HttpResponsePtr response) {
@@ -234,112 +234,90 @@ namespace kurlyk {
             return group_request_count_unlocked(group_id);
         }
 
-        /// \brief Registers a callback invoked after all requests from a group finish.
-        /// \param group_id Group ID to wait for.
-        /// \param callback Callback invoked when the group becomes idle.
-        /// \return Waiter ID that can be passed to cancel_wait_requests_by_group_id(), or zero when
-        ///          the callback was invoked immediately.
+        /// \brief Registers a callback for the next observed idle state of a group.
+        /// \return A removable waiter ID, or zero if already idle. An idle notification
+        /// is dispatched by the processor, synchronously only after its final drain.
         uint64_t wait_requests_by_group_id(uint64_t group_id, std::function<void()> callback) {
-            bool invoke_now = false;
-            uint64_t waiter_id = 0;
-            {
-                std::lock_guard<std::mutex> lock(m_mutex);
-                if (group_request_count_unlocked(group_id) == 0) {
-                    invoke_now = true;
-                } else {
-                    waiter_id = m_waiter_id_counter++;
-                    m_group_waiters[group_id].push_back(
-                        GroupWaiter{waiter_id, std::move(callback)});
-                }
-            }
-
-            if (invoke_now && callback) {
-                callback();
-            }
-            return waiter_id;
+            const uint64_t id = register_group_waiter(group_id, callback);
+            if (!id) dispatch_idle_notification(std::move(callback));
+            return id;
         }
 
         /// \brief Removes a previously registered group waiter.
-        /// \param group_id Group ID associated with the waiter.
-        /// \param waiter_id ID returned by wait_requests_by_group_id().
         /// \return True if the waiter was removed before notification.
         bool cancel_wait_requests_by_group_id(uint64_t group_id, uint64_t waiter_id) {
             if (group_id == 0 || waiter_id == 0) return false;
 
+            // Destroy the callback's captures only after releasing the manager lock.
+            waiter_list_t removed;
             std::lock_guard<std::mutex> lock(m_mutex);
             auto group_it = m_group_waiters.find(group_id);
             if (group_it == m_group_waiters.end()) return false;
-
             auto& waiters = group_it->second;
-            for (auto waiter_it = waiters.begin(); waiter_it != waiters.end(); ++waiter_it) {
-                if (waiter_it->id != waiter_id) continue;
-                waiters.erase(waiter_it);
+            for (auto it = waiters.begin(); it != waiters.end(); ++it) {
+                if (it->id != waiter_id) continue;
+                removed.splice(removed.end(), waiters, it);
                 if (waiters.empty()) m_group_waiters.erase(group_it);
                 return true;
             }
             return false;
         }
 
-        /// \brief Cancels one request by request ID.
-        /// \param request_id The unique identifier of the request to cancel.
-        /// \param callback An optional callback function to execute after cancellation.
+        /// \brief Registers a nonwaiting cancellation for one request.
+        /// \return True if accepted, including a no-op for a missing ID. False during shutdown.
+        bool try_cancel_request_by_id(uint64_t request_id, std::function<void()> callback = {}) {
+            return enqueue_cancel(m_requests_to_cancel_by_id, request_id, callback, false);
+        }
+
+        /// \brief Registers a nonwaiting cancellation for a snapshot of a group.
+        /// \return True if accepted. A rejected intent never invokes its callback.
+        bool try_cancel_requests_by_group_id(uint64_t group_id, std::function<void()> callback = {}) {
+            return enqueue_cancel(m_groups_to_cancel, group_id, callback, false);
+        }
+
+        /// \brief Cancels a request and acknowledges even after shutdown (then inline).
         void cancel_request_by_id(uint64_t request_id, std::function<void()> callback) {
-            if (m_shutdown || request_id == 0) {
-                if (callback) callback();
-                return;
+            if (!enqueue_cancel(m_requests_to_cancel_by_id, request_id, callback, true)) {
+                dispatch_idle_notification(std::move(callback));
             }
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_requests_to_cancel_by_id[request_id].push_back(std::move(callback));
         }
 
-        /// \brief Cancels all requests with the specified group ID.
-        /// \param group_id The group identifier of requests to cancel.
-        /// \param callback An optional callback function to execute after cancellation.
+        /// \brief Cancels a group and acknowledges even after shutdown (then inline).
         void cancel_requests_by_group_id(uint64_t group_id, std::function<void()> callback) {
-            if (m_shutdown || group_id == 0) {
-                if (callback) callback();
-                return;
-            }
-            bool invoke_now = false;
-            {
-                std::lock_guard<std::mutex> lock(m_mutex);
-                if (group_request_count_unlocked(group_id) == 0) {
-                    invoke_now = true;
-                } else {
-                    m_groups_to_cancel[group_id].push_back(std::move(callback));
-                }
-            }
-            if (invoke_now && callback) {
-                callback();
+            if (!enqueue_cancel(m_groups_to_cancel, group_id, callback, true)) {
+                dispatch_idle_notification(std::move(callback));
             }
         }
 
-        /// \brief Processes all requests in the manager.
-        ///
-        /// Executes pending, active, and retry-eligible failed requests.
+        /// \brief Processes requests and cancellations on the exclusive processor.
         void process() override {
-            if (m_shutdown) {
-                notify_all_group_waiters();
-                return;
-            }
+            if (m_shutdown) return;
             process_pending_requests();
+            process_cancel_requests();
+            if (core::NetworkWorker::get_instance().is_stopping()) return;
             process_active_requests();
             process_retry_failed_requests();
+            // Includes intents registered by streaming or retry callbacks.
             process_cancel_requests();
-            notify_group_waiters_if_idle();
         }
 
-        /// \brief Shuts down the request manager, clearing all active and pending requests.
-        /// Stops request processing and releases all resources tied to active and pending requests.
+        /// \brief Completes every request, then closes and drains cancellation admission.
         void shutdown() override {
-            if (m_shutdown.exchange(true)) {
-                notify_all_group_waiters();
-                return;
+            {
+                std::lock_guard<std::mutex> lock(m_mutex);
+                if (m_shutdown) return;
+                m_shutdown = true;
             }
-            cleanup_pending_requests();
             process_cancel_requests();
+            cleanup_pending_requests();
             m_active_request_batches.clear();
-            notify_all_group_waiters();
+            {
+                std::lock_guard<std::mutex> lock(m_mutex);
+                m_drained = true;
+            }
+            // Legacy cancellations registered during terminal callbacks are
+            // acknowledged after all requests in the snapshot have completed.
+            process_cancel_requests();
         }
 
         /// \brief Checks if there are active, pending, or failed requests.
@@ -361,7 +339,11 @@ namespace kurlyk {
         std::list<std::unique_ptr<HttpRequestContext>>      m_failed_requests;        ///< List of failed HTTP requests for retrying.
         std::list<std::unique_ptr<HttpBatchRequestHandler>> m_active_request_batches; ///< List of currently active HTTP request batches.
         using callback_list_t = std::list<std::function<void()>>;
-        using cancel_map_t = std::unordered_map<uint64_t, callback_list_t>;
+        struct CancelIntent {
+            uint64_t before = 0;
+            callback_list_t callbacks;
+        };
+        using cancel_map_t = std::unordered_map<uint64_t, CancelIntent>;
         struct GroupWaiter {
             uint64_t id;
             std::function<void()> callback;
@@ -373,11 +355,12 @@ namespace kurlyk {
         waiter_map_t                                       m_group_waiters;            ///< Map of group IDs to callbacks waiting until a group becomes idle.
         std::unordered_map<uint64_t, std::size_t>           m_group_request_counts;     ///< Outstanding admitted requests by group.
         HttpRateLimiter                                     m_rate_limiter;           ///< Rate limiter for controlling request frequency.
-        std::atomic<uint64_t>                               m_next_in_flight_token{1}; ///< Atomic counter for sequential rate-limit tokens.
+        uint64_t                                            m_next_in_flight_token = 1; ///< Serialized by m_mutex.
         std::atomic<uint64_t>                               m_request_id_counter = ATOMIC_VAR_INIT(1); ///< Atomic counter for unique request IDs.
         std::atomic<uint64_t>                               m_group_id_counter = ATOMIC_VAR_INIT(1); ///< Atomic counter for group IDs.
         uint64_t                                            m_waiter_id_counter = 1;    ///< Counter for group waiter IDs.
-        std::atomic<bool>                                   m_shutdown = ATOMIC_VAR_INIT(false); ///< Flag indicating if shutdown has been requested.
+        bool                                                m_shutdown = false;         ///< Manager shutdown has begun.
+        bool                                                m_drained = false;          ///< No remaining requests can be cancelled.
         std::atomic<std::size_t>                            m_max_pending_requests = ATOMIC_VAR_INIT(0); ///< Maximum number of requests accepted into the pending queue, or zero if unbounded.
 
         std::size_t group_request_count_unlocked(uint64_t group_id) const {
@@ -387,41 +370,46 @@ namespace kurlyk {
             return it == m_group_request_counts.end() ? 0 : it->second;
         }
 
-        void notify_group_waiters_if_idle() {
-            waiter_map_t ready_waiters;
-            {
-                std::lock_guard<std::mutex> lock(m_mutex);
-                auto it = m_group_waiters.begin();
-                while (it != m_group_waiters.end()) {
-                    if (group_request_count_unlocked(it->first) != 0) {
-                        ++it;
-                        continue;
-                    }
-                    ready_waiters.emplace(it->first, std::move(it->second));
-                    it = m_group_waiters.erase(it);
-                }
-            }
+        uint64_t register_group_waiter(uint64_t group_id, std::function<void()>& callback) {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            if (group_request_count_unlocked(group_id) == 0) return 0;
+            const auto id = m_waiter_id_counter++;
+            m_group_waiters[group_id].push_back(GroupWaiter{id, std::move(callback)});
+            return id;
+        }
 
-            for (const auto& item : ready_waiters) {
-                for (const auto& waiter : item.second) {
-                    if (waiter.callback) waiter.callback();
+        static void deliver_notification(const std::function<void()>& callback) noexcept {
+            try {
+                if (callback) callback();
+            } catch (...) {
+                try {
+                    KURLYK_HANDLE_ERROR(std::current_exception(), "Exception in HTTP notification");
+                } catch (...) {
+                    // Error reporting must not prevent sibling notifications.
                 }
             }
         }
 
-        void notify_all_group_waiters() {
-            waiter_map_t waiters;
+        static void dispatch_idle_notification(std::function<void()> callback) {
+            if (callback && !core::NetworkWorker::get_instance().try_add_task(std::move(callback))) {
+                deliver_notification(callback);
+            }
+        }
+
+        bool enqueue_cancel(cancel_map_t& intents, uint64_t id,
+                std::function<void()>& callback, bool legacy) {
+            auto& worker = core::NetworkWorker::get_instance();
             {
                 std::lock_guard<std::mutex> lock(m_mutex);
-                waiters = std::move(m_group_waiters);
-                m_group_waiters.clear();
+                if (m_drained || (!legacy && (m_shutdown || worker.is_stopping()))) return false;
+                // Cancellation and submission share the same lock. Later submissions
+                // using this ID or group must survive this intent.
+                auto& intent = intents[id];
+                intent.before = m_next_in_flight_token;
+                if (callback) intent.callbacks.push_back(std::move(callback));
             }
-
-            for (const auto& item : waiters) {
-                for (const auto& waiter : item.second) {
-                    if (waiter.callback) waiter.callback();
-                }
-            }
+            worker.notify();
+            return true;
         }
 
         void complete_group_request(
@@ -456,7 +444,7 @@ namespace kurlyk {
             }
 
             for (const auto& waiter : ready_waiters) {
-                if (waiter.callback) waiter.callback();
+                deliver_notification(waiter.callback);
             }
             if (publication_error) std::rethrow_exception(publication_error);
         }
@@ -473,6 +461,11 @@ namespace kurlyk {
             while (it != m_pending_requests.end()) {
                 auto& context = *it;
                 auto& request = context->request;
+                // Do not dispatch a pending request with a registered intent.
+                if (matches_cancel(context, m_requests_to_cancel_by_id, m_groups_to_cancel)) {
+                    ++it;
+                    continue;
+                }
                 // Check if the request is valid.
                 if (!request) {
                     failed_requests.push_back(std::move(context));
@@ -560,15 +553,13 @@ namespace kurlyk {
             auto it = m_active_request_batches.begin();
             while (it != m_active_request_batches.end()) {
                 auto& request = *it;
-                if (!request->process()) {
-                    ++it;
-                    continue;
-                }
-                auto failed_requests = request->extract_failed_requests();
-                it = m_active_request_batches.erase(it);
-                for (auto& request : failed_requests) {
-                    m_failed_requests.push_back(std::move(request));
-                }
+                const bool finished = request->process();
+                // A failed attempt can wait for a retry while another transfer
+                // in the same multi handle remains active indefinitely.
+                auto failed = request->extract_failed_requests();
+                m_failed_requests.splice(m_failed_requests.end(), failed);
+                if (finished) it = m_active_request_batches.erase(it);
+                else ++it;
             }
         }
 
@@ -634,8 +625,15 @@ namespace kurlyk {
                 failed_it = m_failed_requests.erase(failed_it);
             }
 
-            for (const auto &handler : m_active_request_batches) {
-                handler->cancel_requests(requests_to_cancel, groups_to_cancel);
+            auto batch = m_active_request_batches.begin();
+            while (batch != m_active_request_batches.end()) {
+                (*batch)->cancel_matching([&requests_to_cancel, &groups_to_cancel](HttpRequestHandler& handler) {
+                    const uint64_t token = handler.get_in_flight_token();
+                    return matches_intent(requests_to_cancel, handler.get_request_id(), token) ||
+                           matches_intent(groups_to_cancel, handler.get_group_id(), token);
+                });
+                if ((*batch)->empty()) batch = m_active_request_batches.erase(batch);
+                else ++batch;
             }
 
             invoke_cancel_callbacks(requests_to_cancel);
@@ -647,11 +645,14 @@ namespace kurlyk {
                 const cancel_map_t& requests_to_cancel,
                 const cancel_map_t& groups_to_cancel) {
             if (!ctx || !ctx->request) return false;
-            const auto request_id = ctx->request->request_id;
-            const auto group_id = ctx->request->group_id;
-            return
-                (request_id != 0 && requests_to_cancel.count(request_id) > 0) ||
-                (group_id != 0 && groups_to_cancel.count(group_id) > 0);
+            return matches_intent(requests_to_cancel, ctx->request->request_id, ctx->in_flight_token) ||
+                   matches_intent(groups_to_cancel, ctx->request->group_id, ctx->in_flight_token);
+        }
+
+        static bool matches_intent(const cancel_map_t& intents, uint64_t id, uint64_t token) {
+            if (id == 0) return false;
+            const auto it = intents.find(id);
+            return it != intents.end() && token < it->second.before;
         }
 
         static HttpResponsePtr make_cancelled_response() {
@@ -668,8 +669,8 @@ namespace kurlyk {
 
         static void invoke_cancel_callbacks(const cancel_map_t& requests_to_cancel) {
             for (const auto& request : requests_to_cancel) {
-                for (const auto& callback : request.second) {
-                    if (callback) callback();
+                for (const auto& callback : request.second.callbacks) {
+                    deliver_notification(callback);
                 }
             }
         }
@@ -677,35 +678,17 @@ namespace kurlyk {
         /// \brief Cleans up pending requests, marking each as failed and invoking its callback.
         void cleanup_pending_requests() {
             std::unique_lock<std::mutex> lock(m_mutex);
-            auto pending_requests = std::move(m_pending_requests);
-            auto failed_requests  = std::move(m_failed_requests);
-            m_pending_requests.clear();
-            m_failed_requests.clear();
+            std::list<std::unique_ptr<HttpRequestContext>> unfinished;
+            unfinished.splice(unfinished.end(), m_pending_requests);
+            unfinished.splice(unfinished.end(), m_failed_requests);
             lock.unlock();
 
-            for (const auto &request_context : pending_requests) {
-#               if __cplusplus >= 201402L
-                auto response = std::make_unique<HttpResponse>();
-#               else
-                auto response = std::unique_ptr<HttpResponse>(new HttpResponse());
-#               endif
-                const long CANCELED_REQUEST_CODE = 499;
+            for (const auto& context : unfinished) {
+                HttpResponsePtr response(new HttpResponse());
                 response->error_code = utils::make_error_code(CURLE_OK);
-                response->status_code = CANCELED_REQUEST_CODE;
+                response->status_code = 499;
                 response->ready = true;
-                request_context->invoke_final_callback(std::move(response));
-            }
-            for (const auto &request_context : failed_requests) {
-#               if __cplusplus >= 201402L
-                auto response = std::make_unique<HttpResponse>();
-#               else
-                auto response = std::unique_ptr<HttpResponse>(new HttpResponse());
-#               endif
-                const long CANCELED_REQUEST_CODE = 499;
-                response->error_code = utils::make_error_code(CURLE_OK);
-                response->status_code = CANCELED_REQUEST_CODE;
-                response->ready = true;
-                request_context->invoke_final_callback(std::move(response));
+                context->invoke_final_callback(std::move(response));
             }
         }
 

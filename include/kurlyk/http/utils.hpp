@@ -84,69 +84,45 @@ namespace kurlyk {
         return HttpRequestManager::get_instance().max_pending_requests();
     }
 
-    /// \brief Cancels a request by its unique identifier.
-    /// \param request_id The unique identifier of the request to cancel.
-    /// \param callback An optional callback function to execute after cancellation.
-    inline void cancel_request_by_id(uint64_t request_id, std::function<void()> callback) {
-        HttpRequestManager::get_instance().cancel_request_by_id(request_id, std::move(callback));
-        ::kurlyk::core::NetworkWorker::get_instance().notify();
+    /// \brief Registers cancellation of a request without waiting for the processor.
+    /// \param request_id Zero or an unknown ID produces a no-op acknowledgement.
+    /// \param callback Optional acknowledgement, delivered only if accepted.
+    /// \return True if registered. False once shutdown has started.
+    inline bool try_cancel_request_by_id(uint64_t request_id, std::function<void()> callback = {}) {
+        return HttpRequestManager::get_instance().try_cancel_request_by_id(request_id, std::move(callback));
     }
 
-    /// \brief Cancels a request by its unique identifier and returns a future.
-    /// \param request_id The unique identifier of the request to cancel.
-    /// \return A `std::future<void>` that becomes ready when the cancellation process is complete.
+    /// \brief Registers cancellation of the current members of an explicit group.
+    /// \param group_id Zero never targets ungrouped requests.
+    /// \param callback Optional acknowledgement on the processor after settlement.
+    /// \return True if registered. False once shutdown has started.
+    inline bool try_cancel_requests_by_group_id(uint64_t group_id, std::function<void()> callback = {}) {
+        return HttpRequestManager::get_instance().try_cancel_requests_by_group_id(group_id, std::move(callback));
+    }
+
+    /// \brief Acknowledges cancellation on the processor or inline after full shutdown.
+    inline void cancel_request_by_id(uint64_t request_id, std::function<void()> callback) {
+        HttpRequestManager::get_instance().cancel_request_by_id(request_id, std::move(callback));
+    }
+
+    /// \brief Returns a future that becomes ready after the cancellation is processed.
     inline std::future<void> cancel_request_by_id(uint64_t request_id) {
         auto promise = std::make_shared<std::promise<void>>();
         auto future = promise->get_future();
-        HttpRequestManager::get_instance().cancel_request_by_id(request_id, [promise](){
-            try {
-                promise->set_value();
-            } catch (const std::future_error& e) {
-                if (e.code() == std::make_error_condition(std::future_errc::promise_already_satisfied)) {
-                    KURLYK_HANDLE_ERROR(e, "Promise already satisfied in HttpClient::request callback");
-                } else {
-                    KURLYK_HANDLE_ERROR(e, "Future error in HttpClient::request callback");
-                }
-            } catch (const std::exception& e) {
-                KURLYK_HANDLE_ERROR(e, "Unhandled exception in HttpClient::request callback");
-            } catch (...) {
-                // Unknown fatal error in request callback
-            }
-        });
-        ::kurlyk::core::NetworkWorker::get_instance().notify();
+        cancel_request_by_id(request_id, [promise]() { promise->set_value(); });
         return future;
     }
 
-    /// \brief Cancels all requests with the specified group ID.
-    /// \param group_id The group identifier of requests to cancel.
-    /// \param callback An optional callback function to execute after cancellation.
+    /// \brief Acknowledges group cancellation on the processor or inline after full shutdown.
     inline void cancel_requests_by_group_id(uint64_t group_id, std::function<void()> callback) {
         HttpRequestManager::get_instance().cancel_requests_by_group_id(group_id, std::move(callback));
-        ::kurlyk::core::NetworkWorker::get_instance().notify();
     }
 
-    /// \brief Cancels all requests with the specified group ID and returns a future.
-    /// \param group_id The group identifier of requests to cancel.
-    /// \return A `std::future<void>` that becomes ready when the cancellation process is complete.
+    /// \brief Returns a future that becomes ready after group cancellation is processed.
     inline std::future<void> cancel_requests_by_group_id(uint64_t group_id) {
         auto promise = std::make_shared<std::promise<void>>();
         auto future = promise->get_future();
-        HttpRequestManager::get_instance().cancel_requests_by_group_id(group_id, [promise](){
-            try {
-                promise->set_value();
-            } catch (const std::future_error& e) {
-                if (e.code() == std::make_error_condition(std::future_errc::promise_already_satisfied)) {
-                    KURLYK_HANDLE_ERROR(e, "Promise already satisfied in HttpClient::request callback");
-                } else {
-                    KURLYK_HANDLE_ERROR(e, "Future error in HttpClient::request callback");
-                }
-            } catch (const std::exception& e) {
-                KURLYK_HANDLE_ERROR(e, "Unhandled exception in HttpClient::request callback");
-            } catch (...) {
-                // Unknown fatal error in request callback
-            }
-        });
-        ::kurlyk::core::NetworkWorker::get_instance().notify();
+        cancel_requests_by_group_id(group_id, [promise]() { promise->set_value(); });
         return future;
     }
 
