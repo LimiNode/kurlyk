@@ -82,6 +82,9 @@ public:
         require(!m_origin.empty(), "Loopback HTTP server did not start");
     }
 
+    /// \brief Returns the ephemeral origin for client-level tests.
+    const std::string& origin() const { return m_origin; }
+
     /// \brief Makes a direct request for this fixture's endpoint.
     std::unique_ptr<kurlyk::HttpRequest> make_request(
             std::uint64_t request_id, std::uint64_t group_id, const std::string& path,
