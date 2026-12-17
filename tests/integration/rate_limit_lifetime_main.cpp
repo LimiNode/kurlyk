@@ -1,69 +1,36 @@
 #define KURLYK_AUTO_INIT 0
-#include <kurlyk.hpp>
+#include "http_cancellation_fixture.hpp"
 
-#include <atomic>
-#include <chrono>
-#include <iostream>
-
-namespace {
-
-void require(bool condition, const std::string& message) {
-    if (!condition) {
-        std::cerr << message << std::endl;
-        std::exit(1);
-    }
-}
-
-std::unique_ptr<kurlyk::HttpRequest> make_limited_request(const kurlyk::HttpRateLimitHandlePtr& limit) {
-#if __cplusplus >= 201402L
-    auto request = std::make_unique<kurlyk::HttpRequest>();
-#else
-    auto request = std::unique_ptr<kurlyk::HttpRequest>(new kurlyk::HttpRequest());
-#endif
-    request->request_id = kurlyk::generate_request_id();
-    request->group_id = kurlyk::generate_group_id();
-    request->method = "GET";
-    request->set_url("http://127.0.0.1", "/limited");
-    request->specific_rate_limit = limit;
-    return request;
-}
-
-} // namespace
+using namespace cancellation_test;
 
 int main() {
     kurlyk::init(false);
+    LoopbackHttpFixture server;
 
     auto limit = kurlyk::create_rate_limit(1, 60000);
     const long limit_id = limit->id();
-    std::atomic<int> first_callback_count(0);
-    std::atomic<int> second_callback_count(0);
-    long second_status = 0;
-
+    RequestResult first, second;
     require(kurlyk::submit_http_request(
-        make_limited_request(limit),
-        [&first_callback_count](kurlyk::HttpResponsePtr) {
-            ++first_callback_count;
-        }).accepted, "First limited request was unexpectedly rejected");
-
-    kurlyk::process();
+        server.make_request(kurlyk::generate_request_id(), kurlyk::generate_group_id(), "/first", limit),
+        [&first](kurlyk::HttpResponsePtr response) { first.capture(std::move(response)); }
+    ).accepted, "First limited request was unexpectedly rejected");
+    server.wait_for_request("/first", first);
     require(kurlyk::remove_limit(limit), "Removing a registered limit by handle failed");
 
     require(kurlyk::submit_http_request(
-        make_limited_request(limit),
-        [&second_callback_count, &second_status](kurlyk::HttpResponsePtr response) {
-            second_status = response ? response->status_code : 0;
-            ++second_callback_count;
-        }).accepted, "Second limited request was unexpectedly rejected");
+        server.make_request(kurlyk::generate_request_id(), kurlyk::generate_group_id(), "/second", limit),
+        [&second](kurlyk::HttpResponsePtr response) { second.capture(std::move(response)); }
+    ).accepted, "Second limited request was unexpectedly rejected");
 
+    server.respond_ok("/first");
+    server.wait_for([&first]() { return first.calls != 0; }, "first limited response");
+    first.require_final(200, {}, "First limited response");
     kurlyk::process();
-    require(second_callback_count.load() == 0,
-            "Second request bypassed a removed manager-owned limit even though it held a copied handle");
+    require(!second.calls && !server.has_held_request("/second"),
+            "Second request bypassed the limit retained by its copied handle");
 
     kurlyk::deinit();
-    require(second_callback_count.load() == 1,
-            "Pending request that held a copied rate-limit handle was not cleaned up during shutdown");
-    require(second_status == 499, "Pending request cleanup must return status 499");
-
+    second.require_final(499, make_error_code(CURLE_OK), "Second rate-limited request");
     limit.reset();
     require(!kurlyk::remove_limit(limit_id), "Limit registry entry survived after the last handle was released");
 
