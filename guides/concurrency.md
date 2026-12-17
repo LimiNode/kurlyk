@@ -5,10 +5,13 @@ logic, or any code that runs on `core::NetworkWorker`.
 
 ## Execution Model
 
-- `core::NetworkWorker` is a single background thread.
-- All HTTP and WebSocket manager `process()` methods are called from this thread.
-- User callbacks (`on_complete`, `on_error`, `on_stream_chunk`, `on_stream_complete`)
-  run on the `NetworkWorker` thread.
+- `core::NetworkWorker` owns one background processor in asynchronous mode.
+  Manual mode grants one caller temporary ownership during a pump or drain.
+- Manager processing, admitted HTTP callbacks and accepted cancellation
+  acknowledgements share this processor. Nested and concurrent pumps do
+  nothing. Avoid calling manager lifecycle methods outside the worker.
+- See the [lifecycle table](../docs/architecture.md#lifecycle) for rejection,
+  caller-side operations and legacy notifications after queue closure.
 
 ## Invariants
 
@@ -33,9 +36,16 @@ logic, or any code that runs on `core::NetworkWorker`.
 
 ### Cancellation and Shutdown
 
-- Cancellation must prevent new requests and complete or cancel existing ones safely.
-- A cancelled request must release acquired rate-limit tokens exactly once.
-- Completion must be idempotent: releasing an already-released token is a no-op.
+- Serialize submission and cancellation cutoffs under the manager lock.
+  Later members of the same group remain eligible for admission.
+- Complete targeted requests before acknowledgements. Suppress further
+  retries. Never wait for the processor from one of its callbacks.
+- Only shutdown closes admission globally. The processor must drain every
+  accepted notification before closing dispatch, including notifications
+  posted by callbacks during the drain.
+- Keep the atomic terminal claim ahead of callback delivery. Order token
+  release and group updates according to the
+  [callback and future contracts](../docs/architecture.md#http-completion).
 
 ### Rate-Limit Token Lifecycle
 

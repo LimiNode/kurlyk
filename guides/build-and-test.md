@@ -96,6 +96,29 @@ cmake -DKURLYK_SOURCE_DIR="$PWD" -DKURLYK_TEST_BUILD_DIR="$PWD/build/provider-co
 
 The repository includes auth unit tests, integration tests, ODR checks, and portable smoke checks. When modifying library headers, compile at least one example from `examples/` (e.g., `simple_http_request_example.cpp`) to ensure the code still builds.
 
+### Native HTTP regression suite
+
+With local submodules, curl and OpenSSL available, run the integration
+suite without dependency downloads. Configure separate build directories
+for C++11/Debug and C++17/Release.
+
+```bash
+cmake -S tests/integration -B build-http-11 -DCMAKE_CXX_STANDARD=11 \
+    -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF \
+    -DCMAKE_BUILD_TYPE=Debug -DKURLYK_ALLOW_DOWNLOADS=OFF \
+    -DKURLYK_USE_FALLBACK_ASIO=ON -DKURLYK_USE_FALLBACK_SIMPLE_WS_SERVER=ON
+cmake --build build-http-11
+ctest --test-dir build-http-11 --no-tests=error --output-on-failure --timeout 120
+```
+
+The processing, cancellation, future, streaming, body and receive budget
+regressions support C++11. Some older integration targets explicitly
+request C++17. MSVC uses its earliest available language mode for a C++11
+minimum. Inspect the generated compile options when reporting coverage.
+CTest clears proxy environment variables for the child processes.
+The [offline example](../examples/cancel_http_requests.cpp) exercises
+pre-dispatch cancellation and both budgets without opening a connection.
+
 ### Windows integration suite
 
 The PowerShell runner configures both MinGW and MSVC profiles, builds Release
@@ -157,7 +180,7 @@ cmake --build build-full-cpp11-smoke
 |----------|----------|
 | Windows | MinGW and MSVC integration builds, pinned curl DLL and OpenSSL header checks, offline and installed consumers, HTTP and WebSocket integration. |
 | Windows extras | ODR checks for singleton and auto-initialization headers. |
-| Linux | C++11/C++17 header smoke, C++11 HTTP/proxy checks, full C++11 HTTP/WebSocket compile-only smoke, examples, and local response-body-limit integration tests in C++11/C++17. |
+| Linux | C++11/C++17 header smoke, HTTP/WebSocket compile checks, examples, full integration suite, Auth and OAuth, installed and offline consumers, remote dependency fallbacks and focused Clang ASan/UBSan tests. |
 | macOS | C++11/C++17 header smoke, C++11 HTTP/proxy checks, full C++11 HTTP/WebSocket compile-only smoke, and C++17 integration tests. |
 | Optional HTTP listener | C++11/C++17 Debug and Release loopback tests on Linux, Windows and macOS. Installed components, incompatible provider rejection, ASan and UBSan on Linux. |
 

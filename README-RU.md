@@ -12,6 +12,8 @@
 
 [Do you speak English?](README.md)
 
+[Изменения и переход на 1.2.0](docs/release-notes-v1.2.0.md)
+
 ## Что это
 
 **kurlyk** — это ещё одна очередная библиотека, реализующая HTTP и WebSocket клиенты для C++. Построена как обертка над `curl` и `Simple-WebSocket-Server`, предоставляя упрощённый интерфейс для работы с HTTP и WebSocket в C++ приложениях. Она поддерживает асинхронное выполнение HTTP-запросов с ограничением скорости и повторными попытками, а также работу с WebSocket-соединениями.
@@ -23,6 +25,7 @@
 - Асинхронное выполнение HTTP и WebSocket запросов.
 - Фоновый worker или синхронная обработка через `kurlyk::process()`.
 - HTTP callback API и `std::future` API.
+- [Отмена по ID и группе без ожидания](docs/architecture.md#http-cancellation) и [ограничение памяти HTTP](#ограничение-памяти-http).
 - Rate limits (с разбиением по ключу), retry, proxy, пользовательские заголовки, cookie и таймауты.
 - Проверка HTTP/HTTPS proxy через запросы без body и timing-метрики curl.
 - Streaming HTTP responses с callback'ом на каждый chunk.
@@ -138,7 +141,11 @@ void print_response(const kurlyk::HttpResponsePtr& response) {
 
 ### Callback API
 
-Callback-overload'ы `get(...)`, `post(...)` и `request(...)` возвращают `bool`: `true`, если запрос принят в очередь, и `false`, если он отклонён на этапе admission. Сам callback получает `kurlyk::HttpResponsePtr` и вызывается не только на финальный ответ: в streaming-режиме он приходит на каждый chunk с `stream_chunk == true`, а при retry может прийти промежуточный неготовый response для неуспешной попытки. Финальный результат определяется по `response && response->ready`.
+Методы `get(...)`, `post(...)` и `request(...)` с callback возвращают
+`false`, если движок отклонил запрос. В этом случае callback не вызывается.
+У принятого запроса один финальный ответ с `ready == true`. До него возможны
+фрагменты с `stream_chunk == true` и сообщения о повторных попытках.
+`wait_requests()` учитывает запрос до выхода из финального callback.
 
 ```cpp
 int main() {
@@ -162,6 +169,8 @@ int main() {
 ```
 
 ### Future API
+
+Для принятого запроса движок освобождает последовательный лимит и обновляет счётчик группы до того, как результат станет доступен через `future`. Другие запросы группы могут ещё выполняться.
 
 Если запрос отклоняется до попадания в pending queue, future становится ready сразу и возвращает `HttpResponse` с `error_code = QueueLimitExceeded` или `ShuttingDown`.
 
@@ -358,7 +367,12 @@ int main() {
 }
 ```
 
-`kurlyk::deinit()` является обычным вызовом очистки как для асинхронного режима `init(true)`, так и для синхронного режима `init(false)`. `kurlyk::shutdown()` остаётся доступен для явной очистки/сброса менеджеров, но для обычного ручного жизненного цикла используйте пару `init()` / `deinit()`.
+В режиме `init(true)` ответы обрабатывает фоновый поток. При `init(false)`
+регулярно вызывайте `kurlyk::process()`. Вложенные и одновременные вызовы
+пропускаются. `deinit()` и `shutdown()` завершают работу однократно.
+Из callback они запрашивают остановку, снаружи ожидают её завершения.
+Повторный запуск в том же процессе не поддерживается.
+[Порядок завершения и гарантии потоков](docs/architecture.md#lifecycle).
 
 ## Продвинутые возможности
 
@@ -394,6 +408,21 @@ client_b.set_rate_limit_handle(limit);
 ID-based API вроде `set_rate_limit_id(...)` и per-request `long specific_rate_limit_id` overload'ов остаются legacy lookup helpers. Если manager-owned handle уже удалён, lookup по ID вернёт пустой handle, и запрос будет отправлен без этого дополнительного specific limit.
 
 ### Отмена HTTP-запросов
+
+Для отмены без ожидания используйте `kurlyk::try_cancel_request_by_id(id, ack)`,
+`kurlyk::try_cancel_requests_by_group_id(group, ack)` или
+`client.try_cancel_requests(ack)`. Необязательный `ack` выполняется после
+завершения затронутых запросов. Значение `true` означает регистрацию намерения.
+При гонке запрос может завершиться сам. Итог смотрите в ответе. При остановке
+методы возвращают `false` и не вызывают `ack`. Для уже завершённого или
+нулевого ID работающий движок отправляет подтверждение в потоке обработки.
+
+`client.request_with_id("GET", "/path", {}, {}, "")` возвращает пару из ID
+и `future`. Вариант с callback возвращает ID или ноль при отказе.
+[Пример без доступа к сети](examples/cancel_http_requests.cpp) показывает
+обе области отмены. В ручном режиме продолжайте вызывать `process()`.
+В потоке обработки нельзя ждать результата отмены. После окончательной
+остановки старый API подтверждает отмену в потоке вызова.
 
 HTTP-запросы можно отменять по ID конкретного запроса или по ID группы связанных запросов. `HttpClient` назначает один `group_id` всем запросам, созданным этим клиентом, поэтому `HttpClient::cancel_requests()` отменяет группу запросов клиента.
 
@@ -459,7 +488,8 @@ if (!submit) {
 
 Что ограничивается сейчас:
 
-- HTTP использует глобальный лимит pending queue через `kurlyk::set_max_pending_requests(...)`;
+- `kurlyk::set_max_pending_requests(...)` ограничивает приём новых запросов в общую очередь. Уже принятые запросы могут вернуться в очередь для повторной попытки.
+- `HttpClient::set_max_in_flight(...)` ограничивает число незавершённых запросов группы клиента.
 - WebSocket использует per-client лимит очереди исходящих send/close через `WebSocketClient::set_max_send_queue_size(...)`;
 - значение `0` означает unbounded queue.
 
@@ -477,6 +507,28 @@ if (!submit) {
 - старые `bool`-API сохранены как wrappers;
 - HTTP future-overload при admission reject становится ready сразу и возвращает `HttpResponse` с `error_code`, а не бросает `runtime_error`;
 - в этом проходе не ограничиваются очереди `NetworkWorker`, WebSocket FSM и накопленные event queues.
+
+### Ограничение памяти HTTP
+
+Настройте общий бюджет до отправки запросов. По умолчанию все три лимита отключены.
+
+```cpp
+if (!kurlyk::set_max_total_receive_memory_bytes(64u * 1024u * 1024u)) {
+    throw std::runtime_error("HTTP receive policy is busy");
+}
+kurlyk::HttpClient client("https://example.org");
+client.set_max_response_body_bytes(4u * 1024u * 1024u);
+client.set_max_receive_memory_bytes(16u * 1024u * 1024u);
+```
+
+Лимит тела проверяет принятые байты после декодирования. При превышении
+возвращается `ResponseTooLarge`, ответ может содержать принятый префикс.
+Бюджеты памяти ограничивают блоки накопления тела и заголовков и учитывают
+резерв для передачи ответа. При превышении возвращается
+`ReceiveMemoryLimitExceeded` с пустым телом. Обе ошибки исключают повтор.
+Временные выделения STL при создании публичных контейнеров, память libcurl
+и сохранённые пользователем ответы лежат вне жёсткой границы.
+[Правила учёта и счётчики](docs/http-receive-memory.md).
 
 ### Streaming
 
@@ -656,6 +708,8 @@ Simple-WebSocket-Server, поэтому дополнительный макро�
 units, подключающих WebSocket-заголовки Kurlyk.
 
 ### curl
+
+При ручной настройке укажите каталог заголовков OpenSSL перед полным каталогом `include` из curl-for-win. Иначе могут подключиться заголовки LibreSSL из комплекта curl. [Штатный провайдер CMake](docs/mingw-curl-fallback.md) экспортирует только заголовки curl.
 
 Добавьте в проект пути для `curl`, например для версии *8.24.0*:
 
