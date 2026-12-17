@@ -33,7 +33,6 @@ namespace kurlyk {
         std::string proxy_auth;          ///< Proxy authentication in <username:password> format.
         ProxyType proxy_type = ProxyType::PROXY_HTTP; ///< Proxy type (e.g., HTTP, SOCKS5).
         bool proxy_tunnel  = true;       ///< Enable proxy tunneling.
-        bool direct_connection = false;  ///< Disable explicit and environment proxies when true.
         std::string interface_name;      ///< Network interface name to use for the request.
         bool use_interface = false;      ///< Enable the specified network interface.
 
@@ -42,8 +41,6 @@ namespace kurlyk {
         bool auto_referer    = false;    ///< Automatically set Referer header.
         bool head_only       = false;    ///< If `true`, does not download the response body (HEAD-like behavior).
         bool streaming       = false;    ///< Enable intermediate callbacks for response body chunks.
-
-        std::size_t max_response_body_bytes = 0; ///< Body byte limit per attempt; 0 means unlimited.
 
         long timeout         = 30;       ///< Request timeout in seconds.
         long connect_timeout = 10;       ///< Connection timeout in seconds.
@@ -60,6 +57,10 @@ namespace kurlyk {
         // Debug parameters
         bool verbose = false;            ///< Enable verbose output (CURLOPT_VERBOSE).
         bool debug_header = false;       ///< Include headers in debug output (CURLOPT_HEADER).
+
+        // Append new options to preserve positional aggregate initialization.
+        std::size_t max_response_body_bytes = 0; ///< Body byte limit per attempt, zero means unlimited.
+        bool direct_connection = false;  ///< Disable explicit and environment proxies when true.
 
         /// \brief Sets the request URL with base URL, path, and optional query parameters.
         /// \param host Base URL or host prefix, for example "https://example.com".
