@@ -6,7 +6,9 @@
 #include <windows.h>
 #endif
 
+#include <atomic>
 #include <chrono>
+#include <cstdlib>
 #include <future>
 #include <iostream>
 #include <sstream>
@@ -48,9 +50,75 @@ std::string header_value(const std::shared_ptr<HttpServer::Request>& request, co
     return it == request->header.end() ? std::string() : it->second;
 }
 
+void set_test_environment(const char* name, const char* value) {
+#ifdef _WIN32
+    require(_putenv_s(name, value) == 0, "cannot set proxy environment for test");
+#else
+    require(setenv(name, value, 1) == 0, "cannot set proxy environment for test");
+#endif
+}
+
+void check_direct_connection(const std::string& host, const std::atomic<unsigned>& origin_requests) {
+    std::atomic<unsigned> proxy_requests{0};
+    HttpServer proxy;
+    proxy.config.address = "127.0.0.1";
+    proxy.config.port = 0;
+    proxy.config.thread_pool_size = 1;
+    proxy.default_resource["GET"] = [&proxy_requests](std::shared_ptr<HttpServer::Response> response,
+            std::shared_ptr<HttpServer::Request>) {
+        ++proxy_requests;
+        *response << make_response(200, "OK", "proxy");
+    };
+    std::promise<unsigned short> proxy_port;
+    auto port = proxy_port.get_future();
+    std::thread proxy_thread([&proxy, &proxy_port]() {
+        proxy.start([&proxy_port](unsigned short value) { proxy_port.set_value(value); });
+    });
+    const std::string proxy_address = "http://127.0.0.1:" + std::to_string(port.get());
+    set_test_environment("no_proxy", "outside.invalid");
+    set_test_environment("NO_PROXY", "outside.invalid");
+    set_test_environment("http_proxy", proxy_address.c_str());
+
+    kurlyk::init(true);
+    {
+        require(!kurlyk::HttpRequest{}.direct_connection, "direct mode must default to false");
+        kurlyk::HttpClient client(host);
+        client.set_proxy_tunnel(false);
+        const auto check_route = [&client, &origin_requests, &proxy_requests](const char* scenario,
+                const char* body, unsigned expected_origin, unsigned expected_proxy) {
+            const auto response = client.get("/direct-connection", kurlyk::QueryParams(),
+                                             kurlyk::Headers()).get();
+            std::cout << scenario << " origin=" << origin_requests.load()
+                      << " proxy=" << proxy_requests.load() << std::endl;
+            require(response && response->ready && response->status_code == 200 && !response->error_code,
+                    std::string(scenario) + " did not return HTTP success");
+            require(response->content == body && origin_requests == expected_origin &&
+                    proxy_requests == expected_proxy, std::string(scenario) + " used the wrong route");
+        };
+
+        check_route("environment proxy", "proxy", 0, 1);
+        client.set_direct_connection(true);
+        check_route("direct despite environment proxy", "origin", 1, 1);
+        client.set_direct_connection(false);
+        check_route("restored environment proxy", "proxy", 1, 2);
+
+        set_test_environment("http_proxy", "");
+        client.set_proxy_server(proxy_address);
+        check_route("explicit proxy", "proxy", 1, 3);
+        client.set_direct_connection(true);
+        check_route("direct despite explicit proxy", "origin", 2, 3);
+        client.set_direct_connection(false);
+        check_route("restored explicit proxy", "proxy", 2, 4);
+    }
+    kurlyk::deinit();
+    proxy.stop();
+    proxy_thread.join();
+}
+
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    const bool direct_test = argc == 2 && std::string(argv[1]) == "direct-connection";
 #ifdef KURLYK_TEST_PROVE_PINNED_CURL
     require(curl_version_info(CURLVERSION_NOW)->version_num == LIBCURL_VERSION_NUM,
             "curl runtime version differs from the headers");
@@ -65,6 +133,13 @@ int main() {
     server.config.address = "127.0.0.1";
     server.config.port = 0;
     server.config.thread_pool_size = 1;
+
+    std::atomic<unsigned> origin_requests{0};
+    server.resource["^/direct-connection$"]["GET"] = [&origin_requests](
+            std::shared_ptr<HttpServer::Response> response, std::shared_ptr<HttpServer::Request>) {
+        ++origin_requests;
+        *response << make_response(200, "OK", "origin");
+    };
 
     server.resource["^/ok$"]["GET"] = [](std::shared_ptr<HttpServer::Response> response,
                                             std::shared_ptr<HttpServer::Request>) {
@@ -122,6 +197,12 @@ int main() {
 
     const unsigned short port = port_future.get();
     const std::string host = "http://127.0.0.1:" + std::to_string(port);
+    if (direct_test) {
+        check_direct_connection(host, origin_requests);
+        server.stop();
+        server_thread.join();
+        return 0;
+    }
 
     kurlyk::init(true);
     {
