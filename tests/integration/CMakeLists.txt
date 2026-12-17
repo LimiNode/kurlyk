@@ -252,7 +252,7 @@ add_test(NAME http_client_wait_requests_test COMMAND http_client_wait_requests_t
 add_test(NAME http_future_completion_manual COMMAND http_future_completion_test manual)
 add_test(NAME http_future_completion_background COMMAND http_future_completion_test background)
 set_tests_properties(http_future_completion_manual http_future_completion_background PROPERTIES TIMEOUT 90)
-foreach(mode terminal errors poll manual background retry shutdown)
+foreach(mode terminal errors poll transport manual background retry shutdown)
 	add_test(NAME http_processing_${mode} COMMAND http_processing_test ${mode})
 	set_tests_properties(http_processing_${mode} PROPERTIES TIMEOUT 30)
 endforeach()

@@ -68,6 +68,8 @@ namespace kurlyk {
                 std::shared_ptr<std::promise<HttpResponsePtr>> promise,
                 uint64_t client_group_id = 0,
                 std::size_t client_limit = 0) {
+            // Destroy user captures after unlocking even if admission allocation fails.
+            std::unique_ptr<HttpRequestContext> context;
             std::unique_lock<std::mutex> lock(m_mutex);
             if (m_shutdown || core::NetworkWorker::get_instance().is_stopping()) {
                 return SubmitResult{false, utils::make_error_code(utils::ClientError::ShuttingDown)};
@@ -79,12 +81,9 @@ namespace kurlyk {
                 return SubmitResult{false, utils::make_error_code(utils::ClientError::QueueLimitExceeded)};
             }
 
-#           if __cplusplus >= 201402L
-            auto context = std::make_unique<HttpRequestContext>(std::move(request_ptr), std::move(callback));
-#           else
-            auto context = std::unique_ptr<HttpRequestContext>(
-                new HttpRequestContext(std::move(request_ptr), std::move(callback)));
-#           endif
+            context.reset(new HttpRequestContext());
+            context->request = std::move(request_ptr);
+            context->callback = std::move(callback);
             context->in_flight_token = m_next_in_flight_token++;
             const uint64_t group_id = context->request ? context->request->group_id : 0;
             if (promise) {
@@ -379,7 +378,10 @@ namespace kurlyk {
             std::lock_guard<std::mutex> lock(m_mutex);
             if (group_request_count_unlocked(group_id) == 0) return 0;
             const auto id = m_waiter_id_counter++;
-            m_group_waiters[group_id].push_back(GroupWaiter{id, std::move(callback)});
+            auto& waiters = m_group_waiters[group_id];
+            waiters.emplace_back();
+            waiters.back().id = id;
+            waiters.back().callback = std::move(callback);
             return id;
         }
 
@@ -410,8 +412,8 @@ namespace kurlyk {
                 // Cancellation and submission share the same lock. Later submissions
                 // using this ID or group must survive this intent.
                 auto& intent = intents[id];
-                intent.before = m_next_in_flight_token;
                 if (callback) intent.callbacks.push_back(std::move(callback));
+                intent.before = m_next_in_flight_token;
             }
             worker.notify();
             return true;
@@ -460,96 +462,59 @@ namespace kurlyk {
             if (m_pending_requests.empty()) return;
 
             std::vector<std::unique_ptr<HttpRequestContext>> pending_request;
-            std::vector<std::unique_ptr<HttpRequestContext>> failed_requests;
-
-            auto it = m_pending_requests.begin();
-            while (it != m_pending_requests.end()) {
-                auto& context = *it;
-                auto& request = context->request;
-                // Do not dispatch a pending request with a registered intent.
-                if (matches_cancel(context, m_requests_to_cancel_by_id, m_groups_to_cancel)) {
-                    ++it;
-                    continue;
-                }
-                // Check if the request is valid.
-                if (!request) {
-                    failed_requests.push_back(std::move(context));
-                    it = m_pending_requests.erase(it);
+            std::list<std::unique_ptr<HttpRequestContext>> failed_requests;
+            for (auto it = m_pending_requests.begin(); it != m_pending_requests.end();) {
+                auto current = it++;
+                auto& context = *current;
+                if (matches_cancel(context, m_requests_to_cancel_by_id, m_groups_to_cancel)) continue;
+                if (!context->request) {
+                    failed_requests.splice(failed_requests.end(), m_pending_requests, current);
                     continue;
                 }
 
-                // Set up completion callback before allow_request so it is armed
-                // even if an exception occurs after the token is committed.
-                auto general_limit = request->general_rate_limit;
-                auto specific_limit = request->specific_rate_limit;
-                uint64_t token = context->in_flight_token;
-                auto general_key = request->general_rate_limit_key;
-                auto specific_key = request->specific_rate_limit_key;
+                try {
+                    const auto* request = context->request.get();
+                    const auto token = context->in_flight_token;
+                    if (!context->on_complete && (request->general_rate_limit || request->specific_rate_limit)) {
+                        // The context owns the request until after completion. Arm once,
+                        // before either partition can commit a sequential token.
+                        context->on_complete = [this, request, token]() {
+                            m_rate_limiter.release_request(request->general_rate_limit,
+                                request->specific_rate_limit, token, request->general_rate_limit_key,
+                                request->specific_rate_limit_key);
+                        };
+                    }
+                    if (!m_rate_limiter.allow_request(request->general_rate_limit,
+                            request->specific_rate_limit, token, request->general_rate_limit_key,
+                            request->specific_rate_limit_key)) continue;
 
-                // Preserve any previous on_complete so a retry that already owns
-                // a sequential token does not lose its cleanup callback.
-                auto old_on_complete = std::move(context->on_complete);
-                context->on_complete = [this, general_limit, specific_limit, token, general_key, specific_key]() {
-                    m_rate_limiter.release_request(general_limit, specific_limit, token, general_key, specific_key);
-                };
-
-                // Check if the request is allowed by the rate limiter.
-                const bool allowed = m_rate_limiter.allow_request(
-                    general_limit,
-                    specific_limit,
-                    token,
-                    request->general_rate_limit_key,
-                    request->specific_rate_limit_key);
-                if (!allowed) {
-                    context->on_complete = std::move(old_on_complete);
-                    ++it;
-                    continue;
+                    pending_request.push_back(std::move(context));
+                    m_pending_requests.erase(current);
+                } catch (...) {
+                    // A failed allocation must not discard other admitted requests.
+                    failed_requests.splice(failed_requests.end(), m_pending_requests, current);
                 }
-
-                pending_request.push_back(std::move(context));
-                it = m_pending_requests.erase(it);
             }
             lock.unlock();
 
-            // Handle failed requests by calling their callback with a 400 status.
-            if (!failed_requests.empty()) {
-                for (const auto &context : failed_requests) {
-#                   if __cplusplus >= 201402L
-                    auto response = std::make_unique<HttpResponse>();
-#                   else
-                    auto response = std::unique_ptr<HttpResponse>(new HttpResponse());
-#                   endif
-                    const long BAD_REQUEST = 400;
-                    response->error_code = utils::make_error_code(CURLE_OK);
-                    response->status_code = BAD_REQUEST;
-                    response->ready = true;
-                    context->invoke_final_callback(std::move(response));
+            for (const auto& context : failed_requests) {
+                if (context->request) {
+                    context->finish_unstarted(499, std::make_error_code(std::errc::not_enough_memory));
+                } else {
+                    context->finish_unstarted(400, utils::make_error_code(CURLE_OK));
                 }
-                failed_requests.clear();
             }
 
-            // If there are ready requests, create a new HttpBatchRequestHandler to manage them.
             if (pending_request.empty()) return;
             try {
-#               if __cplusplus >= 201402L
-                m_active_request_batches.push_back(std::make_unique<HttpBatchRequestHandler>(pending_request));
-#               else
-                m_active_request_batches.push_back(std::unique_ptr<HttpBatchRequestHandler>(new HttpBatchRequestHandler(pending_request)));
-#               endif
+                std::unique_ptr<HttpBatchRequestHandler> batch(new HttpBatchRequestHandler(pending_request));
+                m_active_request_batches.push_back(std::move(batch));
             } catch (...) {
+                // Already constructed handlers own their contexts and unwind via RAII.
                 for (auto& context : pending_request) {
-                    if (!context) continue;
-#                   if __cplusplus >= 201402L
-                    auto response = std::make_unique<HttpResponse>();
-#                   else
-                    auto response = std::unique_ptr<HttpResponse>(new HttpResponse());
-#                   endif
-                    response->error_code = utils::make_error_code(utils::ClientError::AbortedDuringDestruction);
-                    response->status_code = 499; // Client closed request
-                    response->ready = true;
-                    context->invoke_final_callback(std::move(response));
+                    if (context) context->finish_unstarted(499,
+                        utils::make_error_code(utils::ClientError::AbortedDuringDestruction));
                 }
-                return;
             }
         }
 
@@ -615,7 +580,7 @@ namespace kurlyk {
             lock.unlock();
 
             for (const auto& request_context : canceled_pending_requests) {
-                request_context->invoke_final_callback(make_cancelled_response());
+                request_context->finish_unstarted(499, utils::make_error_code(utils::ClientError::CancelledByUser));
             }
 
             auto failed_it = m_failed_requests.begin();
@@ -625,7 +590,7 @@ namespace kurlyk {
                     ++failed_it;
                     continue;
                 }
-                request_context->invoke_final_callback(make_cancelled_response());
+                request_context->finish_unstarted(499, utils::make_error_code(utils::ClientError::CancelledByUser));
                 failed_it = m_failed_requests.erase(failed_it);
             }
 
@@ -659,18 +624,6 @@ namespace kurlyk {
             return it != intents.end() && token < it->second.before;
         }
 
-        static HttpResponsePtr make_cancelled_response() {
-#           if __cplusplus >= 201402L
-            auto response = std::make_unique<HttpResponse>();
-#           else
-            auto response = std::unique_ptr<HttpResponse>(new HttpResponse());
-#           endif
-            response->error_code = utils::make_error_code(utils::ClientError::CancelledByUser);
-            response->status_code = 499;
-            response->ready = true;
-            return response;
-        }
-
         static void invoke_cancel_callbacks(const cancel_map_t& requests_to_cancel) {
             for (const auto& request : requests_to_cancel) {
                 for (const auto& callback : request.second.callbacks) {
@@ -688,11 +641,7 @@ namespace kurlyk {
             lock.unlock();
 
             for (const auto& context : unfinished) {
-                HttpResponsePtr response(new HttpResponse());
-                response->error_code = utils::make_error_code(CURLE_OK);
-                response->status_code = 499;
-                response->ready = true;
-                context->invoke_final_callback(std::move(response));
+                context->finish_unstarted(499, utils::make_error_code(CURLE_OK));
             }
         }
 

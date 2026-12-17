@@ -35,10 +35,10 @@ namespace kurlyk {
             }
             // Failed additions are never attached. Their destructors report
             // setup failure and settle the same admission as every other abort.
-            m_handlers.erase(std::remove_if(m_handlers.begin(), m_handlers.end(),
-                [this](const std::unique_ptr<HttpRequestHandler>& handler) {
-                    return curl_multi_add_handle(m_multi_handle, handler->get_curl()) != CURLM_OK;
-                }), m_handlers.end());
+            for (auto it = m_handlers.begin(); it != m_handlers.end();) {
+                if (curl_multi_add_handle(m_multi_handle, (*it)->get_curl()) == CURLM_OK) ++it;
+                else it = m_handlers.erase(it);
+            }
         }
 
         /// \brief Cleans up the multi handle and removes all request handles.
@@ -159,9 +159,9 @@ namespace kurlyk {
         void handle_completed_request(CURLMsg* message) {
             CURL* curl = message->easy_handle;
 
-            void* ptr = nullptr;
+            char* ptr = nullptr;
             curl_easy_getinfo(curl, CURLINFO_PRIVATE, &ptr);
-            auto* handler = static_cast<HttpRequestHandler*>(ptr);
+            auto* handler = reinterpret_cast<HttpRequestHandler*>(ptr);
             if (!handler) return;
 
             const bool completed = handler->handle_curl_message(message);
@@ -169,7 +169,12 @@ namespace kurlyk {
 
             if (!completed) {
                 handler->mark_done();
-                m_failed_requests.push_back(handler->get_request_context());
+                auto context = handler->get_request_context();
+                try {
+                    m_failed_requests.push_back(std::move(context));
+                } catch (...) {
+                    context->finish_unstarted(499, std::make_error_code(std::errc::not_enough_memory));
+                }
             }
         }
 

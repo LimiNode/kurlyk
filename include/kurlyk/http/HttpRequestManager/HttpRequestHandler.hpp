@@ -17,8 +17,8 @@ namespace kurlyk {
         /// \brief Constructs an HttpRequestHandler with the specified request context.
         /// \param context Unique pointer to the HttpRequestContext object.
         explicit HttpRequestHandler(std::unique_ptr<HttpRequestContext>&& context)
-            : m_response(new HttpResponse()),
-              m_storage(context && context->request ? context->request->max_receive_memory_bytes : 0),
+            : m_storage(context && context->request ? context->request->max_receive_memory_bytes : 0),
+              m_response(context ? std::move(context->m_next_response) : nullptr),
               m_request_context(std::move(context)) {
             std::fill(m_error_buffer, m_error_buffer + CURL_ERROR_SIZE, '\0');
             try {
@@ -107,15 +107,24 @@ namespace kurlyk {
             m_response->retry_attempt = retry_attempt;
             const bool has_curl_error = message->data.result != CURLE_OK;
             const bool has_valid_status = valid_statuses.count(m_response->status_code) > 0;
-            const bool should_retry =
+            bool should_retry =
                 retry_attempts &&
                 (has_curl_error || !has_valid_status) &&
                 retry_attempt < retry_attempts &&
                 !m_receive_error &&
                 !m_has_stream_chunk;
 
-            if (should_retry) m_request_context->start_time = std::chrono::steady_clock::now();
-            else fill_response_timings();
+            if (should_retry) {
+                try {
+                    // Retain a terminal response before handing the attempt to the user.
+                    m_request_context->m_next_response.reset(new HttpResponse());
+                    m_request_context->start_time = std::chrono::steady_clock::now();
+                } catch (...) {
+                    m_response->error_code = std::make_error_code(std::errc::not_enough_memory);
+                    should_retry = false;
+                }
+            }
+            if (!should_retry) fill_response_timings();
             publish_attempt(!should_retry);
             return !should_retry;
         }
@@ -155,9 +164,9 @@ namespace kurlyk {
         }
 
     private:
-        // Setup must leave the caller's context intact if response allocation fails.
-        std::unique_ptr<HttpResponse>       m_response;         ///< Response object.
+        // Initialize storage before taking ownership of the prepared response.
         detail::HttpReceiveStorage          m_storage;          ///< Active attempt's storage and reservations.
+        HttpResponsePtr                     m_response;         ///< Response object.
         std::unique_ptr<HttpRequestContext> m_request_context;  ///< Context for the current request.
         CURL*                               m_curl = nullptr;   ///< CURL handle for the request.
         struct curl_slist*                  m_headers = nullptr; ///< CURL headers list.
@@ -252,29 +261,27 @@ namespace kurlyk {
             const auto& request = m_request_context->request;
             m_curl = curl_easy_init();
             if (!m_curl) return;
-            if (request->direct_connection && curl_easy_setopt(m_curl, CURLOPT_PROXY, "") != CURLE_OK) {
-                curl_easy_cleanup(m_curl);
-                m_curl = nullptr;
+            // Never attach a partially configured handle. In particular, libcurl
+            // must not fall back to its default writer or lose our context.
+            if ((request->direct_connection && curl_easy_setopt(m_curl, CURLOPT_PROXY, "") != CURLE_OK) ||
+                curl_easy_setopt(m_curl, CURLOPT_URL, request->url.c_str()) != CURLE_OK ||
+                curl_easy_setopt(m_curl, CURLOPT_NOSIGNAL, 1L) != CURLE_OK ||
+                curl_easy_setopt(m_curl, CURLOPT_CUSTOMREQUEST, request->method.c_str()) != CURLE_OK ||
+                (request->head_only && curl_easy_setopt(m_curl, CURLOPT_NOBODY, 1L) != CURLE_OK) ||
+                curl_easy_setopt(m_curl, CURLOPT_ERRORBUFFER, m_error_buffer) != CURLE_OK ||
+                curl_easy_setopt(m_curl, CURLOPT_WRITEFUNCTION, write_http_response_body) != CURLE_OK ||
+                curl_easy_setopt(m_curl, CURLOPT_WRITEDATA, this) != CURLE_OK ||
+                curl_easy_setopt(m_curl, CURLOPT_HEADERDATA, this) != CURLE_OK ||
+                curl_easy_setopt(m_curl, CURLOPT_HEADERFUNCTION, receive_header) != CURLE_OK ||
+                curl_easy_setopt(m_curl, CURLOPT_PRIVATE, this) != CURLE_OK) {
+                cleanup_curl();
                 return;
             }
 
-            curl_easy_setopt(m_curl, CURLOPT_URL, request->url.c_str());
-            curl_easy_setopt(m_curl, CURLOPT_NOSIGNAL, 1L); // Disable signals for thread safety.
-            curl_easy_setopt(m_curl, CURLOPT_CUSTOMREQUEST, request->method.c_str());
-            if (request->head_only) {
-                curl_easy_setopt(m_curl, CURLOPT_NOBODY, 1L);
-            }
-            curl_easy_setopt(m_curl, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_2_0);
-
+            // HTTP/2 is a preference. Backends without it can use HTTP/1.1.
+            curl_easy_setopt(m_curl, CURLOPT_HTTP_VERSION, static_cast<long>(CURL_HTTP_VERSION_2_0));
             set_ssl_options(*request);
             set_request_options(*request);
-
-            curl_easy_setopt(m_curl, CURLOPT_ERRORBUFFER, m_error_buffer);
-            curl_easy_setopt(m_curl, CURLOPT_WRITEFUNCTION, write_http_response_body);
-            curl_easy_setopt(m_curl, CURLOPT_WRITEDATA, this);
-            curl_easy_setopt(m_curl, CURLOPT_HEADERDATA, this);
-            curl_easy_setopt(m_curl, CURLOPT_HEADERFUNCTION, receive_header);
-            curl_easy_setopt(m_curl, CURLOPT_PRIVATE, this);
         }
 
         /// \brief Stores received body data and emits a streaming chunk when enabled.

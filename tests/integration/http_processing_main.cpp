@@ -117,6 +117,34 @@ void test_manual_affinity() {
     require(calls.load() == 5, "Incorrect number of manual notifications");
 }
 
+void test_transport_error() {
+    kurlyk::init(true);
+    auto& manager = HttpRequestManager::get_instance();
+    const auto producer = std::this_thread::get_id();
+    const auto group = manager.generate_group_id();
+    std::unique_ptr<kurlyk::HttpRequest> request(new kurlyk::HttpRequest());
+    request->url = "http://[";
+    request->method = "GET";
+    request->group_id = group;
+    std::promise<void> delivered;
+    auto done = delivered.get_future();
+    int calls = 0;
+    require(manager.add_request(std::move(request), [producer, group, &calls, &delivered](HttpResponsePtr response) {
+        require(std::this_thread::get_id() != producer &&
+                kurlyk::core::NetworkWorker::get_instance().is_worker_thread(),
+                "Transport error reentered the producer");
+        require(response && response->ready && response->error_code == make_error_code(CURLE_URL_MALFORMAT),
+                "Malformed URL produced an unexpected terminal result");
+        require(HttpRequestManager::get_instance().group_request_count(group) == 1,
+                "Admission released during the user's callback");
+        ++calls;
+        delivered.set_value();
+    }), "Direct manager request rejected");
+    require(done.wait_for(deadline) == std::future_status::ready, "Transport error was lost");
+    kurlyk::deinit();
+    require(calls == 1 && manager.group_request_count(group) == 0, "Transport error accounting mismatch");
+}
+
 void test_background_lock() {
     kurlyk::init(true);
     std::promise<void> entered, released, finished;
@@ -197,6 +225,7 @@ int main(int argc, char** argv) {
     if (mode == "terminal") test_terminal_claim();
     else if (mode == "errors") test_error_reporting();
     else if (mode == "poll") test_manager_poll();
+    else if (mode == "transport") test_transport_error();
     else if (mode == "manual") test_manual_affinity();
     else if (mode == "background") test_background_lock();
     else if (mode == "retry") test_retry_peer(false);
