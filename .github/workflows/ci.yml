@@ -60,7 +60,7 @@ jobs:
                 -Wno-dev
       - name: Build Linux CMake examples
         run: cmake --build build-linux-cmake-${{ matrix.std }}
-      - name: Configure response body limit integration test
+      - name: Configure HTTP completion integration tests
         run: |
           cmake -S tests/integration \
                 -B build/linux-response-limit-${{ matrix.std }} \
@@ -70,10 +70,10 @@ jobs:
                 -DKURLYK_USE_FALLBACK_ASIO=ON \
                 -DKURLYK_USE_FALLBACK_SIMPLE_WS_SERVER=ON \
                 -Wno-dev
-      - name: Build and run response body limit integration test
+      - name: Build and run HTTP completion integration tests
         run: |
-          cmake --build build/linux-response-limit-${{ matrix.std }} --target http_response_body_limit_test
-          ctest --test-dir build/linux-response-limit-${{ matrix.std }} -R '^http_response_body_limit_test$' --output-on-failure
+          cmake --build build/linux-response-limit-${{ matrix.std }} --target http_response_body_limit_test http_future_completion_test
+          ctest --test-dir build/linux-response-limit-${{ matrix.std }} -R '^(http_response_body_limit_test|http_future_completion_(manual|background))$' --output-on-failure
 
   remote-fallback:
     runs-on: ubuntu-latest

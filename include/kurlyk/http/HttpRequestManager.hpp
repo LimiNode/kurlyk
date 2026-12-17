@@ -18,6 +18,12 @@
 
 namespace kurlyk {
 
+    namespace detail {
+        inline SubmitResult submit_http_future_request(
+            std::unique_ptr<HttpRequest> request,
+            const std::shared_ptr<std::promise<HttpResponsePtr>>& promise);
+    }
+
     /// \class HttpRequestManager
     /// \brief Manages and processes HTTP requests using a singleton pattern.
     /// \note All process_*(), is_loaded(), and shutdown() must be called exclusively from the NetworkWorker thread. m_mutex guards public entry points and group waiters.
@@ -48,6 +54,18 @@ namespace kurlyk {
         SubmitResult submit_request(
                 std::unique_ptr<HttpRequest> request_ptr,
                 HttpResponseCallback callback) {
+            return submit_request_impl(std::move(request_ptr), std::move(callback), nullptr);
+        }
+
+    private:
+        friend class HttpClient;
+        friend SubmitResult detail::submit_http_future_request(
+            std::unique_ptr<HttpRequest>, const std::shared_ptr<std::promise<HttpResponsePtr>>&);
+
+        SubmitResult submit_request_impl(
+                std::unique_ptr<HttpRequest> request_ptr,
+                HttpResponseCallback callback,
+                std::shared_ptr<std::promise<HttpResponsePtr>> promise) {
             std::lock_guard<std::mutex> lock(m_mutex);
             if (m_shutdown) {
                 return SubmitResult{false, utils::make_error_code(utils::ClientError::ShuttingDown)};
@@ -66,10 +84,16 @@ namespace kurlyk {
 #           endif
             context->in_flight_token = m_next_in_flight_token.fetch_add(1, std::memory_order_relaxed);
             const uint64_t group_id = context->request ? context->request->group_id : 0;
-            if (group_id != 0) {
+            if (promise) {
+                context->m_settle_future = [this, group_id, promise](HttpResponsePtr response) {
+                    complete_group_request(group_id, promise.get(), std::move(response));
+                };
+            } else if (group_id != 0) {
                 context->on_group_complete = [this, group_id]() {
                     complete_group_request(group_id);
                 };
+            }
+            if (group_id != 0) {
                 ++m_group_request_counts[group_id];
             }
             try {
@@ -90,6 +114,7 @@ namespace kurlyk {
             return SubmitResult{true, std::error_code()};
         }
 
+    public:
         /// \brief Creates a rate-limit handle with specified parameters.
         /// \param requests_per_period Maximum number of requests allowed in the specified period.
         /// \param period_ms Time period in milliseconds during which the rate limit applies.
@@ -219,7 +244,7 @@ namespace kurlyk {
             uint64_t waiter_id = 0;
             {
                 std::lock_guard<std::mutex> lock(m_mutex);
-                if (m_shutdown || group_id == 0 || group_request_count_unlocked(group_id) == 0) {
+                if (group_request_count_unlocked(group_id) == 0) {
                     invoke_now = true;
                 } else {
                     waiter_id = m_waiter_id_counter++;
@@ -399,22 +424,33 @@ namespace kurlyk {
             }
         }
 
-        void complete_group_request(uint64_t group_id) {
-            if (group_id == 0) return;
-
+        void complete_group_request(
+                uint64_t group_id,
+                std::promise<HttpResponsePtr>* promise = nullptr,
+                HttpResponsePtr response = nullptr) {
             waiter_list_t ready_waiters;
+            std::exception_ptr publication_error;
             {
                 std::lock_guard<std::mutex> lock(m_mutex);
                 auto count_it = m_group_request_counts.find(group_id);
-                if (count_it == m_group_request_counts.end()) return;
-                if (count_it->second > 1) {
-                    --count_it->second;
-                } else {
-                    m_group_request_counts.erase(count_it);
-                    auto waiter_it = m_group_waiters.find(group_id);
-                    if (waiter_it != m_group_waiters.end()) {
-                        ready_waiters = std::move(waiter_it->second);
-                        m_group_waiters.erase(waiter_it);
+                if (count_it != m_group_request_counts.end()) {
+                    if (--count_it->second == 0) {
+                        m_group_request_counts.erase(count_it);
+                        auto waiter_it = m_group_waiters.find(group_id);
+                        if (waiter_it != m_group_waiters.end()) {
+                            ready_waiters = std::move(waiter_it->second);
+                            m_group_waiters.erase(waiter_it);
+                        }
+                    }
+                }
+
+                // Account for this request and publish its result before an idle
+                // observer or another submission can acquire the group lock.
+                if (promise) {
+                    try {
+                        promise->set_value(std::move(response));
+                    } catch (...) {
+                        publication_error = std::current_exception();
                     }
                 }
             }
@@ -422,6 +458,7 @@ namespace kurlyk {
             for (const auto& waiter : ready_waiters) {
                 if (waiter.callback) waiter.callback();
             }
+            if (publication_error) std::rethrow_exception(publication_error);
         }
 
         /// \brief Processes all pending requests, moving valid requests to active batches or marking them as failed.

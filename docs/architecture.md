@@ -103,6 +103,32 @@ Current non-bounded areas:
 
 This means queue limits are a memory/admission safety feature, not a full QoS system, and they should not be described as replacing existing rate limiting behavior.
 
+## HTTP Completion
+
+A callback response with `stream_chunk == true` and `ready == false`
+carries a body fragment. A response with both flags false can report an
+intermediate state such as a failed attempt before a retry. The final
+response has `ready == true` and `stream_chunk == false` for success,
+failure and cancellation.
+
+The request remains in the admission count while its final user callback
+runs. After the callback returns, Kurlyk releases its sequential token
+and settles the group count. Applications that enqueue the final response
+may process it while the callback is returning. Check group admission
+before submitting again under `max_in_flight`.
+
+For a future request, Kurlyk releases that request's sequential token
+and updates the group count before publishing the response. Publication
+and the group count update share the manager lock. The future represents
+one request. Other requests can still be active, and transport cleanup
+can continue after publication. A pre-admission rejection makes the
+future ready immediately with the submission error.
+
+A successful `wait_requests()` observes group completion after all
+final callbacks have returned and all admitted results have been
+published to their futures. Group waiters and error handlers run outside
+the manager lock.
+
 ## HTTP Cancellation
 
 HTTP cancellation has two scopes. `request_id` targets one concrete request, while `group_id` targets related requests. `HttpClient` assigns a generated `group_id` to every request created from that client, so `HttpClient::cancel_requests()` is implemented as group cancellation for that client. Standalone and manually constructed requests can choose their own `group_id` and use `cancel_requests_by_group_id(...)` directly.

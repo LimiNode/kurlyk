@@ -54,12 +54,25 @@ namespace kurlyk {
         /// \brief Invokes the final response callback, then performs idempotent request completion.
         /// \param response Final response passed to the callback.
         void invoke_final_callback(HttpResponsePtr response) noexcept {
-            invoke_callback(std::move(response));
-            complete();
+            if (m_settle_future) {
+                complete_impl(std::move(response));
+            } else {
+                invoke_callback(std::move(response));
+                complete();
+            }
         }
 
         /// \brief Invokes completion callbacks exactly once. Thread-safe and idempotent.
         void complete() noexcept {
+            complete_impl(nullptr);
+        }
+
+    private:
+        friend class HttpRequestManager;
+
+        std::function<void(HttpResponsePtr)> m_settle_future;
+
+        void complete_impl(HttpResponsePtr response) noexcept {
             bool expected = false;
             if (!complete_called.compare_exchange_strong(expected, true)) {
                 return;
@@ -76,7 +89,9 @@ namespace kurlyk {
             }
 
             try {
-                if (on_group_complete) {
+                if (m_settle_future) {
+                    m_settle_future(std::move(response));
+                } else if (on_group_complete) {
                     on_group_complete();
                 }
             } catch (...) {
@@ -86,7 +101,6 @@ namespace kurlyk {
             }
         }
 
-    private:
         static void report_callback_exception(
                 std::exception_ptr exception,
                 const char* message) noexcept {

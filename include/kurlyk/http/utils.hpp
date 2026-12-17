@@ -203,6 +203,19 @@ namespace kurlyk {
         return submit_result;
     }
 
+    namespace detail {
+        inline SubmitResult submit_http_future_request(
+                std::unique_ptr<HttpRequest> request,
+                const std::shared_ptr<std::promise<HttpResponsePtr>>& promise) {
+            auto result = HttpRequestManager::get_instance().submit_request_impl(
+                std::move(request), nullptr, promise);
+            if (result) {
+                core::NetworkWorker::get_instance().notify();
+            }
+            return result;
+        }
+    }
+
     /// \brief Sends an HTTP request with callback.
     /// \param request_ptr The HTTP request object with the request details.
     /// \param callback The callback function to be called upon request completion.
@@ -222,11 +235,7 @@ namespace kurlyk {
         auto promise = std::make_shared<std::promise<HttpResponsePtr>>();
         auto future = promise->get_future();
 
-        HttpResponseCallback callback = [promise](HttpResponsePtr response) {
-            safe_set_response(promise, std::move(response));
-        };
-
-        const SubmitResult submit_result = submit_http_request(std::move(request_ptr), std::move(callback));
+        const SubmitResult submit_result = detail::submit_http_future_request(std::move(request_ptr), promise);
         if (!submit_result) {
             safe_set_response(promise, make_submit_error_response(submit_result));
         }
@@ -326,19 +335,7 @@ namespace kurlyk {
         request_ptr->headers = headers;
         request_ptr->content = content;
 
-        auto promise = std::make_shared<std::promise<HttpResponsePtr>>();
-        auto future = promise->get_future();
-
-        HttpResponseCallback callback = [promise](HttpResponsePtr response) {
-            safe_set_response(promise, std::move(response));
-        };
-
-        const SubmitResult submit_result = submit_http_request(std::move(request_ptr), std::move(callback));
-        if (!submit_result) {
-            safe_set_response(promise, make_submit_error_response(submit_result));
-        }
-
-        return {request_id, std::move(future)};
+        return {request_id, http_request(std::move(request_ptr))};
     }
 
     /// \brief Sends an HTTP request with a specified host, path, and callback.
@@ -464,19 +461,7 @@ namespace kurlyk {
         request_ptr->method = "GET";
         request_ptr->headers = headers;
 
-        auto promise = std::make_shared<std::promise<HttpResponsePtr>>();
-        auto future = promise->get_future();
-
-        HttpResponseCallback callback = [promise](HttpResponsePtr response) {
-            safe_set_response(promise, std::move(response));
-        };
-
-        const SubmitResult submit_result = submit_http_request(std::move(request_ptr), std::move(callback));
-        if (!submit_result) {
-            safe_set_response(promise, make_submit_error_response(submit_result));
-        }
-
-        return {request_id, std::move(future)};
+        return {request_id, http_request(std::move(request_ptr))};
     }
 
     /// \brief Sends an asynchronous HTTP POST request with a callback.
@@ -538,19 +523,7 @@ namespace kurlyk {
         request_ptr->headers = headers;
         request_ptr->content = content;
 
-        auto promise = std::make_shared<std::promise<HttpResponsePtr>>();
-        auto future = promise->get_future();
-
-        HttpResponseCallback callback = [promise](HttpResponsePtr response) {
-            safe_set_response(promise, std::move(response));
-        };
-
-        const SubmitResult submit_result = submit_http_request(std::move(request_ptr), std::move(callback));
-        if (!submit_result) {
-            safe_set_response(promise, make_submit_error_response(submit_result));
-        }
-
-        return {request_id, std::move(future)};
+        return {request_id, http_request(std::move(request_ptr))};
     }
 
 } // namespace kurlyk
