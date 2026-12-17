@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main, stable, wip/raw-development, refactor/http-server-boundaries ]
+    branches: [ main, stable, wip/raw-development ]
   pull_request:
-    branches: [ main, fix/http-response-body-limit, fix/flat-dependency-resolution, feat/http-server-foundation ]
+    branches: [ main ]
 
 jobs:
   flat-offline:
@@ -45,7 +45,7 @@ jobs:
             -DKURLYK_TEST_SWS_SOURCE_DIR="$PWD/external/Simple-WebSocket-Server" \
             -DKURLYK_TEST_JSON_INCLUDE_DIR="$PWD/external/json/include" \
             -DKURLYK_SIMPLE_WEB_SERVER_SOURCE_DIR="$PWD/external/Simple-Web-Server" \
-            -DKURLYK_BUILD_EXAMPLES=ON -DCMAKE_CXX_STANDARD=${{ matrix.std }} \
+            -DKURLYK_HTTP_SERVER_SUPPORT=ON -DKURLYK_BUILD_EXAMPLES=ON -DCMAKE_CXX_STANDARD=${{ matrix.std }} \
             -DCMAKE_CXX_STANDARD_REQUIRED=ON
       - name: Build and exercise flat profile
         run: |
@@ -68,12 +68,14 @@ jobs:
           cmake --install build/flat-${{ matrix.std }} --prefix "$PWD/build/flat-stage-${{ matrix.std }}"
           cmake -S tests/flat -B build/flat-consumer-${{ matrix.std }} -G Ninja \
             -DKURLYK_TEST_INSTALLED=ON \
+            -DKURLYK_SIMPLE_WEB_SERVER_SOURCE_DIR="$PWD/external/Simple-Web-Server" \
             -DCMAKE_PREFIX_PATH="$PWD/build/flat-stage-${{ matrix.std }}" \
             -DKURLYK_TEST_ASIO_INCLUDE_DIR="$PWD/external/asio/include" \
             -DKURLYK_TEST_SWS_SOURCE_DIR="$PWD/external/Simple-WebSocket-Server" \
             -DKURLYK_TEST_JSON_INCLUDE_DIR="$PWD/external/json/include" \
             -DCMAKE_CXX_STANDARD=${{ matrix.std }} -DCMAKE_CXX_STANDARD_REQUIRED=ON
           cmake --build build/flat-consumer-${{ matrix.std }}
+          ctest --test-dir build/flat-consumer-${{ matrix.std }} --output-on-failure --no-tests=error
 
   linux:
     runs-on: ubuntu-latest
@@ -128,20 +130,51 @@ jobs:
                 -Wno-dev
       - name: Build Linux CMake examples
         run: cmake --build build-linux-cmake-${{ matrix.std }}
-      - name: Configure HTTP completion integration tests
+      - name: Run offline cancellation example
+        run: ./build-linux-cmake-${{ matrix.std }}/examples/cancel_http_requests
+      - name: Configure Linux integration tests
         run: |
           cmake -S tests/integration \
-                -B build/linux-response-limit-${{ matrix.std }} \
+                -B build/linux-integration-${{ matrix.std }} \
                 -G Ninja \
                 -DCMAKE_CXX_STANDARD=${{ matrix.std }} \
                 -DCMAKE_CXX_STANDARD_REQUIRED=ON \
                 -DKURLYK_USE_FALLBACK_ASIO=ON \
                 -DKURLYK_USE_FALLBACK_SIMPLE_WS_SERVER=ON \
                 -Wno-dev
-      - name: Build and run HTTP completion integration tests
+      - name: Build and run Linux integration tests
         run: |
-          cmake --build build/linux-response-limit-${{ matrix.std }} --target http_response_body_limit_test http_future_completion_test
-          ctest --test-dir build/linux-response-limit-${{ matrix.std }} -R '^(http_response_body_limit_test|http_future_completion_(manual|background))$' --output-on-failure
+          cmake --build build/linux-integration-${{ matrix.std }}
+          ctest --test-dir build/linux-integration-${{ matrix.std }} --output-on-failure --no-tests=error --timeout 120
+
+  http-sanitizers:
+    runs-on: ubuntu-latest
+    env:
+      CXX: clang++
+      ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libcurl4-openssl-dev libssl-dev ninja-build
+      - name: Compile C++11 HTTP regressions with ASan and UBSan
+        run: |
+          cmake -S tests/integration -B build/http-sanitizers -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_STANDARD=11 -DCMAKE_CXX_STANDARD_REQUIRED=ON \
+            -DCMAKE_CXX_FLAGS_DEBUG="-O1 -gline-tables-only -fno-omit-frame-pointer -fsanitize=address,undefined" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" \
+            -DKURLYK_ALLOW_DOWNLOADS=OFF -DKURLYK_USE_FALLBACK_ASIO=ON \
+            -DKURLYK_USE_FALLBACK_SIMPLE_WS_SERVER=ON
+          cmake --build build/http-sanitizers --parallel 2 --target \
+            http_processing_test http_cancel_intent_test http_future_completion_test \
+            http_response_body_limit_test http_receive_memory_test proxy_checker_test
+      - name: Exercise completion, receive budgets, cancellation and shutdown
+        run: |
+          ctest --test-dir build/http-sanitizers --no-tests=error --output-on-failure \
+            -R '^(http_(processing_.*|cancel_.*|future_completion_.*|response_body_limit_test|receive_memory_test)|proxy_checker_test)$'
 
   remote-fallback:
     runs-on: ubuntu-latest
