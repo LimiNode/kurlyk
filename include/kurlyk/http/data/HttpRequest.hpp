@@ -59,6 +59,7 @@ namespace kurlyk {
         // Debug parameters
         bool verbose = false;            ///< Enable verbose output (CURLOPT_VERBOSE).
         bool debug_header = false;       ///< Include headers in debug output (CURLOPT_HEADER).
+        std::size_t max_receive_memory_bytes = 0; ///< Receive staging and delivery budget per attempt, zero for unlimited.
 
         /// \brief Sets the request URL with base URL, path, and optional query parameters.
         /// \param host Base URL or host prefix, for example "https://example.com".
@@ -281,6 +282,12 @@ namespace kurlyk {
         /// \param bytes Maximum accepted decoded body bytes, including streaming responses.
         void set_max_response_body_bytes(std::size_t bytes) {
             max_response_body_bytes = bytes;
+        }
+
+        /// \brief Limits the receive storage charge per attempt, including headers and delivery.
+        /// \param bytes Budget in bytes, or zero to disable the per-request budget.
+        void set_max_receive_memory_bytes(std::size_t bytes) {
+            max_receive_memory_bytes = bytes;
         }
 
         /// \brief Enables or disables verbose mode.

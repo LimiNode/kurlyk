@@ -12,7 +12,8 @@ both limits. Each defaults to zero, which disables that limit.
   for subsequent requests from a client.
 - `kurlyk::set_max_total_receive_memory_bytes(bytes)` sets the shared limit
   for the HTTP engine. It returns `false` and changes nothing if an attempt
-  is receiving. Configure it before submitting requests. A pending request
+  is receiving or another setter is publishing a policy. Configure it
+  before submitting requests. A pending request
   or a retry in backoff starts under the policy in force at the beginning
   of that attempt.
 - `kurlyk::max_total_receive_memory_bytes()` returns the configured limit.
@@ -29,6 +30,16 @@ accumulator, hidden spare capacity, scratch copy of a header line, or
 separate response queue. Charges include these records and the full
 allocated byte arrays. This is a hard bound on the allocation sizes
 requested for dynamic receive staging.
+
+The charge for a nonempty fragment of `n` bytes is `sizeof(Block) + 2*n`.
+The first fragment adds `sizeof(HttpResponse) + 64 + 32*sizeof(void*)`.
+Each retained header adds another
+`sizeof(Headers::value_type) + 128 + 8*sizeof(void*)`. For a header, `n`
+is the sum of the parsed key and value lengths. These implementation costs
+vary with the target ABI. A block holds a byte-array owner, two lengths and
+a next pointer. Checked arithmetic rejects an unrepresentable charge before
+allocating. A refused fragment contributes nothing to the current or peak
+charge.
 
 Body blocks hold the bytes delivered by libcurl. Header blocks hold parsed
 key/value pairs, including duplicates, retained across redirects and any
