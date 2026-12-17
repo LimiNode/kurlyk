@@ -16,6 +16,70 @@ using kurlyk::utils::ClientError;
 using kurlyk::utils::make_error_code;
 const std::chrono::seconds deadline(5);
 
+struct ErrorReporter {
+    bool* armed;
+    int* calls;
+
+    ErrorReporter(bool& fail_copy, int& count) : armed(&fail_copy), calls(&count) {}
+    ErrorReporter(const ErrorReporter& source) : armed(source.armed), calls(source.calls) {
+        if (*armed) throw std::runtime_error("Copy during error dispatch");
+    }
+
+    void operator()(const std::exception&, const char*, const char*, int, const char*) const {
+        ++*calls;
+        throw std::runtime_error("Reporter failure");
+    }
+};
+
+void test_error_reporting() {
+    kurlyk::init(false);
+    auto& manager = HttpRequestManager::get_instance();
+    auto& worker = kurlyk::core::NetworkWorker::get_instance();
+    int errors = 0, delivered = 0;
+    bool armed = false;
+    kurlyk::add_error_handler(ErrorReporter(armed, errors));
+    armed = true;
+    manager.wait_requests_by_group_id(0, []() { throw std::runtime_error("Idle waiter"); });
+    manager.wait_requests_by_group_id(0, [&delivered]() { ++delivered; });
+    kurlyk::process();
+    require(!worker.is_worker_thread(), "Exception stranded the manual processor");
+    kurlyk::cancel_request_by_id(0, [&delivered]() { ++delivered; });
+    kurlyk::process();
+    kurlyk::deinit();
+    require(errors == 1 && delivered == 2, "A failing reporter lost sibling callbacks");
+}
+
+struct ThrowingManager : kurlyk::core::INetworkTaskManager {
+    mutable std::atomic<bool> polled{false};
+    mutable std::promise<void> entered;
+    int drains = 0;
+
+    void process() override {}
+    void shutdown() override { ++drains; }
+    bool is_loaded() const override {
+        if (!polled.exchange(true)) {
+            entered.set_value();
+            throw std::runtime_error("Polling failed");
+        }
+        return false;
+    }
+};
+
+void test_manager_poll() {
+    static ThrowingManager manager;
+    auto polled = manager.entered.get_future();
+    kurlyk::core::NetworkWorker::get_instance().register_manager(&manager);
+    kurlyk::init(true);
+    require(polled.wait_for(deadline) == std::future_status::ready, "Manager was never polled");
+    auto pending = kurlyk::http_request(std::unique_ptr<kurlyk::HttpRequest>());
+    int acknowledgements = 0;
+    kurlyk::cancel_request_by_id(0, [&acknowledgements]() { ++acknowledgements; });
+    kurlyk::deinit();
+    require(manager.drains == 1 && acknowledgements == 1 &&
+            pending.wait_for(std::chrono::milliseconds(0)) == std::future_status::ready && pending.get(),
+            "Polling exception abandoned the background processor");
+}
+
 void test_terminal_claim() {
     kurlyk::HttpRequestContext context;
     unsigned responses = 0, releases = 0, groups = 0;
@@ -131,6 +195,8 @@ void test_retry_peer(bool shutdown) {
 int main(int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     if (mode == "terminal") test_terminal_claim();
+    else if (mode == "errors") test_error_reporting();
+    else if (mode == "poll") test_manager_poll();
     else if (mode == "manual") test_manual_affinity();
     else if (mode == "background") test_background_lock();
     else if (mode == "retry") test_retry_peer(false);

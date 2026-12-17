@@ -8,6 +8,7 @@
 #define KURLYK_HANDLE_ERROR(e, msg) \
     ::kurlyk::core::NetworkWorker::get_instance().handle_error((e), (msg), __FILE__, __LINE__, __FUNCTION__)
 
+#include <memory>
 #include <thread>
 
 namespace kurlyk {
@@ -32,8 +33,11 @@ namespace core {
         /// \brief Registers a callback for handling network errors.
         /// \param handler Function invoked when an error is dispatched.
         void add_error_handler(ErrorHandler handler) {
+            auto entry = std::make_shared<const ErrorHandler>(std::move(handler));
             std::lock_guard<std::mutex> lock(m_error_handlers_mutex);
-            m_error_handlers.push_back(std::move(handler));
+            auto next = std::make_shared<ErrorHandlers>(*m_error_handlers);
+            next->push_back(std::move(entry));
+            m_error_handlers = std::move(next);
         }
 
         /// \brief Dispatches an exception to all registered error handlers.
@@ -47,18 +51,19 @@ namespace core {
                 const char* msg,
                 const char* file,
                 int line,
-                const char* func) {
-
-            std::unique_lock<std::mutex> lock(m_error_handlers_mutex);
-            if (m_error_handlers.empty()) return;
-            std::vector<ErrorHandler> handlers = m_error_handlers;
-            lock.unlock();
-
-            for (const auto& handler : handlers) {
+                const char* func) noexcept {
+            // A handler can throw on copy, invoke user code or register another
+            // handler. Publish immutable snapshots at registration time.
+            std::shared_ptr<const ErrorHandlers> handlers;
+            {
+                std::lock_guard<std::mutex> lock(m_error_handlers_mutex);
+                handlers = m_error_handlers;
+            }
+            for (const auto& handler : *handlers) {
                 try {
-                    handler(e, msg, file, line, func);
+                    (*handler)(e, msg, file, line, func);
                 } catch (...) {
-                    // Never let handler crash the system
+                    // One failing reporter must not prevent sibling notifications.
                 }
             }
         }
@@ -74,8 +79,7 @@ namespace core {
                 const char* msg,
                 const char* file,
                 int line,
-                const char* func) {
-
+                const char* func) noexcept {
             if (!eptr) return;
 
             try {
@@ -83,8 +87,12 @@ namespace core {
             } catch (const std::exception& e) {
                 handle_error(e, msg, file, line, func);
             } catch (...) {
-                const std::runtime_error unknown("Unknown non-std::exception");
-                handle_error(unknown, msg, file, line, func);
+                try {
+                    const std::runtime_error unknown("Unknown non-std::exception");
+                    handle_error(unknown, msg, file, line, func);
+                } catch (...) {
+                    // Even an allocation failure while reporting cannot end a drain.
+                }
             }
         }
 
@@ -119,9 +127,10 @@ namespace core {
         /// \brief Registers a manager that remains valid for the lifetime of the worker.
         void register_manager(INetworkTaskManager* manager) {
             std::lock_guard<std::mutex> lock(m_managers_mutex);
-            if (std::find(m_managers.begin(), m_managers.end(), manager) == m_managers.end()) {
-                m_managers.push_back(manager);
-            }
+            if (!manager || std::find(m_managers->begin(), m_managers->end(), manager) != m_managers->end()) return;
+            auto next = std::make_shared<Managers>(*m_managers);
+            next->push_back(manager);
+            m_managers = std::move(next);
         }
 
         /// \brief Advances manual processing once. Nested and concurrent pumps are ignored.
@@ -205,6 +214,9 @@ namespace core {
         }
 
     private:
+        using Managers = std::vector<INetworkTaskManager*>;
+        using ErrorHandlers = std::vector<std::shared_ptr<const ErrorHandler>>;
+
         mutable std::mutex          m_lifecycle_mutex;                ///< Protects startup and exclusive processing ownership.
         std::condition_variable     m_stopped_condition;              ///< External stop callers waiting on a manual pump.
         bool                        m_started = false;
@@ -219,9 +231,9 @@ namespace core {
         bool                        m_tasks_closed = false;           ///< Set atomically with observing the last empty queue.
         std::list<std::function<void()>> m_tasks_list;                  ///< List of tasks queued for processing by the worker.
         mutable std::mutex          m_managers_mutex;                   ///< Mutex protecting access to registered managers.
-        std::vector<INetworkTaskManager*> m_managers;                   ///< List of registered network task managers.
+        std::shared_ptr<const Managers> m_managers = std::make_shared<Managers>();
         std::mutex                  m_error_handlers_mutex;             ///< Mutex guarding the error handler list.
-        std::vector<ErrorHandler>   m_error_handlers;                   ///< Collection of registered error handlers.
+        std::shared_ptr<const ErrorHandlers> m_error_handlers = std::make_shared<ErrorHandlers>();
 
 
         /// \brief Private constructor to enforce singleton pattern.
@@ -243,7 +255,7 @@ namespace core {
 
         // Snapshot non-owning manager pointers under the registry lock. A callback
         // can register a manager or call init() without blocking the current pump.
-        std::vector<INetworkTaskManager*> managers() const {
+        std::shared_ptr<const Managers> managers() const {
             std::lock_guard<std::mutex> lock(m_managers_mutex);
             return m_managers;
         }
@@ -270,7 +282,8 @@ namespace core {
         }
 
         void process_once() {
-            for (auto* manager : managers()) {
+            const auto snapshot = managers();
+            for (auto* manager : *snapshot) {
                 if (m_shutdown) break;
                 try {
                     manager->process();
@@ -282,7 +295,8 @@ namespace core {
         }
 
         void drain() {
-            for (auto* manager : managers()) {
+            const auto snapshot = managers();
+            for (auto* manager : *snapshot) {
                 try {
                     manager->shutdown();
                 } catch (...) {
@@ -323,8 +337,13 @@ namespace core {
         }
 
         bool is_loaded() const {
-            for (auto* manager : managers()) {
-                if (manager->is_loaded()) return true;
+            const auto snapshot = managers();
+            for (auto* manager : *snapshot) {
+                try {
+                    if (manager->is_loaded()) return true;
+                } catch (...) {
+                    KURLYK_HANDLE_ERROR(std::current_exception(), "Exception while polling a network manager");
+                }
             }
             std::lock_guard<std::mutex> lock(m_tasks_list_mutex);
             return !m_tasks_list.empty();
