@@ -113,7 +113,8 @@ namespace core {
             {
                 std::lock_guard<std::mutex> lock(m_tasks_list_mutex);
                 if (m_tasks_closed) return false;
-                m_tasks_list.push_back(std::move(task));
+                if (!m_tasks_list) m_tasks_list.reset(new TaskList());
+                m_tasks_list->push_back(std::move(task));
             }
             notify();
             return true;
@@ -215,6 +216,7 @@ namespace core {
 
     private:
         using Managers = std::vector<INetworkTaskManager*>;
+        using TaskList = std::list<std::function<void()>>;
         using ErrorHandlers = std::vector<std::shared_ptr<const ErrorHandler>>;
 
         mutable std::mutex          m_lifecycle_mutex;                ///< Protects startup and exclusive processing ownership.
@@ -229,7 +231,7 @@ namespace core {
         bool                        m_notify = false;
         mutable std::mutex          m_tasks_list_mutex;
         bool                        m_tasks_closed = false;           ///< Set atomically with observing the last empty queue.
-        std::list<std::function<void()>> m_tasks_list;                  ///< List of tasks queued for processing by the worker.
+        std::unique_ptr<TaskList>   m_tasks_list;                    ///< Queue allocated by producers and detached by the processor.
         mutable std::mutex          m_managers_mutex;                   ///< Mutex protecting access to registered managers.
         std::shared_ptr<const Managers> m_managers = std::make_shared<Managers>();
         std::mutex                  m_error_handlers_mutex;             ///< Mutex guarding the error handler list.
@@ -316,17 +318,17 @@ namespace core {
         // and testing the queue under one lock prevents a lost last producer.
         void process_tasks(bool closing) {
             do {
-                std::list<std::function<void()>> tasks;
+                std::unique_ptr<TaskList> tasks;
                 {
                     std::lock_guard<std::mutex> lock(m_tasks_list_mutex);
                     if (!closing && m_shutdown) return;
-                    if (m_tasks_list.empty()) {
+                    if (!m_tasks_list || m_tasks_list->empty()) {
                         if (closing) m_tasks_closed = true;
                         return;
                     }
                     tasks.swap(m_tasks_list);
                 }
-                for (auto& task : tasks) {
+                for (auto& task : *tasks) {
                     try {
                         if (task) task();
                     } catch (...) {
@@ -346,7 +348,7 @@ namespace core {
                 }
             }
             std::lock_guard<std::mutex> lock(m_tasks_list_mutex);
-            return !m_tasks_list.empty();
+            return m_tasks_list && !m_tasks_list->empty();
         }
 
     }; // NetworkWorker

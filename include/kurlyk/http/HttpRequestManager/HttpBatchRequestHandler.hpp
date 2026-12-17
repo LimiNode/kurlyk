@@ -150,6 +150,12 @@ namespace kurlyk {
         }
 
     private:
+        friend class HttpRequestManager;
+
+        void transfer_failed_requests_to(std::list<std::unique_ptr<HttpRequestContext>>& destination) {
+            destination.splice(destination.end(), m_failed_requests);
+        }
+
         CURLM* m_multi_handle = nullptr; ///< libcurl multi handle.
         std::vector<std::unique_ptr<HttpRequestHandler>> m_handlers; ///< Collection of active request handlers.
         std::list<std::unique_ptr<HttpRequestContext>>   m_failed_requests; ///< List of failed request contexts.

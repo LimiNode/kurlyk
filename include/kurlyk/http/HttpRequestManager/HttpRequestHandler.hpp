@@ -447,6 +447,7 @@ namespace kurlyk {
 #           if defined(_WIN32)
             m_ca_file = utils::get_exec_dir() + "\\curl-ca-bundle.crt";
             m_ca_file = utils::utf8_to_ansi(m_ca_file);
+            if (m_ca_file.empty()) throw std::runtime_error("Cannot encode the default CA bundle path");
 #           else
             m_ca_file = utils::get_exec_dir() + "/curl-ca-bundle.crt";
 #           endif
