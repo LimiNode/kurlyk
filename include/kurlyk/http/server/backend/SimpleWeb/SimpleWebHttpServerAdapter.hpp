@@ -5,6 +5,7 @@
 #include "HttpServerSocket.hpp"
 #include <kurlyk/http/server/detail/response_policy.hpp>
 #include <iterator>
+#include <locale>
 #include <memory>
 
 namespace kurlyk {
@@ -112,6 +113,8 @@ private:
     void write_response(const std::shared_ptr<HttpServerBackend::Response>& output,
                         const std::string& method, HttpServerResponse& response) {
         const auto framing = prepare_http_server_response(m_config, method, response);
+        // Decimal status and length fields must never use localized separators.
+        output->imbue(std::locale::classic());
         *output << "HTTP/1.1 " << response.status << " Response\r\nConnection: close\r\n";
         for (const auto& header : response.headers) *output << header.first << ": " << header.second << "\r\n";
         if (framing.emit_content_length) *output << "Content-Length: " << framing.content_length << "\r\n";

@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <future>
 #include <iostream>
+#include <locale>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -145,6 +146,11 @@ void exact_receive_boundary() {
     CHECK(!error && byte == 'y'); // Neither completion consumed the queued byte.
 }
 void response_status_wire() {
+    // Neither the status nor Content-Length may inherit digit grouping.
+    struct GroupDigits final : std::numpunct<char> {
+        std::string do_grouping() const override { return "\2"; }
+    };
+    const auto previous = std::locale::global(std::locale(std::locale::classic(), new GroupDigits));
     kurlyk::HttpServer server;
     const unsigned int statuses[] = {200, 204, 205, 304};
     for (const auto status : statuses) {
@@ -152,7 +158,7 @@ void response_status_wire() {
         const kurlyk::HttpServer::Handler handler = [status](kurlyk::HttpServerRequest) {
             kurlyk::HttpServerResponse result;
             result.status = status;
-            result.body = "x";
+            result.body.assign(123, 'x');
             return result;
         };
         server.set_handler("GET", path, handler);
@@ -165,13 +171,14 @@ void response_status_wire() {
             const auto response = round_trip(port, method + " /status-" + std::to_string(status) + " HTTP/1.1\r\nHost: localhost\r\n\r\n");
             CHECK(response.find("HTTP/1.1 " + std::to_string(status) + " ") == 0);
             const auto body = response_body(response);
-            CHECK(body == (status == 200 && method == "GET" ? "x" : ""));
+            CHECK(body == (status == 200 && method == "GET" ? std::string(123, 'x') : ""));
             if (status == 204 || status == 304) CHECK(response.find("\r\nContent-Length:") == std::string::npos);
-            else CHECK(response.find(status == 205 ? "\r\nContent-Length: 0\r\n" : "\r\nContent-Length: 1\r\n") != std::string::npos);
+            else CHECK(response.find(status == 205 ? "\r\nContent-Length: 0\r\n" : "\r\nContent-Length: 123\r\n") != std::string::npos);
         }
     }
     server.request_stop();
     runner.join();
+    std::locale::global(previous);
 }
 void response_header_bytes() {
     kurlyk::HttpServer server;
@@ -361,12 +368,11 @@ void overload_and_stop() {
     SimpleWeb::io_context io;
     Socket idle = connect(io, port);
     send(idle, "GET /");
-    // Give the loopback runner time to admit the first incomplete request.
-    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    // The first connection remains active until its headers are complete.
     Socket excess = connect(io, port);
     CHECK(read_closed(excess).empty());
-    idle.close();
-    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    send(idle, "missing HTTP/1.1\r\n\r\n");
+    CHECK(read_closed(idle).find("HTTP/1.1 404 ") == 0);
     Socket holding = connect(io, port);
     send(holding, "GET /hold HTTP/1.1\r\n\r\n");
     {

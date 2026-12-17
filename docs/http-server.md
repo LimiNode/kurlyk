@@ -127,7 +127,8 @@ the chosen provider before accepting it.
 Configuration, `start()`, and invocation of `run()` are owner-serialized.
 Only `request_stop()` may race with `run()`. The application must not race
 facade destruction with a call through another non-owning facade pointer.
-Starting again or running twice throws `logic_error`.
+Trying to start again, run after a failed start or run twice throws `logic_error`.
+Route registration closes on the first start attempt or stop request.
 
 Stop is abortive, not graceful delivery: an in-flight response may be lost.
 A handler exception or invalid/oversized returned response becomes an empty
@@ -180,6 +181,8 @@ Content-Length for 204 and 304, and emits Content-Length: 0 for 205. The
 response API has no separate representation length for 304. HEAD suppresses
 the body while retaining the corresponding GET body length unless these
 status-specific rules require an omitted or zero length.
+Status codes and lengths use decimal ASCII digits regardless of the application's
+global C++ locale.
 
 ## Local verification
 
@@ -201,7 +204,8 @@ framing, overflow, retained owned
 requests, response bounds, disconnects, read/write timeouts, overload, in-flight stop,
 stop before run, destruction from a callback, and fresh repeated lifecycles.
 Regressions also cover the exact wire budget boundary, posted empty and denied
-reads that consume no bytes, GET/HEAD status-specific body and length rules,
+reads that consume no bytes, GET/HEAD status-specific body and length rules
+with a digit-grouping locale,
 and every possible response header-value byte (including NUL and obs-text).
 Chunk regressions assert zero application dispatch for malformed input and
 verify that a valid request still succeeds after each rejection. Loopback

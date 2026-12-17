@@ -109,6 +109,7 @@ void failure_and_destruction() {
         TestServer server{kurlyk::HttpServerConfig()};
         server.request_stop();
         rejects<std::logic_error>([&server] { server.start(); });
+        rejects<std::logic_error>([&server] { server.set_handler("GET", "/late", kurlyk::HttpServerHandler()); });
     }
     {
         TestServer server{kurlyk::HttpServerConfig()};
@@ -116,7 +117,9 @@ void failure_and_destruction() {
         control->fail_start = true;
         rejects<std::runtime_error>([&server] { server.start(); });
         rejects<std::logic_error>([&server] { server.start(); });
-        CHECK(control->starts == 1);
+        rejects<std::logic_error>([&server] { server.run(); });
+        rejects<std::logic_error>([&server] { server.set_handler("GET", "/late", kurlyk::HttpServerHandler()); });
+        CHECK(control->starts == 1 && control->runs == 0);
     }
     {
         std::unique_ptr<TestServer> server(new TestServer(kurlyk::HttpServerConfig()));
