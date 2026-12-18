@@ -1,8 +1,6 @@
-# Kurlyk 1.2.0 release candidate
+# Kurlyk 1.2.0
 
-This candidate extends the header-only C++11/17 client with scoped
-cancellation, receive budgets and an optional HTTP listener. The version
-identifies the package under review. Publication and tagging are pending.
+This release extends the header-only C++11/17 client with scoped cancellation, receive budgets and an optional HTTP listener while preserving the released client entry points and unlimited defaults.
 
 ## Choosing the HTTP API
 

@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-### 1.2.0 candidate
+### 1.2.0
 
 See the [release notes and migration guide](docs/release-notes-v1.2.0.md).
 
