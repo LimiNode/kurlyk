@@ -131,11 +131,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('http__parser_8
 
 <p><a href="http__parser_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:kurlyk_3A_3Autils_3A_3Adetail_3A_3AHttpHeaderFields" id="r_kurlyk_3A_3Autils_3A_3Adetail_3A_3AHttpHeaderFields"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structkurlyk_1_1utils_1_1detail_1_1HttpHeaderFields.html">kurlyk::utils::detail::HttpHeaderFields</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Non-owning fields valid for the duration of a libcurl header callback.  <a href="structkurlyk_1_1utils_1_1detail_1_1HttpHeaderFields.html#details">More...</a><br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:kurlyk" id="r_kurlyk"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacekurlyk.html">kurlyk</a></td></tr>
 <tr class="memdesc:namespacekurlyk"><td class="mdescLeft">&#160;</td><td class="mdescRight">Primary namespace for the Kurlyk library, encompassing initialization, request management, and utility functions. <br /></td></tr>
 <tr class="memitem:kurlyk_3A_3Autils" id="r_kurlyk_3A_3Autils"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacekurlyk_1_1utils.html">kurlyk::utils</a></td></tr>
+<tr class="memitem:kurlyk_3A_3Autils_3A_3Adetail" id="r_kurlyk_3A_3Autils_3A_3Adetail"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacekurlyk_1_1utils_1_1detail.html">kurlyk::utils::detail</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
@@ -143,6 +149,8 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a51a41c326a28f0324501f1685d6b7670" id="r_a51a41c326a28f0324501f1685d6b7670"><td class="memItemLeft"><a class="el" href="structkurlyk_1_1utils_1_1detail_1_1HttpHeaderFields.html">HttpHeaderFields</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacekurlyk_1_1utils_1_1detail.html#a51a41c326a28f0324501f1685d6b7670">kurlyk::utils::detail::split_http_header_pair</a> (const char *line, std::size_t size) noexcept</td></tr>
+<tr class="memdesc:a51a41c326a28f0324501f1685d6b7670"><td class="mdescLeft">&#160;</td><td class="mdescRight">Splits one header without allocating a scratch string before budget admission.  <br /></td></tr>
 <tr class="memitem:a3b1cd5f15fb69272985ebb3a0f903c2c" id="r_a3b1cd5f15fb69272985ebb3a0f903c2c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacekurlyk_1_1utils.html#a3b1cd5f15fb69272985ebb3a0f903c2c">kurlyk::utils::parse_http_header_pair</a> (const char *buffer, const size_t &amp;size, std::string &amp;key, std::string &amp;value)</td></tr>
 <tr class="memdesc:a3b1cd5f15fb69272985ebb3a0f903c2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a header pair from a buffer.  <br /></td></tr>
 <tr class="memitem:a61950d982ba8304ba8d78dcd940c24ef" id="r_a61950d982ba8304ba8d78dcd940c24ef"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespacekurlyk_1_1utils.html#a61950d982ba8304ba8d78dcd940c24ef">kurlyk::utils::to_query_string</a> (const <a class="el" href="namespacekurlyk.html#ae6eb5e4e8f3237dc0b1b57f78adcfe5f">QueryParams</a> &amp;query, const std::string &amp;prefix=std::string()) noexcept</td></tr>

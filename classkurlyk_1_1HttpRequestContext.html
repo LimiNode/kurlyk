@@ -143,7 +143,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aec779879206d823f7592d6ea34516dd3" id="r_aec779879206d823f7592d6ea34516dd3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aec779879206d823f7592d6ea34516dd3">invoke_callback</a> (<a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> response) noexcept</td></tr>
 <tr class="memdesc:aec779879206d823f7592d6ea34516dd3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invokes the response callback and reports callback exceptions.  <br /></td></tr>
 <tr class="memitem:a8f25728ab412c1d4bc4686d4502363bd" id="r_a8f25728ab412c1d4bc4686d4502363bd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8f25728ab412c1d4bc4686d4502363bd">invoke_final_callback</a> (<a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> response) noexcept</td></tr>
-<tr class="memdesc:a8f25728ab412c1d4bc4686d4502363bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invokes the final response callback, then performs idempotent request completion.  <br /></td></tr>
+<tr class="memdesc:a8f25728ab412c1d4bc4686d4502363bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Claims the terminal result once, including the user callback.  <br /></td></tr>
 <tr class="memitem:aae893a8f374a31b022ffdf1c4cfb1914" id="r_aae893a8f374a31b022ffdf1c4cfb1914"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aae893a8f374a31b022ffdf1c4cfb1914">complete</a> () noexcept</td></tr>
 <tr class="memdesc:aae893a8f374a31b022ffdf1c4cfb1914"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invokes completion callbacks exactly once. Thread-safe and idempotent.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -153,7 +153,7 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a30c83e8c998d1f0bb35dfbe04f86d384"><td class="mdescLeft">&#160;</td><td class="mdescRight">The HTTP request associated with this context.  <br /></td></tr>
 <tr class="memitem:aec2cc66513008fd16c7e7635629534c0" id="r_aec2cc66513008fd16c7e7635629534c0"><td class="memItemLeft"><a class="el" href="namespacekurlyk.html#a083281e24e253ffb0cdc59981611c9e0">HttpResponseCallback</a>&#160;</td><td class="memItemRight"><a class="el" href="#aec2cc66513008fd16c7e7635629534c0">callback</a></td></tr>
 <tr class="memdesc:aec2cc66513008fd16c7e7635629534c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback function to be invoked when the request completes.  <br /></td></tr>
-<tr class="memitem:a76bebebc68d4df78b33fe881e92668e3" id="r_a76bebebc68d4df78b33fe881e92668e3"><td class="memItemLeft">long&#160;</td><td class="memItemRight"><a class="el" href="#a76bebebc68d4df78b33fe881e92668e3">retry_attempt</a></td></tr>
+<tr class="memitem:a76bebebc68d4df78b33fe881e92668e3" id="r_a76bebebc68d4df78b33fe881e92668e3"><td class="memItemLeft">long&#160;</td><td class="memItemRight"><a class="el" href="#a76bebebc68d4df78b33fe881e92668e3">retry_attempt</a> = 0</td></tr>
 <tr class="memdesc:a76bebebc68d4df78b33fe881e92668e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of retry attempts made for this request.  <br /></td></tr>
 <tr class="memitem:a1f6c95508f0fae139e314dcfb4b4d858" id="r_a1f6c95508f0fae139e314dcfb4b4d858"><td class="memItemLeft"><a class="el" href="#a8cbca53ab56680e6a7c3d4924ce30363">time_point_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1f6c95508f0fae139e314dcfb4b4d858">start_time</a></td></tr>
 <tr class="memdesc:a1f6c95508f0fae139e314dcfb4b4d858"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time when the request was initially created or last retried.  <br /></td></tr>
@@ -166,9 +166,25 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a4f4717974f98931dab9223e4a522af1e" id="r_a4f4717974f98931dab9223e4a522af1e"><td class="memItemLeft">std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4f4717974f98931dab9223e4a522af1e">complete_called</a> {false}</td></tr>
 <tr class="memdesc:a4f4717974f98931dab9223e4a522af1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">True after completion callbacks have been claimed for invocation.  <br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
+Private Member Functions</h2></td></tr>
+<tr class="memitem:ad3838d5f91770eb262c5037ce26dc393" id="r_ad3838d5f91770eb262c5037ce26dc393"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad3838d5f91770eb262c5037ce26dc393">finish_unstarted</a> (long status, std::error_code error) noexcept</td></tr>
+<tr class="memitem:a19051170680c40f42b978b6284b51752" id="r_a19051170680c40f42b978b6284b51752"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a19051170680c40f42b978b6284b51752">finish</a> (<a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> response) noexcept</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
 <tr class="memitem:abb1efbd9de0f864eef9c8bc36a844e7e" id="r_abb1efbd9de0f864eef9c8bc36a844e7e"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#abb1efbd9de0f864eef9c8bc36a844e7e">report_callback_exception</a> (std::exception_ptr exception, const char *message) noexcept</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
+Private Attributes</h2></td></tr>
+<tr class="memitem:aa2101e6e20ab38f26368aba988c09d9d" id="r_aa2101e6e20ab38f26368aba988c09d9d"><td class="memItemLeft">std::function&lt; void(<a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a>)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa2101e6e20ab38f26368aba988c09d9d">m_settle_future</a></td></tr>
+<tr class="memitem:a1521f514300a17a471ee602fef59a87f" id="r_a1521f514300a17a471ee602fef59a87f"><td class="memItemLeft"><a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1521f514300a17a471ee602fef59a87f">m_next_response</a> {new <a class="el" href="classkurlyk_1_1HttpResponse.html">HttpResponse</a>()}</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
+Friends</h2></td></tr>
+<tr class="memitem:aad1d98d10f42ff834877570d80751461" id="r_aad1d98d10f42ff834877570d80751461"><td class="memItemLeft">class&#160;</td><td class="memItemRight"><a class="el" href="#aad1d98d10f42ff834877570d80751461">HttpRequestManager</a></td></tr>
+<tr class="memitem:a208c3f8b9c91fbf105fe27e7ca77afaa" id="r_a208c3f8b9c91fbf105fe27e7ca77afaa"><td class="memItemLeft">class&#160;</td><td class="memItemRight"><a class="el" href="#a208c3f8b9c91fbf105fe27e7ca77afaa">HttpRequestHandler</a></td></tr>
+<tr class="memitem:a499ac754fe47f8d0e3c40d54be4a449f" id="r_a499ac754fe47f8d0e3c40d54be4a449f"><td class="memItemLeft">class&#160;</td><td class="memItemRight"><a class="el" href="#a499ac754fe47f8d0e3c40d54be4a449f">HttpBatchRequestHandler</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Represents the context of an HTTP request, including the request object, callback function, retry attempts, and timing. </p>
@@ -283,7 +299,65 @@ Static Private Member Functions</h2></td></tr>
 
 <p>Invokes completion callbacks exactly once. Thread-safe and idempotent. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpRequestContext_8hpp_source.html#l00062">62</a> of file <a class="el" href="HttpRequestContext_8hpp_source.html">HttpRequestContext.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpRequestContext_8hpp_source.html#l00063">63</a> of file <a class="el" href="HttpRequestContext_8hpp_source.html">HttpRequestContext.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a19051170680c40f42b978b6284b51752" name="a19051170680c40f42b978b6284b51752"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19051170680c40f42b978b6284b51752">&#9670;&#160;</a></span>finish()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void kurlyk::HttpRequestContext::finish </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a></td>          <td class="paramname"><span class="paramname"><em>response</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel private">private</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="HttpRequestContext_8hpp_source.html#l00084">84</a> of file <a class="el" href="HttpRequestContext_8hpp_source.html">HttpRequestContext.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad3838d5f91770eb262c5037ce26dc393" name="ad3838d5f91770eb262c5037ce26dc393"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3838d5f91770eb262c5037ce26dc393">&#9670;&#160;</a></span>finish_unstarted()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void kurlyk::HttpRequestContext::finish_unstarted </td>
+          <td>(</td>
+          <td class="paramtype">long</td>          <td class="paramname"><span class="paramname"><em>status</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::error_code</td>          <td class="paramname"><span class="paramname"><em>error</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel private">private</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="HttpRequestContext_8hpp_source.html#l00077">77</a> of file <a class="el" href="HttpRequestContext_8hpp_source.html">HttpRequestContext.hpp</a>.</p>
 
 </div>
 </div>
@@ -345,10 +419,10 @@ Static Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Invokes the final response callback, then performs idempotent request completion. </p>
+<p>Claims the terminal result once, including the user callback. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">response</td><td>Final response passed to the callback. </td></tr>
+    <tr><td class="paramname">response</td><td>Final response passed to the callback or future. </td></tr>
   </table>
   </dd>
 </dl>
@@ -384,7 +458,80 @@ Static Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HttpRequestContext_8hpp_source.html#l00090">90</a> of file <a class="el" href="HttpRequestContext_8hpp_source.html">HttpRequestContext.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpRequestContext_8hpp_source.html#l00108">108</a> of file <a class="el" href="HttpRequestContext_8hpp_source.html">HttpRequestContext.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-related-members" id="doc-related-members"></a><h2 id="header-doc-related-members" class="groupheader">Friends And Related Symbol Documentation</h2>
+<a id="a499ac754fe47f8d0e3c40d54be4a449f" name="a499ac754fe47f8d0e3c40d54be4a449f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a499ac754fe47f8d0e3c40d54be4a449f">&#9670;&#160;</a></span>HttpBatchRequestHandler</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">friend class HttpBatchRequestHandler</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="HttpRequestContext_8hpp_source.html#l00070">70</a> of file <a class="el" href="HttpRequestContext_8hpp_source.html">HttpRequestContext.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a208c3f8b9c91fbf105fe27e7ca77afaa" name="a208c3f8b9c91fbf105fe27e7ca77afaa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a208c3f8b9c91fbf105fe27e7ca77afaa">&#9670;&#160;</a></span>HttpRequestHandler</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">friend class HttpRequestHandler</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="HttpRequestContext_8hpp_source.html#l00069">69</a> of file <a class="el" href="HttpRequestContext_8hpp_source.html">HttpRequestContext.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aad1d98d10f42ff834877570d80751461" name="aad1d98d10f42ff834877570d80751461"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad1d98d10f42ff834877570d80751461">&#9670;&#160;</a></span>HttpRequestManager</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">friend class HttpRequestManager</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="HttpRequestContext_8hpp_source.html#l00068">68</a> of file <a class="el" href="HttpRequestContext_8hpp_source.html">HttpRequestContext.hpp</a>.</p>
 
 </div>
 </div>
@@ -440,6 +587,54 @@ Static Private Member Functions</h2></td></tr>
 <p>Token for sequential rate-limit tracking. </p>
 
 <p class="definition">Definition at line <a class="el" href="HttpRequestContext_8hpp_source.html#l00020">20</a> of file <a class="el" href="HttpRequestContext_8hpp_source.html">HttpRequestContext.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a1521f514300a17a471ee602fef59a87f" name="a1521f514300a17a471ee602fef59a87f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1521f514300a17a471ee602fef59a87f">&#9670;&#160;</a></span>m_next_response</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> kurlyk::HttpRequestContext::m_next_response {new <a class="el" href="classkurlyk_1_1HttpResponse.html">HttpResponse</a>()}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="HttpRequestContext_8hpp_source.html#l00075">75</a> of file <a class="el" href="HttpRequestContext_8hpp_source.html">HttpRequestContext.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aa2101e6e20ab38f26368aba988c09d9d" name="aa2101e6e20ab38f26368aba988c09d9d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa2101e6e20ab38f26368aba988c09d9d">&#9670;&#160;</a></span>m_settle_future</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::function&lt;void(<a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a>)&gt; kurlyk::HttpRequestContext::m_settle_future</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="HttpRequestContext_8hpp_source.html#l00072">72</a> of file <a class="el" href="HttpRequestContext_8hpp_source.html">HttpRequestContext.hpp</a>.</p>
 
 </div>
 </div>
@@ -504,7 +699,7 @@ Static Private Member Functions</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">long kurlyk::HttpRequestContext::retry_attempt</td>
+          <td class="memname">long kurlyk::HttpRequestContext::retry_attempt = 0</td>
         </tr>
       </table>
 </div><div class="memdoc">

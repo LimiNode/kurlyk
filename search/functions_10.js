@@ -14,5 +14,10 @@ var searchData=
   ['to_5flower_5fcase_11',['to_lower_case',['../namespacekurlyk_1_1utils.html#a8b0306a0df2a4e3bb15e28685df5e51e',1,'kurlyk::utils']]],
   ['to_5fquery_5fstring_12',['to_query_string',['../namespacekurlyk_1_1utils.html#a61950d982ba8304ba8d78dcd940c24ef',1,'kurlyk::utils']]],
   ['to_5fstr_13',['to_str',['../namespacekurlyk.html#a70e9e9ab1b4b08a495bdf1ed59d6b506',1,'kurlyk::to_str(ProxyType value) noexcept'],['../namespacekurlyk.html#ad78a685005ff7246fc7b7e339e18a285',1,'kurlyk::to_str(RateLimitType value) noexcept'],['../namespacekurlyk.html#a067b66af5ce34d722a7330f4dbb0cd01',1,'kurlyk::to_str(WebSocketEventType value) noexcept']]],
-  ['to_5fupper_5fcase_14',['to_upper_case',['../namespacekurlyk_1_1utils.html#a032620685fe5357dd23313eeba957b0d',1,'kurlyk::utils']]]
+  ['to_5fupper_5fcase_14',['to_upper_case',['../namespacekurlyk_1_1utils.html#a032620685fe5357dd23313eeba957b0d',1,'kurlyk::utils']]],
+  ['transfer_5ffailed_5frequests_5fto_15',['transfer_failed_requests_to',['../classkurlyk_1_1HttpBatchRequestHandler.html#a80a48ff739cd66a1d4870265bbdfcb19',1,'kurlyk::HttpBatchRequestHandler']]],
+  ['try_5fadd_5ftask_16',['try_add_task',['../classkurlyk_1_1core_1_1NetworkWorker.html#a52f73fe73c0a44f8ad9ea7c95bfb8fb9',1,'kurlyk::core::NetworkWorker']]],
+  ['try_5fcancel_5frequest_5fby_5fid_17',['try_cancel_request_by_id',['../classkurlyk_1_1HttpRequestManager.html#ae7aeb7488c0d8c2cf5d79518bef8c7cb',1,'kurlyk::HttpRequestManager::try_cancel_request_by_id()'],['../namespacekurlyk.html#ad88b0f5966861480402259684ee42f7b',1,'kurlyk::try_cancel_request_by_id()']]],
+  ['try_5fcancel_5frequests_18',['try_cancel_requests',['../classkurlyk_1_1HttpClient.html#a06931c67865337709d5ab30e9be80c11',1,'kurlyk::HttpClient']]],
+  ['try_5fcancel_5frequests_5fby_5fgroup_5fid_19',['try_cancel_requests_by_group_id',['../classkurlyk_1_1HttpRequestManager.html#a10531abdc83edf5ac21b5de5b4739fa9',1,'kurlyk::HttpRequestManager::try_cancel_requests_by_group_id()'],['../namespacekurlyk.html#ae7fd2729e64342c35a9ea820f0f74226',1,'kurlyk::try_cancel_requests_by_group_id()']]]
 ];

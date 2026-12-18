@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['errorhandler_0',['ErrorHandler',['../classkurlyk_1_1core_1_1NetworkWorker.html#adb3a3f6ee021097470f74ec38fdfdfb9',1,'kurlyk::core::NetworkWorker']]],
-  ['event_5fdata_5fptr_5ft_1',['event_data_ptr_t',['../classkurlyk_1_1BaseWebSocketClient.html#a1975b4d53c6fda4f5bdc6a1b8e090b2c',1,'kurlyk::BaseWebSocketClient::event_data_ptr_t'],['../classkurlyk_1_1EmscriptenWebSocketClientAdapter.html#af2c8dce65e87d56ad030c8a885ff6d39',1,'kurlyk::EmscriptenWebSocketClientAdapter::event_data_ptr_t']]]
+  ['dispatch_0',['Dispatch',['../classkurlyk_1_1detail_1_1SimpleWebHttpServerAdapter.html#a6f86d8f5dfa563d0382d39181f3929d9',1,'kurlyk::detail::SimpleWebHttpServerAdapter']]]
 ];

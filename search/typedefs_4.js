@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['json_0',['json',['../bearer__token__auth__provider__example_8cpp.html#ab701e3ac61a85b337ec5c1abaad6742d',1,'bearer_token_auth_provider_example.cpp']]]
+  ['io_5fcontext_5ft_0',['io_context_t',['../classkurlyk_1_1SimpleWebSocketWorker.html#a9f3fd67b2ff680b02797145bef4fe6f9',1,'kurlyk::SimpleWebSocketWorker']]]
 ];

@@ -12,9 +12,10 @@ var searchData=
   ['use_9',['use',['../structkurlyk_1_1ProxyConfig.html#ae829ef4d276e5ae8932175267066e8f3',1,'kurlyk::ProxyConfig']]],
   ['use_5finterface_10',['use_interface',['../classkurlyk_1_1HttpRequest.html#a4d90fae6a6ee0887f84482572eb70c5f',1,'kurlyk::HttpRequest']]],
   ['use_5fpkce_11',['use_pkce',['../structkurlyk_1_1OAuthConfig.html#a8709a5200baa5d2d0b143063e7c72d8f',1,'kurlyk::OAuthConfig']]],
-  ['user_5fagent_12',['user_agent',['../classkurlyk_1_1HttpRequest.html#a11d0d33609eb065490d13f5d3c487d34',1,'kurlyk::HttpRequest::user_agent'],['../classkurlyk_1_1WebSocketConfig.html#a55048b506fde5020ca7da67fb064a13c',1,'kurlyk::WebSocketConfig::user_agent']]],
-  ['user_5fagent_5futils_2ehpp_13',['user_agent_utils.hpp',['../user__agent__utils_8hpp.html',1,'']]],
-  ['using_20a_20proxy_14',['Using a proxy',['../index.html#http_proxy',1,'']]],
-  ['utility_5ffunctions_5fexample_2ecpp_15',['utility_functions_example.cpp',['../utility__functions__example_8cpp.html',1,'']]],
-  ['utils_2ehpp_16',['utils.hpp',['../http_2utils_8hpp.html',1,'(Global Namespace)'],['../utils_8hpp.html',1,'(Global Namespace)']]]
+  ['used_12',['used',['../classkurlyk_1_1detail_1_1HttpReceiveBudget.html#a1ca8b5cd99cb5258d9e8a35ed79ebce9',1,'kurlyk::detail::HttpReceiveBudget']]],
+  ['user_5fagent_13',['user_agent',['../classkurlyk_1_1HttpRequest.html#a11d0d33609eb065490d13f5d3c487d34',1,'kurlyk::HttpRequest::user_agent'],['../classkurlyk_1_1WebSocketConfig.html#a55048b506fde5020ca7da67fb064a13c',1,'kurlyk::WebSocketConfig::user_agent']]],
+  ['user_5fagent_5futils_2ehpp_14',['user_agent_utils.hpp',['../user__agent__utils_8hpp.html',1,'']]],
+  ['using_20a_20proxy_15',['Using a proxy',['../index.html#http_proxy',1,'']]],
+  ['utility_5ffunctions_5fexample_2ecpp_16',['utility_functions_example.cpp',['../utility__functions__example_8cpp.html',1,'']]],
+  ['utils_2ehpp_17',['utils.hpp',['../http_2utils_8hpp.html',1,'(Global Namespace)'],['../utils_8hpp.html',1,'(Global Namespace)']]]
 ];

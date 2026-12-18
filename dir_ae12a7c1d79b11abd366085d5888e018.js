@@ -10,6 +10,7 @@ var dir_ae12a7c1d79b11abd366085d5888e018 =
     [ "config.hpp", "config_8hpp.html", "config_8hpp" ],
     [ "core.hpp", "core_8hpp.html", "core_8hpp" ],
     [ "http.hpp", "http_8hpp.html", "http_8hpp" ],
+    [ "http_server.hpp", "http__server_8hpp.html", "http__server_8hpp" ],
     [ "startup.hpp", "startup_8hpp.html", "startup_8hpp" ],
     [ "types.hpp", "types_8hpp.html", "types_8hpp" ],
     [ "utils.hpp", "utils_8hpp.html", "utils_8hpp" ],

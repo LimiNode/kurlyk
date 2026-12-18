@@ -1,8 +1,7 @@
 var searchData=
 [
-  ['head_5fonly_0',['head_only',['../classkurlyk_1_1HttpRequest.html#a2b822c2c1ea747c5163933cc6029f162',1,'kurlyk::HttpRequest']]],
-  ['headers_1',['headers',['../classkurlyk_1_1HttpRequest.html#a84ae98c42b90c774cedecc1030236abc',1,'kurlyk::HttpRequest::headers'],['../classkurlyk_1_1HttpResponse.html#a16b4e57cb9ca23be2529f92b3a709e00',1,'kurlyk::HttpResponse::headers'],['../classkurlyk_1_1WebSocketConfig.html#a71f87f439789e498b2768ca506f77dfc',1,'kurlyk::WebSocketConfig::headers']]],
-  ['http_5fok_2',['http_ok',['../structkurlyk_1_1ProxyCheckResult.html#ab430f582eab16b87e59b7b63baca40cf',1,'kurlyk::ProxyCheckResult']]],
-  ['http_5fstatus_3',['http_status',['../structkurlyk_1_1ProxyCheckResult.html#afcd26d77869f12c28679456431b7062d',1,'kurlyk::ProxyCheckResult']]],
-  ['https_5fok_4',['https_ok',['../structkurlyk_1_1ProxyCheckResult.html#af8188b6fb00cd54d957d11cdf89ed022',1,'kurlyk::ProxyCheckResult']]]
+  ['general_5frate_5flimit_0',['general_rate_limit',['../classkurlyk_1_1HttpRequest.html#adc39130cb271f668dd9036dbd89d07cf',1,'kurlyk::HttpRequest']]],
+  ['general_5frate_5flimit_5fkey_1',['general_rate_limit_key',['../classkurlyk_1_1HttpRequest.html#aa5c9852a6e0e77b3f8db4f17554d4c44',1,'kurlyk::HttpRequest']]],
+  ['group_5fid_2',['group_id',['../classkurlyk_1_1HttpRequest.html#ade463edde7ca9e4e339ad3dc31533e50',1,'kurlyk::HttpRequest']]],
+  ['groups_3',['groups',['../structkurlyk_1_1HttpRequestManager_1_1Cancellations.html#ac9c8eafd2c2e1d484413f9de4a865005',1,'kurlyk::HttpRequestManager::Cancellations']]]
 ];

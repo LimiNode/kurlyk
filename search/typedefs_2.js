@@ -1,8 +1,6 @@
 var searchData=
 [
-  ['headers_0',['Headers',['../namespacekurlyk.html#a987e16c5aba72ff54627a8ad3a0e9fec',1,'kurlyk']]],
-  ['httpratelimithandleptr_1',['HttpRateLimitHandlePtr',['../namespacekurlyk.html#add287752edc6bc19d26a46274b8d524d',1,'kurlyk']]],
-  ['httprequestptr_2',['HttpRequestPtr',['../namespacekurlyk.html#a563e39da6d8822827dbff7b371167cda',1,'kurlyk']]],
-  ['httpresponsecallback_3',['HttpResponseCallback',['../namespacekurlyk.html#a083281e24e253ffb0cdc59981611c9e0',1,'kurlyk']]],
-  ['httpresponseptr_4',['HttpResponsePtr',['../namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4',1,'kurlyk']]]
+  ['errorhandler_0',['ErrorHandler',['../classkurlyk_1_1core_1_1NetworkWorker.html#adb3a3f6ee021097470f74ec38fdfdfb9',1,'kurlyk::core::NetworkWorker']]],
+  ['errorhandlers_1',['ErrorHandlers',['../classkurlyk_1_1core_1_1NetworkWorker.html#ac32f6a63e52903a6d9624f7ed3a35a30',1,'kurlyk::core::NetworkWorker']]],
+  ['event_5fdata_5fptr_5ft_2',['event_data_ptr_t',['../classkurlyk_1_1BaseWebSocketClient.html#a1975b4d53c6fda4f5bdc6a1b8e090b2c',1,'kurlyk::BaseWebSocketClient::event_data_ptr_t'],['../classkurlyk_1_1EmscriptenWebSocketClientAdapter.html#af2c8dce65e87d56ad030c8a885ff6d39',1,'kurlyk::EmscriptenWebSocketClientAdapter::event_data_ptr_t']]]
 ];

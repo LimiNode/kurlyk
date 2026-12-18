@@ -1,11 +1,7 @@
 var searchData=
 [
-  ['waiter_5flist_5ft_0',['waiter_list_t',['../classkurlyk_1_1HttpRequestManager.html#a61a4995fe7723c91bf720fe782d9fbf2',1,'kurlyk::HttpRequestManager']]],
-  ['waiter_5fmap_5ft_1',['waiter_map_t',['../classkurlyk_1_1HttpRequestManager.html#a0d07348ff6e2dfcd1e1a7327aeaf1b77',1,'kurlyk::HttpRequestManager']]],
-  ['websocketclientptr_2',['WebSocketClientPtr',['../namespacekurlyk.html#ac7905e767ee3a36feb37206bc5179dd2',1,'kurlyk']]],
-  ['websocketsenderptr_3',['WebSocketSenderPtr',['../namespacekurlyk.html#ae21191afea07a4120a34bff9c53e302f',1,'kurlyk']]],
-  ['work_5fguard_5ft_4',['work_guard_t',['../classkurlyk_1_1SimpleWebSocketWorker.html#a05445d875485df014f587246012d3dcf',1,'kurlyk::SimpleWebSocketWorker']]],
-  ['wsclient_5',['WsClient',['../classkurlyk_1_1SimpleWebSocketClientAdapter.html#a7907e4c8792084b46f589a246622aa5e',1,'kurlyk::SimpleWebSocketClientAdapter']]],
-  ['wss_6',['WSS',['../namespaceSimpleWeb.html#a3cea9596d402f19a3dab130e03536b17',1,'SimpleWeb']]],
-  ['wssclient_7',['WssClient',['../classkurlyk_1_1SimpleWebSocketClientAdapter.html#a174a3b18855f0a2117b176306d1279cf',1,'kurlyk::SimpleWebSocketClientAdapter']]]
+  ['selected_5fbackend_5fclient_5fptr_0',['selected_backend_client_ptr',['../namespacekurlyk.html#a0362af3cf80458414131a97b0f632a41',1,'kurlyk']]],
+  ['selected_5fbackend_5fclient_5fweak_5fptr_1',['selected_backend_client_weak_ptr',['../namespacekurlyk.html#a73ed0659126714edca8b349341b3fc56',1,'kurlyk']]],
+  ['send_5fcallback_5ft_2',['send_callback_t',['../classkurlyk_1_1BaseWebSocketClient.html#a6eee6e1ecbfc70b3780a32b08cbc1d32',1,'kurlyk::BaseWebSocketClient']]],
+  ['send_5finfo_5fptr_5ft_3',['send_info_ptr_t',['../classkurlyk_1_1BaseWebSocketClient.html#acc805eb1f17e560f42e43863f8d860f6',1,'kurlyk::BaseWebSocketClient::send_info_ptr_t'],['../classkurlyk_1_1EmscriptenWebSocketClientAdapter.html#a1988d9f69665ef8f685f895f8191f059',1,'kurlyk::EmscriptenWebSocketClientAdapter::send_info_ptr_t']]]
 ];

@@ -26,9 +26,16 @@ var http_2utils_8hpp =
     [ "kurlyk::http_request", "namespacekurlyk.html#a5d4ee8e6b46640b045f456eb67d64002", null ],
     [ "kurlyk::make_submit_error_response", "namespacekurlyk.html#afe56f68e2137cdd7e79144fdd8405ac3", null ],
     [ "kurlyk::max_pending_requests", "namespacekurlyk.html#a05cdd73b7c1848155486318277d32049", null ],
+    [ "kurlyk::max_total_receive_memory_bytes", "namespacekurlyk.html#aaf4152c4fb68d543e3fbb88b31352f12", null ],
+    [ "kurlyk::peak_receive_memory_bytes", "namespacekurlyk.html#a0fa70f4d7170c82a21d54ac7e1ae6f34", null ],
+    [ "kurlyk::receive_memory_bytes", "namespacekurlyk.html#a92b8fbdfb13b9581fd92b40d21077eb8", null ],
     [ "kurlyk::remove_limit", "namespacekurlyk.html#a188c29dde9ea6118fe9a821ace7dfd9e", null ],
     [ "kurlyk::remove_limit", "namespacekurlyk.html#abe5ef66530eb2fa86cda3acd58e88c5d", null ],
     [ "kurlyk::safe_set_response", "namespacekurlyk.html#a256c33d85727908962c47a565267c073", null ],
     [ "kurlyk::set_max_pending_requests", "namespacekurlyk.html#a19c40cbaef5bb075ce99d1b99ab7febc", null ],
-    [ "kurlyk::submit_http_request", "namespacekurlyk.html#ac834500270b0f9fca5292b45b8f0929b", null ]
+    [ "kurlyk::set_max_total_receive_memory_bytes", "namespacekurlyk.html#a87f44d998e356c0755f684d1a8f5689a", null ],
+    [ "kurlyk::detail::submit_http_future_request", "namespacekurlyk_1_1detail.html#a889bcc4eb6a55a704af6393c0ed01445", null ],
+    [ "kurlyk::submit_http_request", "namespacekurlyk.html#ac834500270b0f9fca5292b45b8f0929b", null ],
+    [ "kurlyk::try_cancel_request_by_id", "namespacekurlyk.html#ad88b0f5966861480402259684ee42f7b", null ],
+    [ "kurlyk::try_cancel_requests_by_group_id", "namespacekurlyk.html#ae7fd2729e64342c35a9ea820f0f74226", null ]
 ];

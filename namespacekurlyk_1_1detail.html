@@ -126,16 +126,64 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacekurly
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:BasicHttpServer" id="r_BasicHttpServer"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1detail_1_1BasicHttpServer.html">BasicHttpServer</a></td></tr>
+<tr class="memitem:HttpReceiveBudget" id="r_HttpReceiveBudget"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1detail_1_1HttpReceiveBudget.html">HttpReceiveBudget</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shared receive policy and charges for one HTTP engine.  <a href="classkurlyk_1_1detail_1_1HttpReceiveBudget.html#details">More...</a><br /></td></tr>
+<tr class="memitem:HttpReceiveStorage" id="r_HttpReceiveStorage"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1detail_1_1HttpReceiveStorage.html">HttpReceiveStorage</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Owns exact-size body and header blocks for a single receive attempt.  <a href="classkurlyk_1_1detail_1_1HttpReceiveStorage.html#details">More...</a><br /></td></tr>
+<tr class="memitem:HttpServerBackend" id="r_HttpServerBackend"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1detail_1_1HttpServerBackend.html">HttpServerBackend</a></td></tr>
+<tr class="memitem:HttpServerResponseFraming" id="r_HttpServerResponseFraming"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structkurlyk_1_1detail_1_1HttpServerResponseFraming.html">HttpServerResponseFraming</a></td></tr>
+<tr class="memitem:HttpServerSocket" id="r_HttpServerSocket"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1detail_1_1HttpServerSocket.html">HttpServerSocket</a></td></tr>
+<tr class="memitem:SimpleWebHttpServerAdapter" id="r_SimpleWebHttpServerAdapter"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1detail_1_1SimpleWebHttpServerAdapter.html">SimpleWebHttpServerAdapter</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a889bcc4eb6a55a704af6393c0ed01445" id="r_a889bcc4eb6a55a704af6393c0ed01445"><td class="memItemLeft"><a class="el" href="structkurlyk_1_1SubmitResult.html">SubmitResult</a>&#160;</td><td class="memItemRight"><a class="el" href="#a889bcc4eb6a55a704af6393c0ed01445">submit_http_future_request</a> (std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequest.html">HttpRequest</a> &gt; request, const std::shared_ptr&lt; std::promise&lt; <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> &gt; &gt; &amp;promise)</td></tr>
+<tr class="memitem:a46ba80a9f3b1b7dc9b5500e407c798c3" id="r_a46ba80a9f3b1b7dc9b5500e407c798c3"><td class="memItemLeft"><a class="el" href="classkurlyk_1_1detail_1_1HttpReceiveBudget.html">HttpReceiveBudget</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a46ba80a9f3b1b7dc9b5500e407c798c3">receive_memory_budget</a> ()</td></tr>
+<tr class="memdesc:a46ba80a9f3b1b7dc9b5500e407c798c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shares the process lifetime of the singleton HTTP manager across translation units.  <br /></td></tr>
 <tr class="memitem:ab6d1055eec1005395c8053f582a6ad7d" id="r_ab6d1055eec1005395c8053f582a6ad7d"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab6d1055eec1005395c8053f582a6ad7d">proxy_check_has_scheme</a> (const std::string &amp;url, const char *scheme)</td></tr>
 <tr class="memitem:ab92ca632894a1626de8eb1e77793804f" id="r_ab92ca632894a1626de8eb1e77793804f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab92ca632894a1626de8eb1e77793804f">proxy_check_is_http_url</a> (const std::string &amp;url)</td></tr>
 <tr class="memitem:a896ed9a15c89f4dd70c87bd3d566dd42" id="r_a896ed9a15c89f4dd70c87bd3d566dd42"><td class="memItemLeft">long&#160;</td><td class="memItemRight"><a class="el" href="#a896ed9a15c89f4dd70c87bd3d566dd42">proxy_check_milliseconds</a> (double seconds)</td></tr>
 <tr class="memitem:aef173e09eb5dcec0901a1f3838172783" id="r_aef173e09eb5dcec0901a1f3838172783"><td class="memItemLeft"><a class="el" href="structkurlyk_1_1ProxyCheckResult.html">ProxyCheckResult</a>&#160;</td><td class="memItemRight"><a class="el" href="#aef173e09eb5dcec0901a1f3838172783">make_proxy_check_error</a> (const std::error_code &amp;error_code, const std::string &amp;error_message=std::string())</td></tr>
 <tr class="memitem:adf165706b51df53cc2b34a98bda82b37" id="r_adf165706b51df53cc2b34a98bda82b37"><td class="memItemLeft"><a class="el" href="structkurlyk_1_1ProxyCheckResult.html">ProxyCheckResult</a>&#160;</td><td class="memItemRight"><a class="el" href="#adf165706b51df53cc2b34a98bda82b37">make_proxy_check_result</a> (const <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> &amp;response, bool is_https)</td></tr>
 <tr class="memitem:aed94150e0f244d0530e07d74193417c4" id="r_aed94150e0f244d0530e07d74193417c4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aed94150e0f244d0530e07d74193417c4">set_proxy_check_promise</a> (const std::shared_ptr&lt; std::promise&lt; <a class="el" href="structkurlyk_1_1ProxyCheckResult.html">ProxyCheckResult</a> &gt; &gt; &amp;promise, <a class="el" href="structkurlyk_1_1ProxyCheckResult.html">ProxyCheckResult</a> result)</td></tr>
+<tr class="memitem:a9ba4b01e165bb78ef98036767f8c103a" id="r_a9ba4b01e165bb78ef98036767f8c103a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a9ba4b01e165bb78ef98036767f8c103a">http_server_header_equal</a> (const std::string &amp;left, const char *right)</td></tr>
+<tr class="memitem:a0742e6e9fc04b011e5b4985942932772" id="r_a0742e6e9fc04b011e5b4985942932772"><td class="memItemLeft"><a class="el" href="structkurlyk_1_1detail_1_1HttpServerResponseFraming.html">HttpServerResponseFraming</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0742e6e9fc04b011e5b4985942932772">prepare_http_server_response</a> (const <a class="el" href="structkurlyk_1_1HttpServerConfig.html">HttpServerConfig</a> &amp;config, const std::string &amp;method, <a class="el" href="structkurlyk_1_1HttpServerResponse.html">HttpServerResponse</a> &amp;response)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a9ba4b01e165bb78ef98036767f8c103a" name="a9ba4b01e165bb78ef98036767f8c103a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9ba4b01e165bb78ef98036767f8c103a">&#9670;&#160;</a></span>http_server_header_equal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool kurlyk::detail::http_server_header_equal </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>left</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>right</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="response__policy_8hpp_source.html#l00018">18</a> of file <a class="el" href="response__policy_8hpp_source.html">response_policy.hpp</a>.</p>
+
+</div>
+</div>
 <a id="aef173e09eb5dcec0901a1f3838172783" name="aef173e09eb5dcec0901a1f3838172783"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aef173e09eb5dcec0901a1f3838172783">&#9670;&#160;</a></span>make_proxy_check_error()</h2>
 
@@ -195,6 +243,42 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="ProxyChecker_8hpp_source.html#l00059">59</a> of file <a class="el" href="ProxyChecker_8hpp_source.html">ProxyChecker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a0742e6e9fc04b011e5b4985942932772" name="a0742e6e9fc04b011e5b4985942932772"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0742e6e9fc04b011e5b4985942932772">&#9670;&#160;</a></span>prepare_http_server_response()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structkurlyk_1_1detail_1_1HttpServerResponseFraming.html">HttpServerResponseFraming</a> kurlyk::detail::prepare_http_server_response </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structkurlyk_1_1HttpServerConfig.html">HttpServerConfig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>method</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structkurlyk_1_1HttpServerResponse.html">HttpServerResponse</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>response</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="response__policy_8hpp_source.html#l00028">28</a> of file <a class="el" href="response__policy_8hpp_source.html">response_policy.hpp</a>.</p>
 
 </div>
 </div>
@@ -283,6 +367,35 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a46ba80a9f3b1b7dc9b5500e407c798c3" name="a46ba80a9f3b1b7dc9b5500e407c798c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a46ba80a9f3b1b7dc9b5500e407c798c3">&#9670;&#160;</a></span>receive_memory_budget()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classkurlyk_1_1detail_1_1HttpReceiveBudget.html">HttpReceiveBudget</a> &amp; kurlyk::detail::receive_memory_budget </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Shares the process lifetime of the singleton HTTP manager across translation units. </p>
+
+<p class="definition">Definition at line <a class="el" href="receive__memory_8hpp_source.html#l00086">86</a> of file <a class="el" href="receive__memory_8hpp_source.html">receive_memory.hpp</a>.</p>
+
+</div>
+</div>
 <a id="aed94150e0f244d0530e07d74193417c4" name="aed94150e0f244d0530e07d74193417c4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aed94150e0f244d0530e07d74193417c4">&#9670;&#160;</a></span>set_proxy_check_promise()</h2>
 
@@ -311,6 +424,37 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="ProxyChecker_8hpp_source.html#l00096">96</a> of file <a class="el" href="ProxyChecker_8hpp_source.html">ProxyChecker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a889bcc4eb6a55a704af6393c0ed01445" name="a889bcc4eb6a55a704af6393c0ed01445"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a889bcc4eb6a55a704af6393c0ed01445">&#9670;&#160;</a></span>submit_http_future_request()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structkurlyk_1_1SubmitResult.html">SubmitResult</a> kurlyk::detail::submit_http_future_request </td>
+          <td>(</td>
+          <td class="paramtype">std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequest.html">HttpRequest</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>request</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::shared_ptr&lt; std::promise&lt; <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>promise</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00201">201</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>

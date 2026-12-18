@@ -1,9 +1,8 @@
 var searchData=
 [
-  ['id_0',['id',['../structkurlyk_1_1HttpRequestManager_1_1GroupWaiter.html#a1764633a21429f04d39e2e3211b618b9',1,'kurlyk::HttpRequestManager::GroupWaiter']]],
-  ['idle_5ftimeout_1',['idle_timeout',['../classkurlyk_1_1WebSocketConfig.html#a51d6dca089e4e219a3ff325209a07576',1,'kurlyk::WebSocketConfig']]],
-  ['in_5fflight_5ftoken_2',['in_flight_token',['../classkurlyk_1_1HttpRequestContext.html#aab248d756472d3bb87659489a2b67825',1,'kurlyk::HttpRequestContext']]],
-  ['in_5fflight_5ftokens_3',['in_flight_tokens',['../structkurlyk_1_1HttpRateLimiter_1_1KeyState.html#a23b14b60bdd30a15c56e2baee9b4b215',1,'kurlyk::HttpRateLimiter::KeyState']]],
-  ['interface_5fname_4',['interface_name',['../classkurlyk_1_1HttpRequest.html#a5aa58f5ba8063914581a5e30068324c3',1,'kurlyk::HttpRequest']]],
-  ['is_5fsend_5fclose_5',['is_send_close',['../classkurlyk_1_1WebSocketSendInfo.html#aabe3fe05ae127f21529f1dee10e59eb3',1,'kurlyk::WebSocketSendInfo']]]
+  ['head_5fonly_0',['head_only',['../classkurlyk_1_1HttpRequest.html#a2b822c2c1ea747c5163933cc6029f162',1,'kurlyk::HttpRequest']]],
+  ['headers_1',['headers',['../classkurlyk_1_1HttpRequest.html#a84ae98c42b90c774cedecc1030236abc',1,'kurlyk::HttpRequest::headers'],['../classkurlyk_1_1HttpResponse.html#a16b4e57cb9ca23be2529f92b3a709e00',1,'kurlyk::HttpResponse::headers'],['../structkurlyk_1_1HttpServerRequest.html#af44d92ea6a336e6e55f58e5f04e99c05',1,'kurlyk::HttpServerRequest::headers'],['../structkurlyk_1_1HttpServerResponse.html#a975ddf47d4916402ac1244a4e609b66f',1,'kurlyk::HttpServerResponse::headers'],['../classkurlyk_1_1WebSocketConfig.html#a71f87f439789e498b2768ca506f77dfc',1,'kurlyk::WebSocketConfig::headers']]],
+  ['http_5fok_2',['http_ok',['../structkurlyk_1_1ProxyCheckResult.html#ab430f582eab16b87e59b7b63baca40cf',1,'kurlyk::ProxyCheckResult']]],
+  ['http_5fstatus_3',['http_status',['../structkurlyk_1_1ProxyCheckResult.html#afcd26d77869f12c28679456431b7062d',1,'kurlyk::ProxyCheckResult']]],
+  ['https_5fok_4',['https_ok',['../structkurlyk_1_1ProxyCheckResult.html#af8188b6fb00cd54d957d11cdf89ed022',1,'kurlyk::ProxyCheckResult']]]
 ];

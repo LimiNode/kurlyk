@@ -1,9 +1,6 @@
 var namespacekurlyk_1_1utils =
 [
-    [ "detail", "namespacekurlyk_1_1utils_1_1detail.html", [
-      [ "random_bytes", "namespacekurlyk_1_1utils_1_1detail.html#a387d8f775b668d62f750feb9d261fbc0", null ],
-      [ "sha256", "namespacekurlyk_1_1utils_1_1detail.html#a47e213d6061be705bdd08e1394811a67", null ]
-    ] ],
+    [ "detail", "namespacekurlyk_1_1utils_1_1detail.html", "namespacekurlyk_1_1utils_1_1detail" ],
     [ "CaseInsensitiveEqual", "classkurlyk_1_1utils_1_1CaseInsensitiveEqual.html", "classkurlyk_1_1utils_1_1CaseInsensitiveEqual" ],
     [ "CaseInsensitiveHash", "classkurlyk_1_1utils_1_1CaseInsensitiveHash.html", "classkurlyk_1_1utils_1_1CaseInsensitiveHash" ],
     [ "ClientErrorCategory", "classkurlyk_1_1utils_1_1ClientErrorCategory.html", "classkurlyk_1_1utils_1_1ClientErrorCategory" ],
@@ -23,7 +20,8 @@ var namespacekurlyk_1_1utils =
       [ "NotConnected", "namespacekurlyk_1_1utils.html#a1b2f911d69c83070bd7ce9ce320950e8a4075072d219e061ca0f3124f8fbef463", null ],
       [ "QueueLimitExceeded", "namespacekurlyk_1_1utils.html#a1b2f911d69c83070bd7ce9ce320950e8a76c499f10e043a763e23c532982f6126", null ],
       [ "ShuttingDown", "namespacekurlyk_1_1utils.html#a1b2f911d69c83070bd7ce9ce320950e8a075d9c9ae8c8f1c79c1a1965cd8c5a42", null ],
-      [ "ResponseTooLarge", "namespacekurlyk_1_1utils.html#a1b2f911d69c83070bd7ce9ce320950e8aea049755df7d3ac3339ed1be31f670ee", null ]
+      [ "ResponseTooLarge", "namespacekurlyk_1_1utils.html#a1b2f911d69c83070bd7ce9ce320950e8aea049755df7d3ac3339ed1be31f670ee", null ],
+      [ "ReceiveMemoryLimitExceeded", "namespacekurlyk_1_1utils.html#a1b2f911d69c83070bd7ce9ce320950e8af0402172f04ac6c7034b524695549cd5", null ]
     ] ],
     [ "WebSocketError", "namespacekurlyk_1_1utils.html#a59cab8e0e0a2e21d60d85065c5582224", [
       [ "ConnectionFailed", "namespacekurlyk_1_1utils.html#a59cab8e0e0a2e21d60d85065c5582224aaf98071f760be899f4fcf1d53a29ba17", null ],

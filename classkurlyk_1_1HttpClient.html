@@ -142,9 +142,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aa43329cd6b924d3ab8b3486b5a62429c" id="r_aa43329cd6b924d3ab8b3486b5a62429c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa43329cd6b924d3ab8b3486b5a62429c">HttpClient</a> (HttpClient &amp;&amp;)=delete</td></tr>
 <tr class="memitem:ac319104035ef5e2eb2f36b8f4df7283e" id="r_ac319104035ef5e2eb2f36b8f4df7283e"><td class="memItemLeft"><a class="el" href="#a64a5e87c6b0a243d5f9568bdd3ab8b42">HttpClient</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ac319104035ef5e2eb2f36b8f4df7283e">operator=</a> (<a class="el" href="#a64a5e87c6b0a243d5f9568bdd3ab8b42">HttpClient</a> &amp;&amp;)=delete</td></tr>
 <tr class="memitem:a0ea2bc6276f2caa9019280de6820c9fd" id="r_a0ea2bc6276f2caa9019280de6820c9fd"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0ea2bc6276f2caa9019280de6820c9fd">~HttpClient</a> ()</td></tr>
-<tr class="memdesc:a0ea2bc6276f2caa9019280de6820c9fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroys the client, cancels requests associated with this client, and releases owned rate limits.  <br /></td></tr>
+<tr class="memdesc:a0ea2bc6276f2caa9019280de6820c9fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cancels outstanding client requests and releases owned limits.  <br /></td></tr>
+<tr class="memitem:a06931c67865337709d5ab30e9be80c11" id="r_a06931c67865337709d5ab30e9be80c11"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a06931c67865337709d5ab30e9be80c11">try_cancel_requests</a> (std::function&lt; void()&gt; callback={})</td></tr>
+<tr class="memdesc:a06931c67865337709d5ab30e9be80c11"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers cancellation of this client's current requests without waiting.  <br /></td></tr>
 <tr class="memitem:afb4ce908011ef698c1a11f86c2a31bb3" id="r_afb4ce908011ef698c1a11f86c2a31bb3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afb4ce908011ef698c1a11f86c2a31bb3">cancel_requests</a> ()</td></tr>
-<tr class="memdesc:afb4ce908011ef698c1a11f86c2a31bb3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cancels requests associated with this client and waits for cancellation callbacks.  <br /></td></tr>
+<tr class="memdesc:afb4ce908011ef698c1a11f86c2a31bb3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cancels this client's current requests and waits for acknowledgement.  <br /></td></tr>
 <tr class="memitem:a0f9dd7ff4ab89f7645467ab3f3d7aa01" id="r_a0f9dd7ff4ab89f7645467ab3f3d7aa01"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0f9dd7ff4ab89f7645467ab3f3d7aa01">wait_requests</a> ()</td></tr>
 <tr class="memdesc:a0f9dd7ff4ab89f7645467ab3f3d7aa01"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits until all requests associated with this client group finish.  <br /></td></tr>
 <tr class="memitem:a155dce13a9a5ebb9dc7f51618718a4f3" id="r_a155dce13a9a5ebb9dc7f51618718a4f3"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a155dce13a9a5ebb9dc7f51618718a4f3">wait_requests_for</a> (std::chrono::milliseconds timeout)</td></tr>
@@ -154,7 +156,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a15e48e130d9fcc8f2b2d4f1cc7f49642" id="r_a15e48e130d9fcc8f2b2d4f1cc7f49642"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a15e48e130d9fcc8f2b2d4f1cc7f49642">max_in_flight</a> () const</td></tr>
 <tr class="memdesc:a15e48e130d9fcc8f2b2d4f1cc7f49642"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns this client's configured admission cap.  <br /></td></tr>
 <tr class="memitem:aa2add123fd64a2fa8c664d3363c9e43a" id="r_aa2add123fd64a2fa8c664d3363c9e43a"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#aa2add123fd64a2fa8c664d3363c9e43a">in_flight_requests</a> () const</td></tr>
-<tr class="memdesc:aa2add123fd64a2fa8c664d3363c9e43a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of admitted requests whose final callback is still pending for this group.  <br /></td></tr>
+<tr class="memdesc:aa2add123fd64a2fa8c664d3363c9e43a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of admitted requests still accounted for in this group.  <br /></td></tr>
 <tr class="memitem:a8ce99ad6c9ce76b97b2fe83dcc506c17" id="r_a8ce99ad6c9ce76b97b2fe83dcc506c17"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8ce99ad6c9ce76b97b2fe83dcc506c17">clear_rate_limit</a> (<a class="el" href="namespacekurlyk.html#a23c88f8eb4092642746144a019793ccf">RateLimitType</a> type=<a class="el" href="namespacekurlyk.html#a23c88f8eb4092642746144a019793ccface1b45fae7118ee510d863ac32a3a5d0">RateLimitType::RL_GENERAL</a>)</td></tr>
 <tr class="memdesc:a8ce99ad6c9ce76b97b2fe83dcc506c17"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears the configured rate limit of the specified type.  <br /></td></tr>
 <tr class="memitem:ac5b1684d28dff736adede8a51a41dbd1" id="r_ac5b1684d28dff736adede8a51a41dbd1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac5b1684d28dff736adede8a51a41dbd1">set_host</a> (const std::string &amp;host)</td></tr>
@@ -203,12 +205,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a7c056207246e0149906fae61a7b1c2ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configures whether to automatically set the Referer header on redirects.  <br /></td></tr>
 <tr class="memitem:aadf3fb886031ff4953fd1005104f8615" id="r_aadf3fb886031ff4953fd1005104f8615"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aadf3fb886031ff4953fd1005104f8615">set_proxy_tunnel</a> (bool value)</td></tr>
 <tr class="memdesc:aadf3fb886031ff4953fd1005104f8615"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configures whether to use a tunneling proxy for HTTP requests.  <br /></td></tr>
+<tr class="memitem:acfb49d224c315ce65235b06171bbfdde" id="r_acfb49d224c315ce65235b06171bbfdde"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acfb49d224c315ce65235b06171bbfdde">set_direct_connection</a> (bool value)</td></tr>
+<tr class="memdesc:acfb49d224c315ce65235b06171bbfdde"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use a direct connection for subsequently created HTTP requests.  <br /></td></tr>
 <tr class="memitem:a1bca3faf2c668c36c1ebc2341629552e" id="r_a1bca3faf2c668c36c1ebc2341629552e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1bca3faf2c668c36c1ebc2341629552e">set_head_only</a> (bool value)</td></tr>
 <tr class="memdesc:a1bca3faf2c668c36c1ebc2341629552e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configures whether to send only the HTTP headers (HEAD request).  <br /></td></tr>
 <tr class="memitem:a64ebf85073dcf445a3620b252959a868" id="r_a64ebf85073dcf445a3620b252959a868"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a64ebf85073dcf445a3620b252959a868">set_streaming</a> (bool streaming)</td></tr>
 <tr class="memdesc:a64ebf85073dcf445a3620b252959a868"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables or disables intermediate callbacks for response body chunks.  <br /></td></tr>
 <tr class="memitem:a91e6c57f6d64cfa81b93dd9535cbc619" id="r_a91e6c57f6d64cfa81b93dd9535cbc619"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a91e6c57f6d64cfa81b93dd9535cbc619">set_max_response_body_bytes</a> (std::size_t bytes)</td></tr>
 <tr class="memdesc:a91e6c57f6d64cfa81b93dd9535cbc619"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the response body limit for subsequently created requests.  <br /></td></tr>
+<tr class="memitem:a54cc942c45602856203078fe8bf55a24" id="r_a54cc942c45602856203078fe8bf55a24"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a54cc942c45602856203078fe8bf55a24">set_max_receive_memory_bytes</a> (std::size_t bytes)</td></tr>
+<tr class="memdesc:a54cc942c45602856203078fe8bf55a24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the receive storage budget for subsequent attempts on this client.  <br /></td></tr>
 <tr class="memitem:a722efe4941695dadaf576c85ac57ac95" id="r_a722efe4941695dadaf576c85ac57ac95"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a722efe4941695dadaf576c85ac57ac95">set_proxy</a> (const std::string &amp;ip, int port, <a class="el" href="namespacekurlyk.html#a28765fa05a81543bbe931861c0fe0c3d">ProxyType</a> type=<a class="el" href="namespacekurlyk.html#a28765fa05a81543bbe931861c0fe0c3da7df92075ddc48c0c2e21a8dcfa3b11f7">ProxyType::PROXY_HTTP</a>)</td></tr>
 <tr class="memdesc:a722efe4941695dadaf576c85ac57ac95"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the proxy server address.  <br /></td></tr>
 <tr class="memitem:a910693d98c1314afdb0accdbc8b7a691" id="r_a910693d98c1314afdb0accdbc8b7a691"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a910693d98c1314afdb0accdbc8b7a691">set_proxy</a> (const std::string &amp;ip, const int port, const std::string &amp;username, const std::string &amp;password, <a class="el" href="namespacekurlyk.html#a28765fa05a81543bbe931861c0fe0c3d">ProxyType</a> type=<a class="el" href="namespacekurlyk.html#a28765fa05a81543bbe931861c0fe0c3da7df92075ddc48c0c2e21a8dcfa3b11f7">ProxyType::PROXY_HTTP</a>)</td></tr>
@@ -247,6 +253,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aca9f1d464c0684a2b7cfd85c6f604116"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables or disables debug headers.  <br /></td></tr>
 <tr class="memitem:a2b5071dad4b3709a76b922a8f2e3bf7e" id="r_a2b5071dad4b3709a76b922a8f2e3bf7e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2b5071dad4b3709a76b922a8f2e3bf7e">set_max_redirects</a> (long max_redirects)</td></tr>
 <tr class="memdesc:a2b5071dad4b3709a76b922a8f2e3bf7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the maximum number of redirects for the client.  <br /></td></tr>
+<tr class="memitem:a72a4cfb602110606a59ce6f14c3611b5" id="r_a72a4cfb602110606a59ce6f14c3611b5"><td class="memItemLeft">uint64_t&#160;</td><td class="memItemRight"><a class="el" href="#a72a4cfb602110606a59ce6f14c3611b5">request_with_id</a> (const std::string &amp;method, const std::string &amp;path, const <a class="el" href="namespacekurlyk.html#ae6eb5e4e8f3237dc0b1b57f78adcfe5f">QueryParams</a> &amp;query, const <a class="el" href="namespacekurlyk.html#a987e16c5aba72ff54627a8ad3a0e9fec">Headers</a> &amp;headers, const std::string &amp;content, <a class="el" href="namespacekurlyk.html#a083281e24e253ffb0cdc59981611c9e0">HttpResponseCallback</a> callback)</td></tr>
+<tr class="memdesc:a72a4cfb602110606a59ce6f14c3611b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Submits a request using this client's defaults and returns its cancellation ID.  <br /></td></tr>
+<tr class="memitem:a8f565aab31694ea5ef54bbf8459c8c5f" id="r_a8f565aab31694ea5ef54bbf8459c8c5f"><td class="memItemLeft">std::pair&lt; uint64_t, std::future&lt; <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8f565aab31694ea5ef54bbf8459c8c5f">request_with_id</a> (const std::string &amp;method, const std::string &amp;path, const <a class="el" href="namespacekurlyk.html#ae6eb5e4e8f3237dc0b1b57f78adcfe5f">QueryParams</a> &amp;query, const <a class="el" href="namespacekurlyk.html#a987e16c5aba72ff54627a8ad3a0e9fec">Headers</a> &amp;headers, const std::string &amp;content)</td></tr>
+<tr class="memdesc:a8f565aab31694ea5ef54bbf8459c8c5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Submits a future request with an ID, following the standalone future API.  <br /></td></tr>
 <tr class="memitem:a6bc141d611070728e7f4ba8794c09e4b" id="r_a6bc141d611070728e7f4ba8794c09e4b"><td class="memItemLeft"><a class="el" href="structkurlyk_1_1SubmitResult.html">SubmitResult</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6bc141d611070728e7f4ba8794c09e4b">submit_request</a> (std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequest.html">HttpRequest</a> &gt; request_ptr, <a class="el" href="namespacekurlyk.html#a083281e24e253ffb0cdc59981611c9e0">HttpResponseCallback</a> callback)</td></tr>
 <tr class="memdesc:a6bc141d611070728e7f4ba8794c09e4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attempts to submit a prepared request to the global HTTP manager.  <br /></td></tr>
 <tr class="memitem:a45a65204701d67904029b265590036a0" id="r_a45a65204701d67904029b265590036a0"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a45a65204701d67904029b265590036a0">request</a> (const std::string &amp;method, const std::string &amp;path, const <a class="el" href="namespacekurlyk.html#ae6eb5e4e8f3237dc0b1b57f78adcfe5f">QueryParams</a> &amp;query, const <a class="el" href="namespacekurlyk.html#a987e16c5aba72ff54627a8ad3a0e9fec">Headers</a> &amp;headers, const std::string &amp;content, <a class="el" href="namespacekurlyk.html#a083281e24e253ffb0cdc59981611c9e0">HttpResponseCallback</a> callback)</td></tr>
@@ -292,11 +302,12 @@ Private Member Functions</h2></td></tr>
 <tr class="memdesc:a08102fd7b30d8ac39af4c2510d8e13b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds the request to the request manager and notifies the worker to process it.  <br /></td></tr>
 <tr class="memitem:aeec402de13a7e29999056f72420b6513" id="r_aeec402de13a7e29999056f72420b6513"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aeec402de13a7e29999056f72420b6513">set_header</a> (const std::string &amp;name, const std::string &amp;value)</td></tr>
 <tr class="memitem:a0b858f95787afa5654001f7a7137ec39" id="r_a0b858f95787afa5654001f7a7137ec39"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequest.html">HttpRequest</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0b858f95787afa5654001f7a7137ec39">make_request</a> (const std::string &amp;method, const std::string &amp;path, const <a class="el" href="namespacekurlyk.html#ae6eb5e4e8f3237dc0b1b57f78adcfe5f">QueryParams</a> &amp;query, const <a class="el" href="namespacekurlyk.html#a987e16c5aba72ff54627a8ad3a0e9fec">Headers</a> &amp;headers, const std::string &amp;content) const</td></tr>
+<tr class="memitem:a233c62e9243166a05311fa762c672ac1" id="r_a233c62e9243166a05311fa762c672ac1"><td class="memItemLeft"><a class="el" href="structkurlyk_1_1SubmitResult.html">SubmitResult</a>&#160;</td><td class="memItemRight"><a class="el" href="#a233c62e9243166a05311fa762c672ac1">submit_request_impl</a> (std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequest.html">HttpRequest</a> &gt; request_ptr, <a class="el" href="namespacekurlyk.html#a083281e24e253ffb0cdc59981611c9e0">HttpResponseCallback</a> callback, const std::shared_ptr&lt; std::promise&lt; <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> &gt; &gt; &amp;promise)</td></tr>
 <tr class="memitem:acdb992aff75487d78c5937ce95d45c94" id="r_acdb992aff75487d78c5937ce95d45c94"><td class="memItemLeft">std::future&lt; <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#acdb992aff75487d78c5937ce95d45c94">submit_future_request</a> (std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequest.html">HttpRequest</a> &gt; request_ptr)</td></tr>
 <tr class="memitem:af2be4371dcd00487ffe2244d1220f651" id="r_af2be4371dcd00487ffe2244d1220f651"><td class="memItemLeft">std::future&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af2be4371dcd00487ffe2244d1220f651">make_wait_requests_future</a> (uint64_t *waiter_id)</td></tr>
 <tr class="memdesc:af2be4371dcd00487ffe2244d1220f651"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a future that becomes ready when all requests in this client group finish.  <br /></td></tr>
-<tr class="memitem:a761315176a00d4091ccc17f88dbc682c" id="r_a761315176a00d4091ccc17f88dbc682c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a761315176a00d4091ccc17f88dbc682c">safe_submit_request</a> (std::shared_ptr&lt; std::promise&lt; <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> &gt; &gt; promise, std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequest.html">HttpRequest</a> &gt; request_ptr, <a class="el" href="namespacekurlyk.html#a083281e24e253ffb0cdc59981611c9e0">HttpResponseCallback</a> callback)</td></tr>
-<tr class="memdesc:a761315176a00d4091ccc17f88dbc682c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Submits a request and propagates any failure to the provided promise.  <br /></td></tr>
+<tr class="memitem:aa086e651b247cc8abe9e64c888021076" id="r_aa086e651b247cc8abe9e64c888021076"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa086e651b247cc8abe9e64c888021076">safe_submit_request</a> (std::shared_ptr&lt; std::promise&lt; <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> &gt; &gt; promise, std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequest.html">HttpRequest</a> &gt; request_ptr)</td></tr>
+<tr class="memdesc:aa086e651b247cc8abe9e64c888021076"><td class="mdescLeft">&#160;</td><td class="mdescRight">Submits a request and propagates any failure to the provided promise.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
@@ -317,10 +328,8 @@ Private Attributes</h2></td></tr>
 <tr class="memdesc:a0ea197e7506c5aee5815750ac7943e80"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flag indicating if the client owns the general rate limit.  <br /></td></tr>
 <tr class="memitem:abb59bccd6829ff87a0100f8784e98371" id="r_abb59bccd6829ff87a0100f8784e98371"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#abb59bccd6829ff87a0100f8784e98371">m_owns_specific_rate_limit</a> = false</td></tr>
 <tr class="memdesc:abb59bccd6829ff87a0100f8784e98371"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flag indicating if the client owns the specific rate limit.  <br /></td></tr>
-<tr class="memitem:ae35bd1cdbfac7fcae4c3d3f45049c5dd" id="r_ae35bd1cdbfac7fcae4c3d3f45049c5dd"><td class="memItemLeft">std::mutex&#160;</td><td class="memItemRight"><a class="el" href="#ae35bd1cdbfac7fcae4c3d3f45049c5dd">m_submit_mutex</a></td></tr>
-<tr class="memdesc:ae35bd1cdbfac7fcae4c3d3f45049c5dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Protects client-side submission settings and admission checks.  <br /></td></tr>
-<tr class="memitem:ac854c67e02db802149417b65104a492d" id="r_ac854c67e02db802149417b65104a492d"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ac854c67e02db802149417b65104a492d">m_max_in_flight</a> = 0</td></tr>
-<tr class="memdesc:ac854c67e02db802149417b65104a492d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum number of in-flight requests for this client group, or 0 for disabled.  <br /></td></tr>
+<tr class="memitem:a74f5a2860c0848eecda96d207984c6b8" id="r_a74f5a2860c0848eecda96d207984c6b8"><td class="memItemLeft">std::atomic&lt; std::size_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a74f5a2860c0848eecda96d207984c6b8">m_max_in_flight</a> {0}</td></tr>
+<tr class="memdesc:a74f5a2860c0848eecda96d207984c6b8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Client cap sampled at submission, zero disables it.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Concrete HTTP client for making requests to a specific host. </p>
@@ -465,10 +474,10 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Destroys the client, cancels requests associated with this client, and releases owned rate limits. </p>
-<dl class="section warning"><dt>Warning</dt><dd>This method blocks until cancellation callback is delivered. It must not be called from the network worker thread. </dd></dl>
+<p>Cancels outstanding client requests and releases owned limits. </p>
+<dl class="section note"><dt>Note</dt><dd>From a processor callback, cancellation is deferred until the callback returns. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00042">42</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00041">41</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -504,7 +513,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00519">519</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00517">517</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -546,7 +555,7 @@ Private Attributes</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>True if the handle was assigned; false if the handle is empty. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>The client does not own externally assigned limits and will not release the manager-owned handle for them. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00239">239</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00225">225</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -587,7 +596,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if the rate limit was found and assigned; false otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00226">226</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00212">212</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -614,11 +623,10 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Cancels requests associated with this client and waits for cancellation callbacks. </p>
-<dl class="section note"><dt>Note</dt><dd>All requests created by one <a class="el" href="classkurlyk_1_1HttpClient.html" title="Concrete HTTP client for making requests to a specific host.">HttpClient</a> share the same group_id. </dd></dl>
-<dl class="section warning"><dt>Warning</dt><dd>This method blocks until cancellation callback is delivered. It must not be called from the network worker thread. </dd></dl>
+<p>Cancels this client's current requests and waits for acknowledgement. </p>
+<dl class="section note"><dt>Note</dt><dd>A manual caller can advance processing. Inside a callback this only schedules cancellation, since the current request cannot wait for itself. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00052">52</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00058">58</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -653,7 +661,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00160">160</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00146">146</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -682,7 +690,7 @@ Private Attributes</h2></td></tr>
 
 <p>Clears the set of valid HTTP status codes for the request. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00530">530</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00528">528</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -758,7 +766,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A future containing the <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4" title="Owning pointer to an HTTP response.">HttpResponsePtr</a> object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00850">850</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00859">859</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -811,7 +819,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A future containing the <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4" title="Owning pointer to an HTTP response.">HttpResponsePtr</a> object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00909">909</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00918">918</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -870,7 +878,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if the request was accepted into the queue. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00738">738</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00747">747</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -923,7 +931,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if the request was successfully added to the RequestManager; false otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00690">690</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00699">699</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -977,7 +985,7 @@ Private Attributes</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>A future containing the <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4" title="Owning pointer to an HTTP response.">HttpResponsePtr</a> object. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>If the ID is not found, the request is submitted without an additional specific limit. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00878">878</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00887">887</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1037,7 +1045,7 @@ Private Attributes</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>true if the request was successfully added to the RequestManager; false otherwise. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>If the ID is not found, the request is submitted without an additional specific limit. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00722">722</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00731">731</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1064,11 +1072,11 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns the number of admitted requests whose final callback is still pending for this group. </p>
+<p>Returns the number of admitted requests still accounted for in this group. </p>
 <dl class="section return"><dt>Returns</dt><dd>Number of outstanding requests with this client's group ID. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>This is a snapshot of <a class="el" href="classkurlyk_1_1HttpRequestManager.html" title="Manages and processes HTTP requests using a singleton pattern.">HttpRequestManager</a> state and may change immediately in concurrent code. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00154">154</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00140">140</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1114,7 +1122,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00959">959</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00967">967</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1150,7 +1158,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A ready <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4" title="Owning pointer to an HTTP response.">HttpResponsePtr</a> describing the rejection. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l01052">1052</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l01054">1054</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1180,7 +1188,7 @@ Private Attributes</h2></td></tr>
 <p>Creates a future that becomes ready when all requests in this client group finish. </p>
 <dl class="section return"><dt>Returns</dt><dd>A future that is satisfied when the group becomes idle. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00998">998</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l01012">1012</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1210,7 +1218,7 @@ Private Attributes</h2></td></tr>
 <p>Returns this client's configured admission cap. </p>
 <dl class="section return"><dt>Returns</dt><dd>Configured per-client admission cap, or <span class="tt">0</span> if disabled. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00146">146</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00133">133</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1313,7 +1321,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A future containing the <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4" title="Owning pointer to an HTTP response.">HttpResponsePtr</a> object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00863">863</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00872">872</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1372,7 +1380,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A future containing the <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4" title="Owning pointer to an HTTP response.">HttpResponsePtr</a> object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00924">924</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00933">933</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1437,7 +1445,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if the request was accepted into the queue. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00774">774</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00783">783</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1496,7 +1504,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if the request was successfully added to the RequestManager; false otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00705">705</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00714">714</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1556,7 +1564,7 @@ Private Attributes</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>A future containing the <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4" title="Owning pointer to an HTTP response.">HttpResponsePtr</a> object. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>If the ID is not found, the request is submitted without an additional specific limit. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00894">894</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00903">903</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1622,7 +1630,7 @@ Private Attributes</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>true if the request was successfully added to the RequestManager; false otherwise. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>If the ID is not found, the request is submitted without an additional specific limit. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00756">756</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00765">765</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1681,7 +1689,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A future containing the <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4" title="Owning pointer to an HTTP response.">HttpResponsePtr</a> object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00791">791</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00800">800</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1746,7 +1754,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A future containing the <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4" title="Owning pointer to an HTTP response.">HttpResponsePtr</a> object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00833">833</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00842">842</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1817,7 +1825,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if the request was accepted into the queue. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00671">671</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00680">680</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1882,7 +1890,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if the request was accepted into the queue; false if admission was rejected. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00624">624</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00633">633</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -1948,7 +1956,7 @@ Private Attributes</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>A future containing the <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4" title="Owning pointer to an HTTP response.">HttpResponsePtr</a> object. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>If the ID is not found, the request is submitted without an additional specific limit. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00809">809</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00818">818</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2020,7 +2028,7 @@ Private Attributes</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>true if the request was accepted into the queue; false if admission was rejected. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>If the ID is not found, the request is submitted without an additional specific limit. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00644">644</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00653">653</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2061,7 +2069,110 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if the request was successfully added to the RequestManager; false otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00948">948</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00956">956</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a8f565aab31694ea5ef54bbf8459c8c5f" name="a8f565aab31694ea5ef54bbf8459c8c5f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f565aab31694ea5ef54bbf8459c8c5f">&#9670;&#160;</a></span>request_with_id() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::pair&lt; uint64_t, std::future&lt; <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> &gt; &gt; kurlyk::HttpClient::request_with_id </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>method</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="namespacekurlyk.html#ae6eb5e4e8f3237dc0b1b57f78adcfe5f">QueryParams</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>query</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="namespacekurlyk.html#a987e16c5aba72ff54627a8ad3a0e9fec">Headers</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>headers</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>content</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Submits a future request with an ID, following the standalone future API. </p>
+<dl class="section return"><dt>Returns</dt><dd>Generated ID and future. Admission failures yield a ready error response. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00602">602</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a72a4cfb602110606a59ce6f14c3611b5" name="a72a4cfb602110606a59ce6f14c3611b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72a4cfb602110606a59ce6f14c3611b5">&#9670;&#160;</a></span>request_with_id() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t kurlyk::HttpClient::request_with_id </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>method</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="namespacekurlyk.html#ae6eb5e4e8f3237dc0b1b57f78adcfe5f">QueryParams</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>query</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="namespacekurlyk.html#a987e16c5aba72ff54627a8ad3a0e9fec">Headers</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>headers</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>content</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacekurlyk.html#a083281e24e253ffb0cdc59981611c9e0">HttpResponseCallback</a></td>          <td class="paramname"><span class="paramname"><em>callback</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Submits a request using this client's defaults and returns its cancellation ID. </p>
+<dl class="section return"><dt>Returns</dt><dd>Request ID, or zero on rejection. Rejection never invokes the callback. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00588">588</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2101,12 +2212,12 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l01030">1030</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l01032">1032</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a761315176a00d4091ccc17f88dbc682c" name="a761315176a00d4091ccc17f88dbc682c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a761315176a00d4091ccc17f88dbc682c">&#9670;&#160;</a></span>safe_submit_request()</h2>
+<a id="aa086e651b247cc8abe9e64c888021076" name="aa086e651b247cc8abe9e64c888021076"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa086e651b247cc8abe9e64c888021076">&#9670;&#160;</a></span>safe_submit_request()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2122,12 +2233,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequest.html">HttpRequest</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>request_ptr</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="namespacekurlyk.html#a083281e24e253ffb0cdc59981611c9e0">HttpResponseCallback</a></td>          <td class="paramname"><span class="paramname"><em>callback</em></span>&#160;)</td>
+          <td class="paramtype">std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequest.html">HttpRequest</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>request_ptr</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -2142,12 +2248,11 @@ Private Attributes</h2></td></tr>
   <table class="params">
     <tr><td class="paramname">promise</td><td>Promise to signal upon success or failure. </td></tr>
     <tr><td class="paramname">request_ptr</td><td>Prepared HTTP request to enqueue. </td></tr>
-    <tr><td class="paramname">callback</td><td>Callback executed when the request completes. </td></tr>
   </table>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l01069">1069</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l01070">1070</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2199,7 +2304,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00374">374</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00360">360</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2234,7 +2339,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00384">384</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00370">370</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2269,7 +2374,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00390">390</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00376">376</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2304,7 +2409,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00427">427</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00413">413</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2339,7 +2444,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00554">554</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00552">552</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2374,7 +2479,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00548">548</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00546">546</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2409,7 +2514,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00566">566</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00564">564</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2444,7 +2549,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00396">396</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00382">382</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2479,7 +2584,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00542">542</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00540">540</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2514,7 +2619,42 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00578">578</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00576">576</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+
+</div>
+</div>
+<a id="acfb49d224c315ce65235b06171bbfdde" name="acfb49d224c315ce65235b06171bbfdde"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acfb49d224c315ce65235b06171bbfdde">&#9670;&#160;</a></span>set_direct_connection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void kurlyk::HttpClient::set_direct_connection </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Use a direct connection for subsequently created HTTP requests. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">value</td><td>True disables explicit and environment proxies. False restores normal proxy selection. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00425">425</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2549,7 +2689,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00414">414</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00400">400</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2584,7 +2724,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00421">421</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00407">407</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2619,7 +2759,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00348">348</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00334">334</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2654,7 +2794,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00440">440</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00432">432</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2685,7 +2825,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00954">954</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00962">962</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2720,7 +2860,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00190">190</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00176">176</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2755,7 +2895,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00184">184</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00170">170</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2793,7 +2933,42 @@ Private Attributes</h2></td></tr>
 <dd>
 Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpClient.html" title="Concrete HTTP client for making requests to a specific host.">HttpClient</a> are serialized for this admission check. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00139">139</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00127">127</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a54cc942c45602856203078fe8bf55a24" name="a54cc942c45602856203078fe8bf55a24"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54cc942c45602856203078fe8bf55a24">&#9670;&#160;</a></span>set_max_receive_memory_bytes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void kurlyk::HttpClient::set_max_receive_memory_bytes </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sets the receive storage budget for subsequent attempts on this client. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">bytes</td><td>Maximum charged storage per attempt, or zero to disable the local limit. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00451">451</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2828,7 +3003,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00584">584</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00582">582</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2864,7 +3039,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
 </dl>
 <p>An oversized response completes with ResponseTooLarge without automatic retry. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00453">453</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00445">445</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2899,7 +3074,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00402">402</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00388">388</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2957,7 +3132,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00474">474</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00472">472</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3003,7 +3178,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00461">461</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00459">459</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3038,7 +3213,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00500">500</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00498">498</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3078,7 +3253,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00486">486</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00484">484</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3113,7 +3288,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00494">494</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00492">492</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3148,7 +3323,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00433">433</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00419">419</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3183,7 +3358,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00506">506</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00504">504</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3235,7 +3410,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00287">287</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00273">273</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3276,7 +3451,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if the handle was assigned; false if the handle is empty. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00275">275</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00261">261</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3318,7 +3493,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
 <dl class="section return"><dt>Returns</dt><dd>True if the rate limit was found and assigned; false otherwise. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>This method is an alias for <span class="tt"><a class="el" href="#aa046e11f4e9e1f7484cc0e2af62657d5" title="Assigns an existing rate limit to future requests by ID.">assign_rate_limit_id</a></span>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00265">265</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00251">251</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3353,7 +3528,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00340">340</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00326">326</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3393,7 +3568,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00362">362</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00348">348</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3439,7 +3614,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00316">316</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00302">302</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3485,7 +3660,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00329">329</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00315">315</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3520,7 +3695,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00408">408</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00394">394</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3560,7 +3735,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00513">513</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00511">511</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3595,7 +3770,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00355">355</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00341">341</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3630,7 +3805,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00446">446</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00438">438</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3665,7 +3840,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00560">560</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00558">558</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3700,7 +3875,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00536">536</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00534">534</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3735,7 +3910,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00525">525</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00523">523</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3770,7 +3945,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00572">572</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00570">570</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3797,7 +3972,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00984">984</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l01002">1002</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3838,7 +4013,79 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="structkurlyk_1_1SubmitResult.html" title="Represents the synchronous result of trying to enqueue or submit work.">SubmitResult</a> describing whether the request was accepted into the queue. Returns <span class="tt">ClientError::QueueLimitExceeded</span> when this client's max-in-flight admission cap is reached. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00594">594</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00619">619</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a233c62e9243166a05311fa762c672ac1" name="a233c62e9243166a05311fa762c672ac1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a233c62e9243166a05311fa762c672ac1">&#9670;&#160;</a></span>submit_request_impl()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structkurlyk_1_1SubmitResult.html">SubmitResult</a> kurlyk::HttpClient::submit_request_impl </td>
+          <td>(</td>
+          <td class="paramtype">std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequest.html">HttpRequest</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>request_ptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacekurlyk.html#a083281e24e253ffb0cdc59981611c9e0">HttpResponseCallback</a></td>          <td class="paramname"><span class="paramname"><em>callback</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::shared_ptr&lt; std::promise&lt; <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>promise</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00992">992</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a06931c67865337709d5ab30e9be80c11" name="a06931c67865337709d5ab30e9be80c11"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a06931c67865337709d5ab30e9be80c11">&#9670;&#160;</a></span>try_cancel_requests()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool kurlyk::HttpClient::try_cancel_requests </td>
+          <td>(</td>
+          <td class="paramtype">std::function&lt; void()&gt;</td>          <td class="paramname"><span class="paramname"><em>callback</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Registers cancellation of this client's current requests without waiting. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">callback</td><td>Optional acknowledgement delivered on the processor. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if registered, even if the group was already idle. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00050">50</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3866,7 +4113,8 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
 </div><div class="memdoc">
 
 <p>Waits until all requests associated with this client group finish. </p>
-<dl class="section warning"><dt>Warning</dt><dd>Blocks until all callbacks for this client's group are delivered. Must not be called from the network worker thread. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Final callbacks have returned and admitted response futures are ready when this wait completes. </dd></dl>
+<dl class="section warning"><dt>Warning</dt><dd>Must not be called from the network worker thread. </dd></dl>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
     <tr><td class="paramname">std::logic_error</td><td>If called from the network worker thread. </td></tr>
@@ -3874,7 +4122,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00091">91</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00079">79</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3911,7 +4159,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
 <dl class="section return"><dt>Returns</dt><dd>True if all requests finished; false on timeout or when called from the network worker thread. </dd></dl>
 <dl class="section warning"><dt>Warning</dt><dd>Must not be called from the network worker thread. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00109">109</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00097">97</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3938,12 +4186,12 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
 
 <p>The base host URL for the HTTP client. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00935">935</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00944">944</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
-<a id="ac854c67e02db802149417b65104a492d" name="ac854c67e02db802149417b65104a492d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac854c67e02db802149417b65104a492d">&#9670;&#160;</a></span>m_max_in_flight</h2>
+<a id="a74f5a2860c0848eecda96d207984c6b8" name="a74f5a2860c0848eecda96d207984c6b8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a74f5a2860c0848eecda96d207984c6b8">&#9670;&#160;</a></span>m_max_in_flight</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3952,7 +4200,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::size_t kurlyk::HttpClient::m_max_in_flight = 0</td>
+          <td class="memname">std::atomic&lt;std::size_t&gt; kurlyk::HttpClient::m_max_in_flight {0}</td>
         </tr>
       </table>
   </td>
@@ -3962,9 +4210,9 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
 </table>
 </div><div class="memdoc">
 
-<p>Maximum number of in-flight requests for this client group, or 0 for disabled. </p>
+<p>Client cap sampled at submission, zero disables it. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00939">939</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00947">947</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -3990,7 +4238,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
 
 <p>Flag indicating if the client owns the general rate limit. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00936">936</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00945">945</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -4016,7 +4264,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
 
 <p>Flag indicating if the client owns the specific rate limit. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00937">937</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00946">946</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -4042,33 +4290,7 @@ Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpC
 
 <p>Request defaults shared by requests created by this client. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00934">934</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
-
-</div>
-</div>
-<a id="ae35bd1cdbfac7fcae4c3d3f45049c5dd" name="ae35bd1cdbfac7fcae4c3d3f45049c5dd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae35bd1cdbfac7fcae4c3d3f45049c5dd">&#9670;&#160;</a></span>m_submit_mutex</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::mutex kurlyk::HttpClient::m_submit_mutex</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Protects client-side submission settings and admission checks. </p>
-
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00938">938</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00943">943</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>

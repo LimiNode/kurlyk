@@ -165,6 +165,14 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Manages and processes HTTP requests using a singleton pattern.  <a href="classkurlyk_1_1HttpRequestManager.html#details">More...</a><br /></td></tr>
 <tr class="memitem:HttpResponse" id="r_HttpResponse"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1HttpResponse.html">HttpResponse</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Represents an HTTP response.  <a href="classkurlyk_1_1HttpResponse.html#details">More...</a><br /></td></tr>
+<tr class="memitem:HttpServer" id="r_HttpServer"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1HttpServer.html">HttpServer</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bounded HTTP/1.x listener with exact method/path routing and no owned worker.  <a href="classkurlyk_1_1HttpServer.html#details">More...</a><br /></td></tr>
+<tr class="memitem:HttpServerConfig" id="r_HttpServerConfig"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structkurlyk_1_1HttpServerConfig.html">HttpServerConfig</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finite bounds for a single-run plain HTTP listener (TLS is external).  <a href="structkurlyk_1_1HttpServerConfig.html#details">More...</a><br /></td></tr>
+<tr class="memitem:HttpServerRequest" id="r_HttpServerRequest"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structkurlyk_1_1HttpServerRequest.html">HttpServerRequest</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Owned request snapshot; safe to retain after the handler returns.  <a href="structkurlyk_1_1HttpServerRequest.html#details">More...</a><br /></td></tr>
+<tr class="memitem:HttpServerResponse" id="r_HttpServerResponse"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structkurlyk_1_1HttpServerResponse.html">HttpServerResponse</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Owned, non-streaming response; framing headers are supplied by the listener.  <a href="structkurlyk_1_1HttpServerResponse.html#details">More...</a><br /></td></tr>
 <tr class="memitem:IWebSocketClient" id="r_IWebSocketClient"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1IWebSocketClient.html">IWebSocketClient</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Legacy internal compatibility interface for full WebSocket client implementations.  <a href="classkurlyk_1_1IWebSocketClient.html#details">More...</a><br /></td></tr>
 <tr class="memitem:IWebSocketSender" id="r_IWebSocketSender"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1IWebSocketSender.html">IWebSocketSender</a></td></tr>
@@ -212,6 +220,8 @@ Typedefs</h2></td></tr>
 <tr class="memdesc:a083281e24e253ffb0cdc59981611c9e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback invoked with an HTTP response.  <br /></td></tr>
 <tr class="memitem:add287752edc6bc19d26a46274b8d524d" id="r_add287752edc6bc19d26a46274b8d524d"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#add287752edc6bc19d26a46274b8d524d">HttpRateLimitHandlePtr</a> = std::shared_ptr&lt;<a class="el" href="classkurlyk_1_1HttpRateLimitHandle.html">HttpRateLimitHandle</a>&gt;</td></tr>
 <tr class="memdesc:add287752edc6bc19d26a46274b8d524d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shared RAII handle for HTTP rate limits.  <br /></td></tr>
+<tr class="memitem:a1ce574f1aa4ea71016dfeafdd7e920d2" id="r_a1ce574f1aa4ea71016dfeafdd7e920d2"><td class="memItemLeft">typedef std::function&lt; <a class="el" href="structkurlyk_1_1HttpServerResponse.html">HttpServerResponse</a>(<a class="el" href="structkurlyk_1_1HttpServerRequest.html">HttpServerRequest</a>)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1ce574f1aa4ea71016dfeafdd7e920d2">HttpServerHandler</a></td></tr>
+<tr class="memdesc:a1ce574f1aa4ea71016dfeafdd7e920d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Synchronous handler taking an owned request and returning an owned response.  <br /></td></tr>
 <tr class="memitem:a987e16c5aba72ff54627a8ad3a0e9fec" id="r_a987e16c5aba72ff54627a8ad3a0e9fec"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a987e16c5aba72ff54627a8ad3a0e9fec">Headers</a> = <a class="el" href="namespacekurlyk_1_1utils.html#a0f1c389206408eed954a5a761683aec7">utils::CaseInsensitiveMultimap</a></td></tr>
 <tr class="memdesc:a987e16c5aba72ff54627a8ad3a0e9fec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Alias for HTTP headers, providing a case-insensitive unordered multimap.  <br /></td></tr>
 <tr class="memitem:ae6eb5e4e8f3237dc0b1b57f78adcfe5f" id="r_ae6eb5e4e8f3237dc0b1b57f78adcfe5f"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ae6eb5e4e8f3237dc0b1b57f78adcfe5f">QueryParams</a> = <a class="el" href="namespacekurlyk_1_1utils.html#a0f1c389206408eed954a5a761683aec7">utils::CaseInsensitiveMultimap</a></td></tr>
@@ -288,14 +298,26 @@ Functions</h2></td></tr>
 <tr class="memdesc:a19c40cbaef5bb075ce99d1b99ab7febc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the maximum number of requests accepted into the global pending queue.  <br /></td></tr>
 <tr class="memitem:a05cdd73b7c1848155486318277d32049" id="r_a05cdd73b7c1848155486318277d32049"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a05cdd73b7c1848155486318277d32049">max_pending_requests</a> ()</td></tr>
 <tr class="memdesc:a05cdd73b7c1848155486318277d32049"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the current global pending queue limit.  <br /></td></tr>
+<tr class="memitem:a87f44d998e356c0755f684d1a8f5689a" id="r_a87f44d998e356c0755f684d1a8f5689a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a87f44d998e356c0755f684d1a8f5689a">set_max_total_receive_memory_bytes</a> (std::size_t bytes)</td></tr>
+<tr class="memdesc:a87f44d998e356c0755f684d1a8f5689a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the engine receive budget and starts a new peak measurement.  <br /></td></tr>
+<tr class="memitem:aaf4152c4fb68d543e3fbb88b31352f12" id="r_aaf4152c4fb68d543e3fbb88b31352f12"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#aaf4152c4fb68d543e3fbb88b31352f12">max_total_receive_memory_bytes</a> ()</td></tr>
+<tr class="memdesc:aaf4152c4fb68d543e3fbb88b31352f12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the configured aggregate receive limit, or zero if unlimited.  <br /></td></tr>
+<tr class="memitem:a92b8fbdfb13b9581fd92b40d21077eb8" id="r_a92b8fbdfb13b9581fd92b40d21077eb8"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a92b8fbdfb13b9581fd92b40d21077eb8">receive_memory_bytes</a> ()</td></tr>
+<tr class="memdesc:a92b8fbdfb13b9581fd92b40d21077eb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns current storage charges for all budgeted attempts.  <br /></td></tr>
+<tr class="memitem:a0fa70f4d7170c82a21d54ac7e1ae6f34" id="r_a0fa70f4d7170c82a21d54ac7e1ae6f34"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a0fa70f4d7170c82a21d54ac7e1ae6f34">peak_receive_memory_bytes</a> ()</td></tr>
+<tr class="memdesc:a0fa70f4d7170c82a21d54ac7e1ae6f34"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the maximum concurrent charge since the last successful configuration.  <br /></td></tr>
+<tr class="memitem:ad88b0f5966861480402259684ee42f7b" id="r_ad88b0f5966861480402259684ee42f7b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ad88b0f5966861480402259684ee42f7b">try_cancel_request_by_id</a> (uint64_t request_id, std::function&lt; void()&gt; callback={})</td></tr>
+<tr class="memdesc:ad88b0f5966861480402259684ee42f7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers cancellation of a request without waiting for the processor.  <br /></td></tr>
+<tr class="memitem:ae7fd2729e64342c35a9ea820f0f74226" id="r_ae7fd2729e64342c35a9ea820f0f74226"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ae7fd2729e64342c35a9ea820f0f74226">try_cancel_requests_by_group_id</a> (uint64_t group_id, std::function&lt; void()&gt; callback={})</td></tr>
+<tr class="memdesc:ae7fd2729e64342c35a9ea820f0f74226"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers cancellation of the current members of an explicit group.  <br /></td></tr>
 <tr class="memitem:af4e359b92f64aabd5129cc30b1c5f715" id="r_af4e359b92f64aabd5129cc30b1c5f715"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af4e359b92f64aabd5129cc30b1c5f715">cancel_request_by_id</a> (uint64_t request_id, std::function&lt; void()&gt; callback)</td></tr>
-<tr class="memdesc:af4e359b92f64aabd5129cc30b1c5f715"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cancels a request by its unique identifier.  <br /></td></tr>
+<tr class="memdesc:af4e359b92f64aabd5129cc30b1c5f715"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acknowledges cancellation on the processor or inline after full shutdown.  <br /></td></tr>
 <tr class="memitem:a9d19df9f93548f37b62a698c256544ea" id="r_a9d19df9f93548f37b62a698c256544ea"><td class="memItemLeft">std::future&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9d19df9f93548f37b62a698c256544ea">cancel_request_by_id</a> (uint64_t request_id)</td></tr>
-<tr class="memdesc:a9d19df9f93548f37b62a698c256544ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cancels a request by its unique identifier and returns a future.  <br /></td></tr>
+<tr class="memdesc:a9d19df9f93548f37b62a698c256544ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a future that becomes ready after the cancellation is processed.  <br /></td></tr>
 <tr class="memitem:a7ef5f6c72118ed0a25193bc87613191d" id="r_a7ef5f6c72118ed0a25193bc87613191d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7ef5f6c72118ed0a25193bc87613191d">cancel_requests_by_group_id</a> (uint64_t group_id, std::function&lt; void()&gt; callback)</td></tr>
-<tr class="memdesc:a7ef5f6c72118ed0a25193bc87613191d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cancels all requests with the specified group ID.  <br /></td></tr>
+<tr class="memdesc:a7ef5f6c72118ed0a25193bc87613191d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acknowledges group cancellation on the processor or inline after full shutdown.  <br /></td></tr>
 <tr class="memitem:a2da7af3ac634138be6073b9bd4f33f5c" id="r_a2da7af3ac634138be6073b9bd4f33f5c"><td class="memItemLeft">std::future&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2da7af3ac634138be6073b9bd4f33f5c">cancel_requests_by_group_id</a> (uint64_t group_id)</td></tr>
-<tr class="memdesc:a2da7af3ac634138be6073b9bd4f33f5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cancels all requests with the specified group ID and returns a future.  <br /></td></tr>
+<tr class="memdesc:a2da7af3ac634138be6073b9bd4f33f5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a future that becomes ready after group cancellation is processed.  <br /></td></tr>
 <tr class="memitem:afe56f68e2137cdd7e79144fdd8405ac3" id="r_afe56f68e2137cdd7e79144fdd8405ac3"><td class="memItemLeft"><a class="el" href="#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a>&#160;</td><td class="memItemRight"><a class="el" href="#afe56f68e2137cdd7e79144fdd8405ac3">make_submit_error_response</a> (const <a class="el" href="structkurlyk_1_1SubmitResult.html">SubmitResult</a> &amp;submit_result)</td></tr>
 <tr class="memdesc:afe56f68e2137cdd7e79144fdd8405ac3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a ready HTTP response describing a synchronous submission rejection.  <br /></td></tr>
 <tr class="memitem:a256c33d85727908962c47a565267c073" id="r_a256c33d85727908962c47a565267c073"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a256c33d85727908962c47a565267c073">safe_set_response</a> (std::shared_ptr&lt; std::promise&lt; <a class="el" href="#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> &gt; &gt; promise, <a class="el" href="#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> response)</td></tr>
@@ -335,7 +357,7 @@ Functions</h2></td></tr>
 <tr class="memitem:acb3c4a47343ed818b4579d9ad5c918bf" id="r_acb3c4a47343ed818b4579d9ad5c918bf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acb3c4a47343ed818b4579d9ad5c918bf">process</a> ()</td></tr>
 <tr class="memdesc:acb3c4a47343ed818b4579d9ad5c918bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Processes pending requests (used in synchronous mode).  <br /></td></tr>
 <tr class="memitem:a3b37e9b3d22d6b803c8885bbd47ad56e" id="r_a3b37e9b3d22d6b803c8885bbd47ad56e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3b37e9b3d22d6b803c8885bbd47ad56e">shutdown</a> ()</td></tr>
-<tr class="memdesc:a3b37e9b3d22d6b803c8885bbd47ad56e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shuts down all network operations, resetting the state of the network worker and clearing pending requests.  <br /></td></tr>
+<tr class="memdesc:a3b37e9b3d22d6b803c8885bbd47ad56e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Requests the same one-shot shutdown as <a class="el" href="#a874abdd250d6f1c6c8433dd28dc22418" title="Deinitializes the Kurlyk library, stopping async processing or cleaning up synchronous state.">deinit()</a>.  <br /></td></tr>
 <tr class="memitem:a64d2036466fbdb6ed5a4f5708c4861e0" id="r_a64d2036466fbdb6ed5a4f5708c4861e0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a64d2036466fbdb6ed5a4f5708c4861e0">add_error_handler</a> (<a class="el" href="classkurlyk_1_1core_1_1NetworkWorker.html#adb3a3f6ee021097470f74ec38fdfdfb9">::kurlyk::core::NetworkWorker::ErrorHandler</a> handler)</td></tr>
 <tr class="memdesc:a64d2036466fbdb6ed5a4f5708c4861e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers a global error handler for the network worker.  <br /></td></tr>
 <tr class="memitem:a70e9e9ab1b4b08a495bdf1ed59d6b506" id="r_a70e9e9ab1b4b08a495bdf1ed59d6b506"><td class="memItemLeft">const std::string &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a70e9e9ab1b4b08a495bdf1ed59d6b506">to_str</a> (<a class="el" href="#a28765fa05a81543bbe931861c0fe0c3d">ProxyType</a> value) noexcept</td></tr>
@@ -429,7 +451,7 @@ Functions</h2></td></tr>
 
 <p>Owning pointer to an HTTP request. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpRequest_8hpp_source.html#l00301">301</a> of file <a class="el" href="HttpRequest_8hpp_source.html">HttpRequest.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpRequest_8hpp_source.html#l00310">310</a> of file <a class="el" href="HttpRequest_8hpp_source.html">HttpRequest.hpp</a>.</p>
 
 </div>
 </div>
@@ -472,6 +494,25 @@ Functions</h2></td></tr>
 <p>Owning pointer to an HTTP response. </p>
 
 <p class="definition">Definition at line <a class="el" href="HttpResponse_8hpp_source.html#l00036">36</a> of file <a class="el" href="HttpResponse_8hpp_source.html">HttpResponse.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a1ce574f1aa4ea71016dfeafdd7e920d2" name="a1ce574f1aa4ea71016dfeafdd7e920d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1ce574f1aa4ea71016dfeafdd7e920d2">&#9670;&#160;</a></span>HttpServerHandler</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef std::function&lt;<a class="el" href="structkurlyk_1_1HttpServerResponse.html">HttpServerResponse</a>(<a class="el" href="structkurlyk_1_1HttpServerRequest.html">HttpServerRequest</a>)&gt; <a class="el" href="#a1ce574f1aa4ea71016dfeafdd7e920d2">kurlyk::HttpServerHandler</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Synchronous handler taking an owned request and returning an owned response. </p>
+<p>Listener invokes handlers serially on its caller-owned runner; exceptions become empty 500 responses. </p>
+
+<p class="definition">Definition at line <a class="el" href="http_2server_2data_8hpp_source.html#l00045">45</a> of file <a class="el" href="http_2server_2data_8hpp_source.html">data.hpp</a>.</p>
 
 </div>
 </div>
@@ -777,16 +818,9 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Cancels a request by its unique identifier and returns a future. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">request_id</td><td>The unique identifier of the request to cancel. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A <span class="tt">std::future&lt;void&gt;</span> that becomes ready when the cancellation process is complete. </dd></dl>
+<p>Returns a future that becomes ready after the cancellation is processed. </p>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00098">98</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00131">131</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -817,16 +851,9 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Cancels a request by its unique identifier. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">request_id</td><td>The unique identifier of the request to cancel. </td></tr>
-    <tr><td class="paramname">callback</td><td>An optional callback function to execute after cancellation. </td></tr>
-  </table>
-  </dd>
-</dl>
+<p>Acknowledges cancellation on the processor or inline after full shutdown. </p>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00090">90</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00126">126</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -853,16 +880,9 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Cancels all requests with the specified group ID and returns a future. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">group_id</td><td>The group identifier of requests to cancel. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A <span class="tt">std::future&lt;void&gt;</span> that becomes ready when the cancellation process is complete. </dd></dl>
+<p>Returns a future that becomes ready after group cancellation is processed. </p>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00131">131</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00144">144</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -893,16 +913,9 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Cancels all requests with the specified group ID. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">group_id</td><td>The group identifier of requests to cancel. </td></tr>
-    <tr><td class="paramname">callback</td><td>An optional callback function to execute after cancellation. </td></tr>
-  </table>
-  </dd>
-</dl>
+<p>Acknowledges group cancellation on the processor or inline after full shutdown. </p>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00123">123</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00139">139</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1239,7 +1252,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A pair containing the unique request ID and a future with the response details. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00450">450</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00437">437</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1298,7 +1311,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Unique identifier of the HTTP request if successfully added, or 0 on failure. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00436">436</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00423">423</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1351,7 +1364,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The unique identifier of the HTTP request if successfully added, or 0 on failure. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00421">421</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00408">408</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1404,7 +1417,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A pair containing the unique request ID and a future with the response details. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00522">522</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00497">497</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1469,7 +1482,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Unique identifier of the HTTP request if successfully added, or 0 on failure. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00506">506</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00481">481</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1528,7 +1541,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The unique identifier of the HTTP request if successfully added, or 0 on failure. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00489">489</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00464">464</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1605,7 +1618,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Unique identifier of the HTTP request if successfully added, or 0 on failure. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00388">388</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00375">375</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1676,7 +1689,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The unique identifier of the HTTP request if successfully added, or 0 on failure. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00353">353</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00340">340</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1735,7 +1748,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A pair containing the unique request ID and a future with the response details. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00309">309</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00308">308</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1806,7 +1819,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Unique identifier of the HTTP request if successfully added, or 0 on failure. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00277">277</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00276">276</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1871,7 +1884,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The unique identifier of the HTTP request if successfully added, or 0 on failure. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00245">245</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00244">244</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1907,7 +1920,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A future containing the <a class="el" href="#a3edebba92661af6dfefe442ba4ee09f4" title="Owning pointer to an HTTP response.">HttpResponsePtr</a> with the response details. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00219">219</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00222">222</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -1948,7 +1961,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if the request was successfully added to the manager, false otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00210">210</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00213">213</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -2019,7 +2032,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A ready <a class="el" href="#a3edebba92661af6dfefe442ba4ee09f4" title="Owning pointer to an HTTP response.">HttpResponsePtr</a> describing the rejection. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00156">156</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00154">154</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -2050,6 +2063,35 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Configured queue limit, or <span class="tt">0</span> if the queue is unbounded. </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00083">83</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aaf4152c4fb68d543e3fbb88b31352f12" name="aaf4152c4fb68d543e3fbb88b31352f12"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf4152c4fb68d543e3fbb88b31352f12">&#9670;&#160;</a></span>max_total_receive_memory_bytes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t kurlyk::max_total_receive_memory_bytes </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the configured aggregate receive limit, or zero if unlimited. </p>
+
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00095">95</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -2146,6 +2188,35 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a0fa70f4d7170c82a21d54ac7e1ae6f34" name="a0fa70f4d7170c82a21d54ac7e1ae6f34"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0fa70f4d7170c82a21d54ac7e1ae6f34">&#9670;&#160;</a></span>peak_receive_memory_bytes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t kurlyk::peak_receive_memory_bytes </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the maximum concurrent charge since the last successful configuration. </p>
+
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00105">105</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+
+</div>
+</div>
 <a id="acb3c4a47343ed818b4579d9ad5c918bf" name="acb3c4a47343ed818b4579d9ad5c918bf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acb3c4a47343ed818b4579d9ad5c918bf">&#9670;&#160;</a></span>process()</h2>
 
@@ -2173,6 +2244,35 @@ Functions</h2></td></tr>
 <p>This function should be called periodically if the library is used in synchronous mode. </p>
 
 <p class="definition">Definition at line <a class="el" href="runtime_8hpp_source.html#l00032">32</a> of file <a class="el" href="runtime_8hpp_source.html">runtime.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a92b8fbdfb13b9581fd92b40d21077eb8" name="a92b8fbdfb13b9581fd92b40d21077eb8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a92b8fbdfb13b9581fd92b40d21077eb8">&#9670;&#160;</a></span>receive_memory_bytes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t kurlyk::receive_memory_bytes </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns current storage charges for all budgeted attempts. </p>
+
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00100">100</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -2280,7 +2380,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00172">172</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00170">170</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -2319,6 +2419,42 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a87f44d998e356c0755f684d1a8f5689a" name="a87f44d998e356c0755f684d1a8f5689a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87f44d998e356c0755f684d1a8f5689a">&#9670;&#160;</a></span>set_max_total_receive_memory_bytes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool kurlyk::set_max_total_receive_memory_bytes </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sets the engine receive budget and starts a new peak measurement. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">bytes</td><td>Maximum total charge across attempts, or zero for no aggregate limit. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>False if any transfer is active. The previous policy then stays in force. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00090">90</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a3b37e9b3d22d6b803c8885bbd47ad56e" name="a3b37e9b3d22d6b803c8885bbd47ad56e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3b37e9b3d22d6b803c8885bbd47ad56e">&#9670;&#160;</a></span>shutdown()</h2>
 
@@ -2342,8 +2478,8 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Shuts down all network operations, resetting the state of the network worker and clearing pending requests. </p>
-<p>Use this function to stop all network operations and prepare the library for shutdown. </p>
+<p>Requests the same one-shot shutdown as <a class="el" href="#a874abdd250d6f1c6c8433dd28dc22418" title="Deinitializes the Kurlyk library, stopping async processing or cleaning up synchronous state.">deinit()</a>. </p>
+<dl class="section note"><dt>Note</dt><dd>From a callback the processor drains after returning. External callers wait for completion. </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="runtime_8hpp_source.html#l00038">38</a> of file <a class="el" href="runtime_8hpp_source.html">runtime.hpp</a>.</p>
 
@@ -2386,7 +2522,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="structkurlyk_1_1SubmitResult.html" title="Represents the synchronous result of trying to enqueue or submit work.">SubmitResult</a> describing whether the request was accepted into the queue. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00195">195</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00193">193</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>
@@ -2582,6 +2718,88 @@ template&lt;&gt; </div>
 <p>Converts a <a class="el" href="#a5f6eb950ad463a77162efedc98f73d47" title="Types of WebSocket events.">WebSocketEventType</a> enum value to its string representation. </p>
 
 <p class="definition">Definition at line <a class="el" href="type__utils_8hpp_source.html#l00028">28</a> of file <a class="el" href="type__utils_8hpp_source.html">type_utils.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad88b0f5966861480402259684ee42f7b" name="ad88b0f5966861480402259684ee42f7b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad88b0f5966861480402259684ee42f7b">&#9670;&#160;</a></span>try_cancel_request_by_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool kurlyk::try_cancel_request_by_id </td>
+          <td>(</td>
+          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>request_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::function&lt; void()&gt;</td>          <td class="paramname"><span class="paramname"><em>callback</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Registers cancellation of a request without waiting for the processor. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">request_id</td><td>Zero or an unknown ID produces a no-op acknowledgement. </td></tr>
+    <tr><td class="paramname">callback</td><td>Optional acknowledgement, delivered only if accepted. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if registered. False once shutdown has started. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00113">113</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ae7fd2729e64342c35a9ea820f0f74226" name="ae7fd2729e64342c35a9ea820f0f74226"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae7fd2729e64342c35a9ea820f0f74226">&#9670;&#160;</a></span>try_cancel_requests_by_group_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool kurlyk::try_cancel_requests_by_group_id </td>
+          <td>(</td>
+          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>group_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::function&lt; void()&gt;</td>          <td class="paramname"><span class="paramname"><em>callback</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Registers cancellation of the current members of an explicit group. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">group_id</td><td>Zero never targets ungrouped requests. </td></tr>
+    <tr><td class="paramname">callback</td><td>Optional acknowledgement on the processor after settlement. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if registered. False once shutdown has started. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="http_2utils_8hpp_source.html#l00121">121</a> of file <a class="el" href="http_2utils_8hpp_source.html">utils.hpp</a>.</p>
 
 </div>
 </div>

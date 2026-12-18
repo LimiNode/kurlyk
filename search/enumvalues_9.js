@@ -1,9 +1,11 @@
 var searchData=
 [
-  ['reconnecting_0',['RECONNECTING',['../classkurlyk_1_1BaseWebSocketClient.html#a90b3688aedeb9c7a6d8fea9083f8c43fadb972eb9aae14fd469f2a622acb2148d',1,'kurlyk::BaseWebSocketClient::RECONNECTING'],['../classkurlyk_1_1EmscriptenWebSocketClientAdapter.html#addc863707fa6f03603297732a1207a0fadb972eb9aae14fd469f2a622acb2148d',1,'kurlyk::EmscriptenWebSocketClientAdapter::RECONNECTING']]],
-  ['requestconnect_1',['RequestConnect',['../classkurlyk_1_1BaseWebSocketClient.html#ad14518b9ad14309b3af910e4d47838a8a4f910578af6af830b7ba847f1be6289a',1,'kurlyk::BaseWebSocketClient::RequestConnect'],['../classkurlyk_1_1EmscriptenWebSocketClientAdapter.html#aee6b756d1774e1256c8234637b377b80a4f910578af6af830b7ba847f1be6289a',1,'kurlyk::EmscriptenWebSocketClientAdapter::RequestConnect']]],
-  ['requestdisconnect_2',['RequestDisconnect',['../classkurlyk_1_1BaseWebSocketClient.html#ad14518b9ad14309b3af910e4d47838a8ab49c39bf7c3be897ef4314ea4d073bcb',1,'kurlyk::BaseWebSocketClient::RequestDisconnect'],['../classkurlyk_1_1EmscriptenWebSocketClientAdapter.html#aee6b756d1774e1256c8234637b377b80ab49c39bf7c3be897ef4314ea4d073bcb',1,'kurlyk::EmscriptenWebSocketClientAdapter::RequestDisconnect']]],
-  ['responsetoolarge_3',['ResponseTooLarge',['../namespacekurlyk_1_1utils.html#a1b2f911d69c83070bd7ce9ce320950e8aea049755df7d3ac3339ed1be31f670ee',1,'kurlyk::utils']]],
-  ['rl_5fgeneral_4',['RL_GENERAL',['../namespacekurlyk.html#a23c88f8eb4092642746144a019793ccface1b45fae7118ee510d863ac32a3a5d0',1,'kurlyk']]],
-  ['rl_5fspecific_5',['RL_SPECIFIC',['../namespacekurlyk.html#a23c88f8eb4092642746144a019793ccfad54b304aff8898490616feb2df0b5590',1,'kurlyk']]]
+  ['protocolviolation_0',['ProtocolViolation',['../namespacekurlyk_1_1utils.html#a59cab8e0e0a2e21d60d85065c5582224a2f5247f04105550c622d1918515aaacc',1,'kurlyk::utils']]],
+  ['proxy_5fhttp_1',['PROXY_HTTP',['../namespacekurlyk.html#a28765fa05a81543bbe931861c0fe0c3da7df92075ddc48c0c2e21a8dcfa3b11f7',1,'kurlyk']]],
+  ['proxy_5fhttp_5f1_5f0_2',['PROXY_HTTP_1_0',['../namespacekurlyk.html#a28765fa05a81543bbe931861c0fe0c3da850052fd7b58429d2862ae4f4cccede3',1,'kurlyk']]],
+  ['proxy_5fhttps_3',['PROXY_HTTPS',['../namespacekurlyk.html#a28765fa05a81543bbe931861c0fe0c3da7f825d47094d1c989bcf5aab7ae48ee0',1,'kurlyk']]],
+  ['proxy_5fsocks4_4',['PROXY_SOCKS4',['../namespacekurlyk.html#a28765fa05a81543bbe931861c0fe0c3da97a1a06b3beee792dd42d9850e8d71e1',1,'kurlyk']]],
+  ['proxy_5fsocks4a_5',['PROXY_SOCKS4A',['../namespacekurlyk.html#a28765fa05a81543bbe931861c0fe0c3da3876f8f1b9732fe4b1e0f1306de0438c',1,'kurlyk']]],
+  ['proxy_5fsocks5_6',['PROXY_SOCKS5',['../namespacekurlyk.html#a28765fa05a81543bbe931861c0fe0c3dae4033f766ce3566ab38892a226ad7449',1,'kurlyk']]],
+  ['proxy_5fsocks5_5fhostname_7',['PROXY_SOCKS5_HOSTNAME',['../namespacekurlyk.html#a28765fa05a81543bbe931861c0fe0c3da766ae623dbac95530c955f38a281272b',1,'kurlyk']]]
 ];

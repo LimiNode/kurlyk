@@ -1,12 +1,23 @@
 var searchData=
 [
-  ['test_5furl_0',['test_url',['../structkurlyk_1_1ProxyCheckOptions.html#a3ffa7ccf31308552ccccf18d56d25fba',1,'kurlyk::ProxyCheckOptions']]],
-  ['timeout_1',['timeout',['../classkurlyk_1_1HttpRequest.html#a26d7a2976007a657247d0ab7b1e8b931',1,'kurlyk::HttpRequest']]],
-  ['tls_5flatency_5fms_2',['tls_latency_ms',['../structkurlyk_1_1ProxyCheckResult.html#a2cdf281f594a039a13bdc6c17daf5b58',1,'kurlyk::ProxyCheckResult']]],
-  ['token_3',['token',['../structkurlyk_1_1AuthResult.html#adc511c6ecaec256cd3f7d7ad47e7e79e',1,'kurlyk::AuthResult']]],
-  ['token_5fendpoint_4',['token_endpoint',['../structkurlyk_1_1OAuthConfig.html#ac222427474d04e5836728d00cd17cb2b',1,'kurlyk::OAuthConfig']]],
-  ['token_5ftype_5',['token_type',['../structkurlyk_1_1OAuthToken.html#adb98497aba71e29f160d09a02d1c48c2',1,'kurlyk::OAuthToken']]],
-  ['total_5flatency_5fms_6',['total_latency_ms',['../structkurlyk_1_1ProxyCheckResult.html#a5e484189f18683a47cadb108a09ab301',1,'kurlyk::ProxyCheckResult']]],
-  ['total_5ftime_7',['total_time',['../classkurlyk_1_1HttpResponse.html#a0b5df61b0c6534ea0896a698640adffb',1,'kurlyk::HttpResponse']]],
-  ['ttfb_5fms_8',['ttfb_ms',['../structkurlyk_1_1ProxyCheckResult.html#ad37b584289ab68873a4fbdbf7e42850f',1,'kurlyk::ProxyCheckResult']]]
+  ['rate_5flimit_5fid_0',['rate_limit_id',['../classkurlyk_1_1WebSocketSendInfo.html#a028206e40813a92c94b22d51f2d78f65',1,'kurlyk::WebSocketSendInfo']]],
+  ['rate_5flimits_1',['rate_limits',['../classkurlyk_1_1WebSocketConfig.html#a69ad6b109e288a9565016fa0688db218',1,'kurlyk::WebSocketConfig']]],
+  ['raw_5fresponse_2',['raw_response',['../structkurlyk_1_1AuthResult.html#a5ef6275bbe0eb1cbbad14d32d9e123ad',1,'kurlyk::AuthResult::raw_response'],['../structkurlyk_1_1OAuthToken.html#a50b001192277593d9e9ede0b3c2b29c9',1,'kurlyk::OAuthToken::raw_response']]],
+  ['reachable_3',['reachable',['../structkurlyk_1_1ProxyCheckResult.html#a2a6f9124ac7d253c2ba4ff8d636218fb',1,'kurlyk::ProxyCheckResult']]],
+  ['ready_4',['ready',['../classkurlyk_1_1HttpResponse.html#af806019492eb7f3db13324f768dc2e2d',1,'kurlyk::HttpResponse']]],
+  ['reconnect_5',['reconnect',['../classkurlyk_1_1WebSocketConfig.html#ae0ad7d538b3ad4f30b9e3a48e92e6009',1,'kurlyk::WebSocketConfig']]],
+  ['reconnect_5fattempts_6',['reconnect_attempts',['../classkurlyk_1_1WebSocketConfig.html#a64f6c677bade08036aefdf22803490ae',1,'kurlyk::WebSocketConfig']]],
+  ['reconnect_5fdelay_7',['reconnect_delay',['../classkurlyk_1_1WebSocketConfig.html#ad902d114383b7569691e627f4e49b4b5',1,'kurlyk::WebSocketConfig']]],
+  ['redirect_5furi_8',['redirect_uri',['../structkurlyk_1_1OAuthConfig.html#a4cf8b15900e9b347499a10449464e800',1,'kurlyk::OAuthConfig']]],
+  ['refresh_5ftoken_9',['refresh_token',['../structkurlyk_1_1OAuthToken.html#ae8827f90b7fb6b18caf69bee21ad0655',1,'kurlyk::OAuthToken']]],
+  ['removed_10',['removed',['../structkurlyk_1_1HttpRateLimiter_1_1LimitData.html#a47fbcdcf672abdf2a274c1ed686c0a19',1,'kurlyk::HttpRateLimiter::LimitData']]],
+  ['request_11',['request',['../classkurlyk_1_1HttpRequestContext.html#a30c83e8c998d1f0bb35dfbe04f86d384',1,'kurlyk::HttpRequestContext']]],
+  ['request_5fid_12',['request_id',['../classkurlyk_1_1HttpRequest.html#a78ff7a6b8f0c081f1a7bbe41cc470406',1,'kurlyk::HttpRequest']]],
+  ['request_5ftimeout_13',['request_timeout',['../structkurlyk_1_1ProxyCheckOptions.html#ae17d3f82185a3fa8d053af5ae15c86a1',1,'kurlyk::ProxyCheckOptions::request_timeout'],['../classkurlyk_1_1WebSocketConfig.html#ae539bf1796067b4b55c8ab79bd8878d3',1,'kurlyk::WebSocketConfig::request_timeout']]],
+  ['request_5ftimeout_5fseconds_14',['request_timeout_seconds',['../structkurlyk_1_1HttpServerConfig.html#ad09bdd3d5bf5030a2a39f013482df47a',1,'kurlyk::HttpServerConfig']]],
+  ['requests_15',['requests',['../structkurlyk_1_1HttpRequestManager_1_1Cancellations.html#afb59c9d5631cf0a56f076ce3ddf70c06',1,'kurlyk::HttpRequestManager::Cancellations']]],
+  ['requests_5fper_5fperiod_16',['requests_per_period',['../structkurlyk_1_1HttpRateLimiter_1_1LimitData.html#aa0e34b6deb26a4c981d25fdb126d8485',1,'kurlyk::HttpRateLimiter::LimitData::requests_per_period'],['../structkurlyk_1_1WebSocketRateLimiter_1_1LimitData.html#a1055255e090ba931895e84213e7f6118',1,'kurlyk::WebSocketRateLimiter::LimitData::requests_per_period'],['../structkurlyk_1_1WebSocketConfig_1_1RateLimitData.html#acfed9ae17b4e25a007cb4ea61994295d',1,'kurlyk::WebSocketConfig::RateLimitData::requests_per_period']]],
+  ['retry_5fattempt_17',['retry_attempt',['../classkurlyk_1_1HttpResponse.html#a04053b260e4c788a826abe79bb530d82',1,'kurlyk::HttpResponse::retry_attempt'],['../classkurlyk_1_1HttpRequestContext.html#a76bebebc68d4df78b33fe881e92668e3',1,'kurlyk::HttpRequestContext::retry_attempt']]],
+  ['retry_5fattempts_18',['retry_attempts',['../classkurlyk_1_1HttpRequest.html#ac0d9f61c44eab9ce4e2fb1bac95f1d55',1,'kurlyk::HttpRequest']]],
+  ['retry_5fdelay_5fms_19',['retry_delay_ms',['../classkurlyk_1_1HttpRequest.html#a7df310a8040c23d71786147dbf561373',1,'kurlyk::HttpRequest']]]
 ];

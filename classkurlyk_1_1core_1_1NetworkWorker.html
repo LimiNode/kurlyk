@@ -139,31 +139,43 @@ Public Types</h2></td></tr>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aad79c399cd0400e504429df0ab9b03d2" id="r_aad79c399cd0400e504429df0ab9b03d2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aad79c399cd0400e504429df0ab9b03d2">add_error_handler</a> (<a class="el" href="#adb3a3f6ee021097470f74ec38fdfdfb9">ErrorHandler</a> handler)</td></tr>
 <tr class="memdesc:aad79c399cd0400e504429df0ab9b03d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers a callback for handling network errors.  <br /></td></tr>
-<tr class="memitem:a57ed914c2e94943bf48b59b2fc582079" id="r_a57ed914c2e94943bf48b59b2fc582079"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a57ed914c2e94943bf48b59b2fc582079">handle_error</a> (const std::exception &amp;e, const char *msg, const char *file, int line, const char *func)</td></tr>
-<tr class="memdesc:a57ed914c2e94943bf48b59b2fc582079"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dispatches an exception to all registered error handlers.  <br /></td></tr>
-<tr class="memitem:a6371b46b732d5f1208ca92f87b7b3819" id="r_a6371b46b732d5f1208ca92f87b7b3819"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6371b46b732d5f1208ca92f87b7b3819">handle_error</a> (std::exception_ptr eptr, const char *msg, const char *file, int line, const char *func)</td></tr>
-<tr class="memdesc:a6371b46b732d5f1208ca92f87b7b3819"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handles an exception captured as exception_ptr.  <br /></td></tr>
+<tr class="memitem:ae5ada0d4f3f7f3f36d37572ab51c6e5e" id="r_ae5ada0d4f3f7f3f36d37572ab51c6e5e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae5ada0d4f3f7f3f36d37572ab51c6e5e">handle_error</a> (const std::exception &amp;e, const char *msg, const char *file, int line, const char *func) noexcept</td></tr>
+<tr class="memdesc:ae5ada0d4f3f7f3f36d37572ab51c6e5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dispatches an exception to all registered error handlers.  <br /></td></tr>
+<tr class="memitem:a900f49a78163252d3e2b8aa6480aff15" id="r_a900f49a78163252d3e2b8aa6480aff15"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a900f49a78163252d3e2b8aa6480aff15">handle_error</a> (std::exception_ptr eptr, const char *msg, const char *file, int line, const char *func) noexcept</td></tr>
+<tr class="memdesc:a900f49a78163252d3e2b8aa6480aff15"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handles an exception captured as exception_ptr.  <br /></td></tr>
 <tr class="memitem:ad4ae7f9325100827d9bef4467cc5e064" id="r_ad4ae7f9325100827d9bef4467cc5e064"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ad4ae7f9325100827d9bef4467cc5e064">is_worker_thread</a> () const</td></tr>
-<tr class="memdesc:ad4ae7f9325100827d9bef4467cc5e064"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if the calling thread is the worker thread.  <br /></td></tr>
+<tr class="memdesc:ad4ae7f9325100827d9bef4467cc5e064"><td class="mdescLeft">&#160;</td><td class="mdescRight">True only on the active background worker or manual processor.  <br /></td></tr>
+<tr class="memitem:a44ee69f9f9a70d443b8bf43045b8ba68" id="r_a44ee69f9f9a70d443b8bf43045b8ba68"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a44ee69f9f9a70d443b8bf43045b8ba68">is_stopping</a> () const</td></tr>
+<tr class="memdesc:a44ee69f9f9a70d443b8bf43045b8ba68"><td class="mdescLeft">&#160;</td><td class="mdescRight">True from the start of the one-shot shutdown, including after the drain.  <br /></td></tr>
+<tr class="memitem:a52f73fe73c0a44f8ad9ea7c95bfb8fb9" id="r_a52f73fe73c0a44f8ad9ea7c95bfb8fb9"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a52f73fe73c0a44f8ad9ea7c95bfb8fb9">try_add_task</a> (std::function&lt; void()&gt; &amp;&amp;task)</td></tr>
+<tr class="memdesc:a52f73fe73c0a44f8ad9ea7c95bfb8fb9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueues a task unless the last shutdown drain has closed the queue.  <br /></td></tr>
 <tr class="memitem:a3aaf9e4b556c1696075611b20dddd1c1" id="r_a3aaf9e4b556c1696075611b20dddd1c1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3aaf9e4b556c1696075611b20dddd1c1">add_task</a> (std::function&lt; void()&gt; task)</td></tr>
-<tr class="memdesc:a3aaf9e4b556c1696075611b20dddd1c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a task to the queue and notifies the worker thread.  <br /></td></tr>
+<tr class="memdesc:a3aaf9e4b556c1696075611b20dddd1c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Schedules a worker task while the dispatch queue is open.  <br /></td></tr>
 <tr class="memitem:aa6b6444e9bcf7eb28f35473d16059fcb" id="r_aa6b6444e9bcf7eb28f35473d16059fcb"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa6b6444e9bcf7eb28f35473d16059fcb">register_manager</a> (<a class="el" href="classkurlyk_1_1core_1_1INetworkTaskManager.html">INetworkTaskManager</a> *manager)</td></tr>
-<tr class="memdesc:aa6b6444e9bcf7eb28f35473d16059fcb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers a network task manager to be managed by the <a class="el" href="classkurlyk_1_1core_1_1NetworkWorker.html" title="Singleton worker that manages asynchronous network operations, including HTTP requests and WebSocket ...">NetworkWorker</a>.  <br /></td></tr>
+<tr class="memdesc:aa6b6444e9bcf7eb28f35473d16059fcb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers a manager that remains valid for the lifetime of the worker.  <br /></td></tr>
 <tr class="memitem:a66c599a6b1995dc77f96567fadb831ae" id="r_a66c599a6b1995dc77f96567fadb831ae"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a66c599a6b1995dc77f96567fadb831ae">process</a> ()</td></tr>
-<tr class="memdesc:a66c599a6b1995dc77f96567fadb831ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Processes all queued tasks and active HTTP and WebSocket requests.  <br /></td></tr>
+<tr class="memdesc:a66c599a6b1995dc77f96567fadb831ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advances manual processing once. Nested and concurrent pumps are ignored.  <br /></td></tr>
+<tr class="memitem:a48cf229426d74b31fc56b551bfd87ac4" id="r_a48cf229426d74b31fc56b551bfd87ac4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a48cf229426d74b31fc56b551bfd87ac4">wait_for_cancellation</a> (std::future&lt; void &gt; &amp;completion)</td></tr>
+<tr class="memdesc:a48cf229426d74b31fc56b551bfd87ac4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits for cancellation, advancing a manual worker when no pump is active.  <br /></td></tr>
 <tr class="memitem:a05248e914a6f70ffc8cb678835c86c91" id="r_a05248e914a6f70ffc8cb678835c86c91"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a05248e914a6f70ffc8cb678835c86c91">notify</a> ()</td></tr>
-<tr class="memdesc:a05248e914a6f70ffc8cb678835c86c91"><td class="mdescLeft">&#160;</td><td class="mdescRight">Notifies the worker to begin processing requests or tasks.  <br /></td></tr>
-<tr class="memitem:a9d413f2d133d0928fe43a0f3a85ecbac" id="r_a9d413f2d133d0928fe43a0f3a85ecbac"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9d413f2d133d0928fe43a0f3a85ecbac">start</a> (const bool use_async)</td></tr>
-<tr class="memdesc:a9d413f2d133d0928fe43a0f3a85ecbac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts the worker thread for asynchronous task processing.  <br /></td></tr>
+<tr class="memdesc:a05248e914a6f70ffc8cb678835c86c91"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wakes up the background worker.  <br /></td></tr>
+<tr class="memitem:ad67f9f89ba07cfc7f8148169b0fb0c85" id="r_ad67f9f89ba07cfc7f8148169b0fb0c85"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad67f9f89ba07cfc7f8148169b0fb0c85">start</a> (bool use_async)</td></tr>
+<tr class="memdesc:ad67f9f89ba07cfc7f8148169b0fb0c85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts background or manual processing once.  <br /></td></tr>
 <tr class="memitem:a013924d8f046915f31b66097ce0156ba" id="r_a013924d8f046915f31b66097ce0156ba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a013924d8f046915f31b66097ce0156ba">stop</a> ()</td></tr>
-<tr class="memdesc:a013924d8f046915f31b66097ce0156ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stops the worker thread, ensuring all tasks are completed.  <br /></td></tr>
+<tr class="memdesc:a013924d8f046915f31b66097ce0156ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Requests shutdown.  <br /></td></tr>
 <tr class="memitem:abf2796d312fdeb0024771c4f95ad28cf" id="r_abf2796d312fdeb0024771c4f95ad28cf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abf2796d312fdeb0024771c4f95ad28cf">shutdown</a> ()</td></tr>
-<tr class="memdesc:abf2796d312fdeb0024771c4f95ad28cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shuts down the worker, clearing all active requests and pending tasks.  <br /></td></tr>
+<tr class="memdesc:abf2796d312fdeb0024771c4f95ad28cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stops the worker and its managers on the processing thread.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a39d958eab38ba3076e43b0e72cc7b29a" id="r_a39d958eab38ba3076e43b0e72cc7b29a"><td class="memItemLeft">static <a class="el" href="#ad3f0812494737a2f4a82bb460c8db832">NetworkWorker</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a39d958eab38ba3076e43b0e72cc7b29a">get_instance</a> ()</td></tr>
 <tr class="memdesc:a39d958eab38ba3076e43b0e72cc7b29a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the singleton instance of <a class="el" href="classkurlyk_1_1core_1_1NetworkWorker.html" title="Singleton worker that manages asynchronous network operations, including HTTP requests and WebSocket ...">NetworkWorker</a>.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-types" class="groupheader"><a id="pri-types" name="pri-types"></a>
+Private Types</h2></td></tr>
+<tr class="memitem:a771c3c11abf352e729843c056bff3364" id="r_a771c3c11abf352e729843c056bff3364"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a771c3c11abf352e729843c056bff3364">Managers</a> = std::vector&lt;<a class="el" href="classkurlyk_1_1core_1_1INetworkTaskManager.html">INetworkTaskManager</a>*&gt;</td></tr>
+<tr class="memitem:acfea88ecec4df9c8829288c08fcbc5bf" id="r_acfea88ecec4df9c8829288c08fcbc5bf"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#acfea88ecec4df9c8829288c08fcbc5bf">TaskList</a> = std::list&lt;std::function&lt;void()&gt;&gt;</td></tr>
+<tr class="memitem:ac32f6a63e52903a6d9624f7ed3a35a30" id="r_ac32f6a63e52903a6d9624f7ed3a35a30"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ac32f6a63e52903a6d9624f7ed3a35a30">ErrorHandlers</a> = std::vector&lt;std::shared_ptr&lt;const <a class="el" href="#adb3a3f6ee021097470f74ec38fdfdfb9">ErrorHandler</a>&gt;&gt;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -175,49 +187,45 @@ Private Member Functions</h2></td></tr>
 <tr class="memdesc:a599591e4b2846487d55933f1cddb4222"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deleted copy constructor to enforce the singleton pattern.  <br /></td></tr>
 <tr class="memitem:a755d42c6d621c1b3d023c7efc405e2fc" id="r_a755d42c6d621c1b3d023c7efc405e2fc"><td class="memItemLeft"><a class="el" href="#ad3f0812494737a2f4a82bb460c8db832">NetworkWorker</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a755d42c6d621c1b3d023c7efc405e2fc">operator=</a> (const <a class="el" href="#ad3f0812494737a2f4a82bb460c8db832">NetworkWorker</a> &amp;)=delete</td></tr>
 <tr class="memdesc:a755d42c6d621c1b3d023c7efc405e2fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deleted copy assignment operator to enforce the singleton pattern.  <br /></td></tr>
-<tr class="memitem:a93df14a541c38e6b560ddc34ce26cc40" id="r_a93df14a541c38e6b560ddc34ce26cc40"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a93df14a541c38e6b560ddc34ce26cc40">process_tasks</a> ()</td></tr>
-<tr class="memdesc:a93df14a541c38e6b560ddc34ce26cc40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Processes all tasks in the task list, then clears the list.  <br /></td></tr>
-<tr class="memitem:a2d6f72f909ca34072015fdd4e49d2449" id="r_a2d6f72f909ca34072015fdd4e49d2449"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2d6f72f909ca34072015fdd4e49d2449">has_pending_tasks</a> () const</td></tr>
-<tr class="memdesc:a2d6f72f909ca34072015fdd4e49d2449"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if there are any pending tasks in the task list.  <br /></td></tr>
+<tr class="memitem:a6ce196ebe2b2faf11ff3ee8e2ef46a4c" id="r_a6ce196ebe2b2faf11ff3ee8e2ef46a4c"><td class="memItemLeft">std::shared_ptr&lt; const <a class="el" href="#a771c3c11abf352e729843c056bff3364">Managers</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6ce196ebe2b2faf11ff3ee8e2ef46a4c">managers</a> () const</td></tr>
+<tr class="memitem:a7647d48dc4e52ade07250fd8224bc27c" id="r_a7647d48dc4e52ade07250fd8224bc27c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7647d48dc4e52ade07250fd8224bc27c">run</a> ()</td></tr>
+<tr class="memitem:a7ed00081e882ced9b7ba6104308ff111" id="r_a7ed00081e882ced9b7ba6104308ff111"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7ed00081e882ced9b7ba6104308ff111">process_once</a> ()</td></tr>
+<tr class="memitem:a33db83b1739ec65f8c05139b1dfe130a" id="r_a33db83b1739ec65f8c05139b1dfe130a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a33db83b1739ec65f8c05139b1dfe130a">drain</a> ()</td></tr>
+<tr class="memitem:a158a4647d3922c6178d06d65285d2a78" id="r_a158a4647d3922c6178d06d65285d2a78"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a158a4647d3922c6178d06d65285d2a78">process_tasks</a> (bool closing)</td></tr>
 <tr class="memitem:a57c5d4ef089e328f4dd439d328fc9769" id="r_a57c5d4ef089e328f4dd439d328fc9769"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a57c5d4ef089e328f4dd439d328fc9769">is_loaded</a> () const</td></tr>
-<tr class="memdesc:a57c5d4ef089e328f4dd439d328fc9769"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if the <a class="el" href="classkurlyk_1_1core_1_1NetworkWorker.html" title="Singleton worker that manages asynchronous network operations, including HTTP requests and WebSocket ...">NetworkWorker</a> has pending tasks or active network events.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
+<tr class="memitem:a23c4705ec0ed46bc21ed015fd249b16b" id="r_a23c4705ec0ed46bc21ed015fd249b16b"><td class="memItemLeft">std::mutex&#160;</td><td class="memItemRight"><a class="el" href="#a23c4705ec0ed46bc21ed015fd249b16b">m_lifecycle_mutex</a></td></tr>
+<tr class="memdesc:a23c4705ec0ed46bc21ed015fd249b16b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Protects startup and exclusive processing ownership.  <br /></td></tr>
+<tr class="memitem:a5a95618c90d3b9b8c011ff4bc99aad46" id="r_a5a95618c90d3b9b8c011ff4bc99aad46"><td class="memItemLeft">std::condition_variable&#160;</td><td class="memItemRight"><a class="el" href="#a5a95618c90d3b9b8c011ff4bc99aad46">m_stopped_condition</a></td></tr>
+<tr class="memdesc:a5a95618c90d3b9b8c011ff4bc99aad46"><td class="mdescLeft">&#160;</td><td class="mdescRight">External stop callers waiting on a manual pump.  <br /></td></tr>
+<tr class="memitem:ab8ce9682700c2c10bf9c9be7db35236e" id="r_ab8ce9682700c2c10bf9c9be7db35236e"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab8ce9682700c2c10bf9c9be7db35236e">m_started</a> = false</td></tr>
+<tr class="memitem:a0b5212794b2e3115e58edcf3b3959262" id="r_a0b5212794b2e3115e58edcf3b3959262"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a0b5212794b2e3115e58edcf3b3959262">m_finished</a> = false</td></tr>
 <tr class="memitem:a831cb2e64d4af46292c4ad30415ac27e" id="r_a831cb2e64d4af46292c4ad30415ac27e"><td class="memItemLeft">std::shared_future&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a831cb2e64d4af46292c4ad30415ac27e">m_future</a></td></tr>
-<tr class="memdesc:a831cb2e64d4af46292c4ad30415ac27e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Future for managing asynchronous worker execution.  <br /></td></tr>
 <tr class="memitem:a587df508f64aa9789e7df5a2099e5e24" id="r_a587df508f64aa9789e7df5a2099e5e24"><td class="memItemLeft">std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a587df508f64aa9789e7df5a2099e5e24">m_shutdown</a> = ATOMIC_VAR_INIT(false)</td></tr>
-<tr class="memdesc:a587df508f64aa9789e7df5a2099e5e24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flag indicating if shutdown has been requested.  <br /></td></tr>
-<tr class="memitem:ad4ba30eb4587cefb56128143c0ef90f2" id="r_ad4ba30eb4587cefb56128143c0ef90f2"><td class="memItemLeft">std::thread::id&#160;</td><td class="memItemRight"><a class="el" href="#ad4ba30eb4587cefb56128143c0ef90f2">m_worker_thread_id</a></td></tr>
-<tr class="memdesc:ad4ba30eb4587cefb56128143c0ef90f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">ID of the async worker thread, if started.  <br /></td></tr>
+<tr class="memitem:a17e2045510e03fe39bcd2e9d73bd12a6" id="r_a17e2045510e03fe39bcd2e9d73bd12a6"><td class="memItemLeft">std::thread::id&#160;</td><td class="memItemRight"><a class="el" href="#a17e2045510e03fe39bcd2e9d73bd12a6">m_processor</a></td></tr>
+<tr class="memdesc:a17e2045510e03fe39bcd2e9d73bd12a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Background thread or temporary manual owner.  <br /></td></tr>
 <tr class="memitem:ae743a4e2ea17391b54fe3f419641a469" id="r_ae743a4e2ea17391b54fe3f419641a469"><td class="memItemLeft">std::mutex&#160;</td><td class="memItemRight"><a class="el" href="#ae743a4e2ea17391b54fe3f419641a469">m_notify_mutex</a></td></tr>
-<tr class="memdesc:ae743a4e2ea17391b54fe3f419641a469"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mutex for managing worker notifications.  <br /></td></tr>
 <tr class="memitem:a6b054713838d5eaaa5a95981bcfb79f3" id="r_a6b054713838d5eaaa5a95981bcfb79f3"><td class="memItemLeft">std::condition_variable&#160;</td><td class="memItemRight"><a class="el" href="#a6b054713838d5eaaa5a95981bcfb79f3">m_notify_condition</a></td></tr>
-<tr class="memdesc:a6b054713838d5eaaa5a95981bcfb79f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Condition variable for notifying the worker.  <br /></td></tr>
 <tr class="memitem:a9ff5628fab1aea72f25ace7f250bd52a" id="r_a9ff5628fab1aea72f25ace7f250bd52a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a9ff5628fab1aea72f25ace7f250bd52a">m_notify</a> = false</td></tr>
-<tr class="memdesc:a9ff5628fab1aea72f25ace7f250bd52a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flag indicating whether a notification is pending. Access is always guarded by m_notify_mutex; atomic is unnecessary because the mutex provides the happens-before relation.  <br /></td></tr>
-<tr class="memitem:ad08056bd53e46f3ebc9f1eaf1b51f194" id="r_ad08056bd53e46f3ebc9f1eaf1b51f194"><td class="memItemLeft">std::mutex&#160;</td><td class="memItemRight"><a class="el" href="#ad08056bd53e46f3ebc9f1eaf1b51f194">m_is_worker_started_mutex</a></td></tr>
-<tr class="memdesc:ad08056bd53e46f3ebc9f1eaf1b51f194"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mutex to control worker thread initialization.  <br /></td></tr>
-<tr class="memitem:a2509769245f89a76777cd635cdd8a359" id="r_a2509769245f89a76777cd635cdd8a359"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2509769245f89a76777cd635cdd8a359">m_is_worker_started</a> = false</td></tr>
-<tr class="memdesc:a2509769245f89a76777cd635cdd8a359"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flag indicating if the worker thread is started.  <br /></td></tr>
 <tr class="memitem:acc24d046048d6c198b9f4955bf4e5610" id="r_acc24d046048d6c198b9f4955bf4e5610"><td class="memItemLeft">std::mutex&#160;</td><td class="memItemRight"><a class="el" href="#acc24d046048d6c198b9f4955bf4e5610">m_tasks_list_mutex</a></td></tr>
-<tr class="memdesc:acc24d046048d6c198b9f4955bf4e5610"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mutex for protecting access to the task list.  <br /></td></tr>
-<tr class="memitem:aa051a021a4c6b1294ad5dd3af5d594e7" id="r_aa051a021a4c6b1294ad5dd3af5d594e7"><td class="memItemLeft">std::list&lt; std::function&lt; void()&gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa051a021a4c6b1294ad5dd3af5d594e7">m_tasks_list</a></td></tr>
-<tr class="memdesc:aa051a021a4c6b1294ad5dd3af5d594e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">List of tasks queued for processing by the worker.  <br /></td></tr>
+<tr class="memitem:ab0cac3c95e5f50e3e286a932143b34a6" id="r_ab0cac3c95e5f50e3e286a932143b34a6"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab0cac3c95e5f50e3e286a932143b34a6">m_tasks_closed</a> = false</td></tr>
+<tr class="memdesc:ab0cac3c95e5f50e3e286a932143b34a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set atomically with observing the last empty queue.  <br /></td></tr>
+<tr class="memitem:ad62ef9d27ca582c6693b43b69a28b9da" id="r_ad62ef9d27ca582c6693b43b69a28b9da"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="#acfea88ecec4df9c8829288c08fcbc5bf">TaskList</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad62ef9d27ca582c6693b43b69a28b9da">m_tasks_list</a></td></tr>
+<tr class="memdesc:ad62ef9d27ca582c6693b43b69a28b9da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Queue allocated by producers and detached by the processor.  <br /></td></tr>
 <tr class="memitem:ab81ff06e93b9c7ea49614672a762ab85" id="r_ab81ff06e93b9c7ea49614672a762ab85"><td class="memItemLeft">std::mutex&#160;</td><td class="memItemRight"><a class="el" href="#ab81ff06e93b9c7ea49614672a762ab85">m_managers_mutex</a></td></tr>
 <tr class="memdesc:ab81ff06e93b9c7ea49614672a762ab85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mutex protecting access to registered managers.  <br /></td></tr>
-<tr class="memitem:a926cba14f8da5845917aea80a700eccb" id="r_a926cba14f8da5845917aea80a700eccb"><td class="memItemLeft">std::vector&lt; <a class="el" href="classkurlyk_1_1core_1_1INetworkTaskManager.html">INetworkTaskManager</a> * &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a926cba14f8da5845917aea80a700eccb">m_managers</a></td></tr>
-<tr class="memdesc:a926cba14f8da5845917aea80a700eccb"><td class="mdescLeft">&#160;</td><td class="mdescRight">List of registered network task managers.  <br /></td></tr>
+<tr class="memitem:a98e554edc98c1de1507af7e4e7257f46" id="r_a98e554edc98c1de1507af7e4e7257f46"><td class="memItemLeft">std::shared_ptr&lt; const <a class="el" href="#a771c3c11abf352e729843c056bff3364">Managers</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a98e554edc98c1de1507af7e4e7257f46">m_managers</a> = std::make_shared&lt;<a class="el" href="#a771c3c11abf352e729843c056bff3364">Managers</a>&gt;()</td></tr>
 <tr class="memitem:ad9cfc9c7d807134e7eb8fdc907f07878" id="r_ad9cfc9c7d807134e7eb8fdc907f07878"><td class="memItemLeft">std::mutex&#160;</td><td class="memItemRight"><a class="el" href="#ad9cfc9c7d807134e7eb8fdc907f07878">m_error_handlers_mutex</a></td></tr>
 <tr class="memdesc:ad9cfc9c7d807134e7eb8fdc907f07878"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mutex guarding the error handler list.  <br /></td></tr>
-<tr class="memitem:aec46ee5392921f305d009064cc3ead3c" id="r_aec46ee5392921f305d009064cc3ead3c"><td class="memItemLeft">std::vector&lt; <a class="el" href="#adb3a3f6ee021097470f74ec38fdfdfb9">ErrorHandler</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aec46ee5392921f305d009064cc3ead3c">m_error_handlers</a></td></tr>
-<tr class="memdesc:aec46ee5392921f305d009064cc3ead3c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Collection of registered error handlers.  <br /></td></tr>
+<tr class="memitem:adffe4ccc07e24ed3356b76b8feec3337" id="r_adffe4ccc07e24ed3356b76b8feec3337"><td class="memItemLeft">std::shared_ptr&lt; const <a class="el" href="#ac32f6a63e52903a6d9624f7ed3a35a30">ErrorHandlers</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#adffe4ccc07e24ed3356b76b8feec3337">m_error_handlers</a> = std::make_shared&lt;<a class="el" href="#ac32f6a63e52903a6d9624f7ed3a35a30">ErrorHandlers</a>&gt;()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Singleton worker that manages asynchronous network operations, including HTTP requests and WebSocket events. </p>
 <p>The <span class="tt"><a class="el" href="classkurlyk_1_1core_1_1NetworkWorker.html" title="Singleton worker that manages asynchronous network operations, including HTTP requests and WebSocket ...">NetworkWorker</a></span> is responsible for managing and processing network-related tasks in a separate thread. It supports adding tasks to a queue, notifying and starting the worker thread, and handling graceful shutdown. </p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00021">21</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00022">22</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="adb3a3f6ee021097470f74ec38fdfdfb9" name="adb3a3f6ee021097470f74ec38fdfdfb9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adb3a3f6ee021097470f74ec38fdfdfb9">&#9670;&#160;</a></span>ErrorHandler</h2>
@@ -231,7 +239,79 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00023">23</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00024">24</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ac32f6a63e52903a6d9624f7ed3a35a30" name="ac32f6a63e52903a6d9624f7ed3a35a30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac32f6a63e52903a6d9624f7ed3a35a30">&#9670;&#160;</a></span>ErrorHandlers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#ac32f6a63e52903a6d9624f7ed3a35a30">kurlyk::core::NetworkWorker::ErrorHandlers</a> = std::vector&lt;std::shared_ptr&lt;const <a class="el" href="#adb3a3f6ee021097470f74ec38fdfdfb9">ErrorHandler</a>&gt;&gt;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00220">220</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a771c3c11abf352e729843c056bff3364" name="a771c3c11abf352e729843c056bff3364"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a771c3c11abf352e729843c056bff3364">&#9670;&#160;</a></span>Managers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a771c3c11abf352e729843c056bff3364">kurlyk::core::NetworkWorker::Managers</a> = std::vector&lt;<a class="el" href="classkurlyk_1_1core_1_1INetworkTaskManager.html">INetworkTaskManager</a>*&gt;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00218">218</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="acfea88ecec4df9c8829288c08fcbc5bf" name="acfea88ecec4df9c8829288c08fcbc5bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acfea88ecec4df9c8829288c08fcbc5bf">&#9670;&#160;</a></span>TaskList</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#acfea88ecec4df9c8829288c08fcbc5bf">kurlyk::core::NetworkWorker::TaskList</a> = std::list&lt;std::function&lt;void()&gt;&gt;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00219">219</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -261,7 +341,7 @@ Private Attributes</h2></td></tr>
 
 <p>Private constructor to enforce singleton pattern. </p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00240">240</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00242">242</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -290,7 +370,7 @@ Private Attributes</h2></td></tr>
 
 <p>Private destructor, ensuring the worker thread stops on destruction. </p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00246">246</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00248">248</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -353,7 +433,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00034">34</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00035">35</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -380,15 +460,36 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Adds a task to the queue and notifies the worker thread. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">task</td><td>A function or lambda with no arguments to be executed by the worker. </td></tr>
-  </table>
-  </dd>
-</dl>
+<p>Schedules a worker task while the dispatch queue is open. </p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00098">98</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00124">124</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a33db83b1739ec65f8c05139b1dfe130a" name="a33db83b1739ec65f8c05139b1dfe130a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a33db83b1739ec65f8c05139b1dfe130a">&#9670;&#160;</a></span>drain()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void kurlyk::core::NetworkWorker::drain </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00299">299</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -418,12 +519,12 @@ Private Attributes</h2></td></tr>
 <p>Get the singleton instance of <a class="el" href="classkurlyk_1_1core_1_1NetworkWorker.html" title="Singleton worker that manages asynchronous network operations, including HTTP requests and WebSocket ...">NetworkWorker</a>. </p>
 <dl class="section return"><dt>Returns</dt><dd>Reference to the singleton instance. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00027">27</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00028">28</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a57ed914c2e94943bf48b59b2fc582079" name="a57ed914c2e94943bf48b59b2fc582079"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a57ed914c2e94943bf48b59b2fc582079">&#9670;&#160;</a></span>handle_error() <span class="overload">[1/2]</span></h2>
+<a id="ae5ada0d4f3f7f3f36d37572ab51c6e5e" name="ae5ada0d4f3f7f3f36d37572ab51c6e5e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae5ada0d4f3f7f3f36d37572ab51c6e5e">&#9670;&#160;</a></span>handle_error() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -459,7 +560,7 @@ Private Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -476,12 +577,12 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00045">45</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00049">49</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a6371b46b732d5f1208ca92f87b7b3819" name="a6371b46b732d5f1208ca92f87b7b3819"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6371b46b732d5f1208ca92f87b7b3819">&#9670;&#160;</a></span>handle_error() <span class="overload">[2/2]</span></h2>
+<a id="a900f49a78163252d3e2b8aa6480aff15" name="a900f49a78163252d3e2b8aa6480aff15"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a900f49a78163252d3e2b8aa6480aff15">&#9670;&#160;</a></span>handle_error() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -517,7 +618,7 @@ Private Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -534,37 +635,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00072">72</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
-
-</div>
-</div>
-<a id="a2d6f72f909ca34072015fdd4e49d2449" name="a2d6f72f909ca34072015fdd4e49d2449"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2d6f72f909ca34072015fdd4e49d2449">&#9670;&#160;</a></span>has_pending_tasks()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool kurlyk::core::NetworkWorker::has_pending_tasks </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Checks if there are any pending tasks in the task list. </p>
-<dl class="section return"><dt>Returns</dt><dd>True if there are pending tasks, otherwise false. </dd></dl>
-
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00273">273</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00077">77</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -591,10 +662,36 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Checks if the <a class="el" href="classkurlyk_1_1core_1_1NetworkWorker.html" title="Singleton worker that manages asynchronous network operations, including HTTP requests and WebSocket ...">NetworkWorker</a> has pending tasks or active network events. </p>
-<p>Checks if there are any tasks or events in the HTTP or WebSocket manager or in the task list. </p><dl class="section return"><dt>Returns</dt><dd>True if there are tasks or events to process; otherwise, false. </dd></dl>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00341">341</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00282">282</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+</div>
+</div>
+<a id="a44ee69f9f9a70d443b8bf43045b8ba68" name="a44ee69f9f9a70d443b8bf43045b8ba68"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44ee69f9f9a70d443b8bf43045b8ba68">&#9670;&#160;</a></span>is_stopping()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool kurlyk::core::NetworkWorker::is_stopping </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>True from the start of the one-shot shutdown, including after the drain. </p>
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00106">106</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -621,9 +718,36 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns true if the calling thread is the worker thread. </p>
+<p>True only on the active background worker or manual processor. </p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00092">92</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00100">100</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a6ce196ebe2b2faf11ff3ee8e2ef46a4c" name="a6ce196ebe2b2faf11ff3ee8e2ef46a4c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ce196ebe2b2faf11ff3ee8e2ef46a4c">&#9670;&#160;</a></span>managers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt; const <a class="el" href="#a771c3c11abf352e729843c056bff3364">Managers</a> &gt; kurlyk::core::NetworkWorker::managers </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00260">260</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -650,10 +774,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Notifies the worker to begin processing requests or tasks. </p>
-<p>Signals the condition variable to wake up the worker thread if it is waiting, allowing tasks to be processed. </p>
+<p>Wakes up the background worker. </p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00127">127</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00172">172</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -707,15 +830,14 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Processes all queued tasks and active HTTP and WebSocket requests. </p>
-<p>Processes pending tasks in the task list and manages network requests in both HTTP and WebSocket managers. </p>
+<p>Advances manual processing once. Nested and concurrent pumps are ignored. </p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00117">117</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00138">138</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a93df14a541c38e6b560ddc34ce26cc40" name="a93df14a541c38e6b560ddc34ce26cc40"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a93df14a541c38e6b560ddc34ce26cc40">&#9670;&#160;</a></span>process_tasks()</h2>
+<a id="a7ed00081e882ced9b7ba6104308ff111" name="a7ed00081e882ced9b7ba6104308ff111"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ed00081e882ced9b7ba6104308ff111">&#9670;&#160;</a></span>process_once()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -724,7 +846,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void kurlyk::core::NetworkWorker::process_tasks </td>
+          <td class="memname">void kurlyk::core::NetworkWorker::process_once </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -737,10 +859,34 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Processes all tasks in the task list, then clears the list. </p>
-<p>This method moves tasks from the task list to a local list, processes each one, and then clears the local list. </p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00286">286</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00259">259</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+</div>
+</div>
+<a id="a158a4647d3922c6178d06d65285d2a78" name="a158a4647d3922c6178d06d65285d2a78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a158a4647d3922c6178d06d65285d2a78">&#9670;&#160;</a></span>process_tasks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void kurlyk::core::NetworkWorker::process_tasks </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>closing</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00319">319</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -767,15 +913,36 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Registers a network task manager to be managed by the <a class="el" href="classkurlyk_1_1core_1_1NetworkWorker.html" title="Singleton worker that manages asynchronous network operations, including HTTP requests and WebSocket ...">NetworkWorker</a>. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">manager</td><td>Pointer to a manager implementing <a class="el" href="classkurlyk_1_1core_1_1INetworkTaskManager.html" title="Interface for modules managed by NetworkWorker (e.g., HTTP, WebSocket).">INetworkTaskManager</a>. Must remain valid during its lifetime. </td></tr>
-  </table>
-  </dd>
-</dl>
+<p>Registers a manager that remains valid for the lifetime of the worker. </p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00107">107</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00129">129</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a7647d48dc4e52ade07250fd8224bc27c" name="a7647d48dc4e52ade07250fd8224bc27c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7647d48dc4e52ade07250fd8224bc27c">&#9670;&#160;</a></span>run()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void kurlyk::core::NetworkWorker::run </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00265">265</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -802,15 +969,14 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Shuts down the worker, clearing all active requests and pending tasks. </p>
-<p>Stops both HTTP and WebSocket managers and processes any remaining tasks in the queue. </p>
+<p>Stops the worker and its managers on the processing thread. </p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00215">215</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00213">213</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a9d413f2d133d0928fe43a0f3a85ecbac" name="a9d413f2d133d0928fe43a0f3a85ecbac"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9d413f2d133d0928fe43a0f3a85ecbac">&#9670;&#160;</a></span>start()</h2>
+<a id="ad67f9f89ba07cfc7f8148169b0fb0c85" name="ad67f9f89ba07cfc7f8148169b0fb0c85"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad67f9f89ba07cfc7f8148169b0fb0c85">&#9670;&#160;</a></span>start()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -821,7 +987,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void kurlyk::core::NetworkWorker::start </td>
           <td>(</td>
-          <td class="paramtype">const bool</td>          <td class="paramname"><span class="paramname"><em>use_async</em></span></td><td>)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>use_async</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -832,15 +998,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Starts the worker thread for asynchronous task processing. </p>
-<p>If <span class="tt">use_async</span> is true, the worker runs in a separate thread, continually processing tasks and network events until <span class="tt"><a class="el" href="#a013924d8f046915f31b66097ce0156ba" title="Stops the worker thread, ensuring all tasks are completed.">stop()</a></span> is called. </p><dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">use_async</td><td>Indicates whether the worker should run asynchronously. </td></tr>
-  </table>
-  </dd>
-</dl>
+<p>Starts background or manual processing once. </p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00138">138</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00179">179</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -867,16 +1027,15 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Stops the worker thread, ensuring all tasks are completed. </p>
-<p>Signals the worker thread to stop and waits for it to complete all tasks before fully shutting down. </p>
+<p>Requests shutdown. </p>
+<p>External callers wait for a single serialized drain. </p><dl class="section note"><dt>Note</dt><dd>The processor itself can only request shutdown until its callback returns. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00191">191</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00190">190</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
-<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="aec46ee5392921f305d009064cc3ead3c" name="aec46ee5392921f305d009064cc3ead3c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aec46ee5392921f305d009064cc3ead3c">&#9670;&#160;</a></span>m_error_handlers</h2>
+<a id="a52f73fe73c0a44f8ad9ea7c95bfb8fb9" name="a52f73fe73c0a44f8ad9ea7c95bfb8fb9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52f73fe73c0a44f8ad9ea7c95bfb8fb9">&#9670;&#160;</a></span>try_add_task()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -885,7 +1044,68 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::vector&lt;<a class="el" href="#adb3a3f6ee021097470f74ec38fdfdfb9">ErrorHandler</a>&gt; kurlyk::core::NetworkWorker::m_error_handlers</td>
+          <td class="memname">bool kurlyk::core::NetworkWorker::try_add_task </td>
+          <td>(</td>
+          <td class="paramtype">std::function&lt; void()&gt; &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>task</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Enqueues a task unless the last shutdown drain has closed the queue. </p>
+<dl class="section return"><dt>Returns</dt><dd>False on rejection, leaving the task with the caller. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00112">112</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a48cf229426d74b31fc56b551bfd87ac4" name="a48cf229426d74b31fc56b551bfd87ac4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a48cf229426d74b31fc56b551bfd87ac4">&#9670;&#160;</a></span>wait_for_cancellation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void kurlyk::core::NetworkWorker::wait_for_cancellation </td>
+          <td>(</td>
+          <td class="paramtype">std::future&lt; void &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>completion</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Waits for cancellation, advancing a manual worker when no pump is active. </p>
+<dl class="section pre"><dt>Precondition</dt><dd>The caller is outside the processor. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00157">157</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="adffe4ccc07e24ed3356b76b8feec3337" name="adffe4ccc07e24ed3356b76b8feec3337"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adffe4ccc07e24ed3356b76b8feec3337">&#9670;&#160;</a></span>m_error_handlers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt;const <a class="el" href="#ac32f6a63e52903a6d9624f7ed3a35a30">ErrorHandlers</a>&gt; kurlyk::core::NetworkWorker::m_error_handlers = std::make_shared&lt;<a class="el" href="#ac32f6a63e52903a6d9624f7ed3a35a30">ErrorHandlers</a>&gt;()</td>
         </tr>
       </table>
   </td>
@@ -895,9 +1115,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Collection of registered error handlers. </p>
-
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00236">236</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00238">238</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -923,7 +1141,31 @@ Private Attributes</h2></td></tr>
 
 <p>Mutex guarding the error handler list. </p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00235">235</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00237">237</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a0b5212794b2e3115e58edcf3b3959262" name="a0b5212794b2e3115e58edcf3b3959262"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b5212794b2e3115e58edcf3b3959262">&#9670;&#160;</a></span>m_finished</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool kurlyk::core::NetworkWorker::m_finished = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00225">225</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -947,14 +1189,12 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Future for managing asynchronous worker execution. </p>
-
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00223">223</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00226">226</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a2509769245f89a76777cd635cdd8a359" name="a2509769245f89a76777cd635cdd8a359"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2509769245f89a76777cd635cdd8a359">&#9670;&#160;</a></span>m_is_worker_started</h2>
+<a id="a23c4705ec0ed46bc21ed015fd249b16b" name="a23c4705ec0ed46bc21ed015fd249b16b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23c4705ec0ed46bc21ed015fd249b16b">&#9670;&#160;</a></span>m_lifecycle_mutex</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -963,7 +1203,33 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">bool kurlyk::core::NetworkWorker::m_is_worker_started = false</td>
+          <td class="memname">std::mutex kurlyk::core::NetworkWorker::m_lifecycle_mutex</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Protects startup and exclusive processing ownership. </p>
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00222">222</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a98e554edc98c1de1507af7e4e7257f46" name="a98e554edc98c1de1507af7e4e7257f46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a98e554edc98c1de1507af7e4e7257f46">&#9670;&#160;</a></span>m_managers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt;const <a class="el" href="#a771c3c11abf352e729843c056bff3364">Managers</a>&gt; kurlyk::core::NetworkWorker::m_managers = std::make_shared&lt;<a class="el" href="#a771c3c11abf352e729843c056bff3364">Managers</a>&gt;()</td>
         </tr>
       </table>
   </td>
@@ -973,61 +1239,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Flag indicating if the worker thread is started. </p>
-
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00230">230</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
-
-</div>
-</div>
-<a id="ad08056bd53e46f3ebc9f1eaf1b51f194" name="ad08056bd53e46f3ebc9f1eaf1b51f194"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad08056bd53e46f3ebc9f1eaf1b51f194">&#9670;&#160;</a></span>m_is_worker_started_mutex</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::mutex kurlyk::core::NetworkWorker::m_is_worker_started_mutex</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Mutex to control worker thread initialization. </p>
-
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00229">229</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
-
-</div>
-</div>
-<a id="a926cba14f8da5845917aea80a700eccb" name="a926cba14f8da5845917aea80a700eccb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a926cba14f8da5845917aea80a700eccb">&#9670;&#160;</a></span>m_managers</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::vector&lt;<a class="el" href="classkurlyk_1_1core_1_1INetworkTaskManager.html">INetworkTaskManager</a>*&gt; kurlyk::core::NetworkWorker::m_managers</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>List of registered network task managers. </p>
-
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00234">234</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00236">236</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -1053,7 +1265,7 @@ Private Attributes</h2></td></tr>
 
 <p>Mutex protecting access to registered managers. </p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00233">233</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00235">235</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -1077,9 +1289,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Flag indicating whether a notification is pending. Access is always guarded by m_notify_mutex; atomic is unnecessary because the mutex provides the happens-before relation. </p>
-
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00228">228</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00231">231</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -1103,9 +1313,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Condition variable for notifying the worker. </p>
-
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00227">227</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00230">230</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -1129,9 +1337,33 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Mutex for managing worker notifications. </p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00229">229</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00226">226</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+</div>
+</div>
+<a id="a17e2045510e03fe39bcd2e9d73bd12a6" name="a17e2045510e03fe39bcd2e9d73bd12a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a17e2045510e03fe39bcd2e9d73bd12a6">&#9670;&#160;</a></span>m_processor</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::thread::id kurlyk::core::NetworkWorker::m_processor</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Background thread or temporary manual owner. </p>
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00228">228</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -1155,14 +1387,12 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Flag indicating if shutdown has been requested. </p>
-
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00224">224</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00227">227</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
-<a id="aa051a021a4c6b1294ad5dd3af5d594e7" name="aa051a021a4c6b1294ad5dd3af5d594e7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa051a021a4c6b1294ad5dd3af5d594e7">&#9670;&#160;</a></span>m_tasks_list</h2>
+<a id="ab8ce9682700c2c10bf9c9be7db35236e" name="ab8ce9682700c2c10bf9c9be7db35236e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab8ce9682700c2c10bf9c9be7db35236e">&#9670;&#160;</a></span>m_started</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1171,7 +1401,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::list&lt;std::function&lt;void()&gt; &gt; kurlyk::core::NetworkWorker::m_tasks_list</td>
+          <td class="memname">bool kurlyk::core::NetworkWorker::m_started = false</td>
         </tr>
       </table>
   </td>
@@ -1181,9 +1411,85 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>List of tasks queued for processing by the worker. </p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00224">224</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00232">232</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+</div>
+</div>
+<a id="a5a95618c90d3b9b8c011ff4bc99aad46" name="a5a95618c90d3b9b8c011ff4bc99aad46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a95618c90d3b9b8c011ff4bc99aad46">&#9670;&#160;</a></span>m_stopped_condition</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::condition_variable kurlyk::core::NetworkWorker::m_stopped_condition</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>External stop callers waiting on a manual pump. </p>
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00223">223</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ab0cac3c95e5f50e3e286a932143b34a6" name="ab0cac3c95e5f50e3e286a932143b34a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0cac3c95e5f50e3e286a932143b34a6">&#9670;&#160;</a></span>m_tasks_closed</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool kurlyk::core::NetworkWorker::m_tasks_closed = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set atomically with observing the last empty queue. </p>
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00233">233</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad62ef9d27ca582c6693b43b69a28b9da" name="ad62ef9d27ca582c6693b43b69a28b9da"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad62ef9d27ca582c6693b43b69a28b9da">&#9670;&#160;</a></span>m_tasks_list</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unique_ptr&lt;<a class="el" href="#acfea88ecec4df9c8829288c08fcbc5bf">TaskList</a>&gt; kurlyk::core::NetworkWorker::m_tasks_list</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Queue allocated by producers and detached by the processor. </p>
+
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00234">234</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>
@@ -1207,35 +1513,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Mutex for protecting access to the task list. </p>
-
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00231">231</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
-
-</div>
-</div>
-<a id="ad4ba30eb4587cefb56128143c0ef90f2" name="ad4ba30eb4587cefb56128143c0ef90f2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad4ba30eb4587cefb56128143c0ef90f2">&#9670;&#160;</a></span>m_worker_thread_id</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::thread::id kurlyk::core::NetworkWorker::m_worker_thread_id</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>ID of the async worker thread, if started. </p>
-
-<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00225">225</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="NetworkWorker_8hpp_source.html#l00232">232</a> of file <a class="el" href="NetworkWorker_8hpp_source.html">NetworkWorker.hpp</a>.</p>
 
 </div>
 </div>

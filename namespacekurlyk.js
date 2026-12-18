@@ -1,14 +1,7 @@
 var namespacekurlyk =
 [
     [ "core", "namespacekurlyk_1_1core.html", "namespacekurlyk_1_1core" ],
-    [ "detail", "namespacekurlyk_1_1detail.html", [
-      [ "make_proxy_check_error", "namespacekurlyk_1_1detail.html#aef173e09eb5dcec0901a1f3838172783", null ],
-      [ "make_proxy_check_result", "namespacekurlyk_1_1detail.html#adf165706b51df53cc2b34a98bda82b37", null ],
-      [ "proxy_check_has_scheme", "namespacekurlyk_1_1detail.html#ab6d1055eec1005395c8053f582a6ad7d", null ],
-      [ "proxy_check_is_http_url", "namespacekurlyk_1_1detail.html#ab92ca632894a1626de8eb1e77793804f", null ],
-      [ "proxy_check_milliseconds", "namespacekurlyk_1_1detail.html#a896ed9a15c89f4dd70c87bd3d566dd42", null ],
-      [ "set_proxy_check_promise", "namespacekurlyk_1_1detail.html#aed94150e0f244d0530e07d74193417c4", null ]
-    ] ],
+    [ "detail", "namespacekurlyk_1_1detail.html", "namespacekurlyk_1_1detail" ],
     [ "http", "namespacekurlyk_1_1http.html", "namespacekurlyk_1_1http" ],
     [ "startup", "namespacekurlyk_1_1startup.html", "namespacekurlyk_1_1startup" ],
     [ "utils", "namespacekurlyk_1_1utils.html", "namespacekurlyk_1_1utils" ],
@@ -25,6 +18,10 @@ var namespacekurlyk =
     [ "HttpRequestHandler", "classkurlyk_1_1HttpRequestHandler.html", "classkurlyk_1_1HttpRequestHandler" ],
     [ "HttpRequestManager", "classkurlyk_1_1HttpRequestManager.html", "classkurlyk_1_1HttpRequestManager" ],
     [ "HttpResponse", "classkurlyk_1_1HttpResponse.html", "classkurlyk_1_1HttpResponse" ],
+    [ "HttpServer", "classkurlyk_1_1HttpServer.html", "classkurlyk_1_1HttpServer" ],
+    [ "HttpServerConfig", "structkurlyk_1_1HttpServerConfig.html", "structkurlyk_1_1HttpServerConfig" ],
+    [ "HttpServerRequest", "structkurlyk_1_1HttpServerRequest.html", "structkurlyk_1_1HttpServerRequest" ],
+    [ "HttpServerResponse", "structkurlyk_1_1HttpServerResponse.html", "structkurlyk_1_1HttpServerResponse" ],
     [ "IWebSocketClient", "classkurlyk_1_1IWebSocketClient.html", "classkurlyk_1_1IWebSocketClient" ],
     [ "IWebSocketSender", "classkurlyk_1_1IWebSocketSender.html", "classkurlyk_1_1IWebSocketSender" ],
     [ "OAuthConfig", "structkurlyk_1_1OAuthConfig.html", "structkurlyk_1_1OAuthConfig" ],
@@ -49,6 +46,7 @@ var namespacekurlyk =
     [ "HttpRequestPtr", "namespacekurlyk.html#a563e39da6d8822827dbff7b371167cda", null ],
     [ "HttpResponseCallback", "namespacekurlyk.html#a083281e24e253ffb0cdc59981611c9e0", null ],
     [ "HttpResponsePtr", "namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4", null ],
+    [ "HttpServerHandler", "namespacekurlyk.html#a1ce574f1aa4ea71016dfeafdd7e920d2", null ],
     [ "QueryParams", "namespacekurlyk.html#ae6eb5e4e8f3237dc0b1b57f78adcfe5f", null ],
     [ "selected_backend_client_ptr", "namespacekurlyk.html#a0362af3cf80458414131a97b0f632a41", null ],
     [ "selected_backend_client_weak_ptr", "namespacekurlyk.html#a73ed0659126714edca8b349341b3fc56", null ],
@@ -111,14 +109,18 @@ var namespacekurlyk =
     [ "init", "namespacekurlyk.html#a26e256217e0559cd0459aa81ad54eb6f", null ],
     [ "make_submit_error_response", "namespacekurlyk.html#afe56f68e2137cdd7e79144fdd8405ac3", null ],
     [ "max_pending_requests", "namespacekurlyk.html#a05cdd73b7c1848155486318277d32049", null ],
+    [ "max_total_receive_memory_bytes", "namespacekurlyk.html#aaf4152c4fb68d543e3fbb88b31352f12", null ],
     [ "operator<<", "namespacekurlyk.html#ad5c5189c5e2c7ff325135cfd80bfbd75", null ],
     [ "operator<<", "namespacekurlyk.html#ab1fe2a7e4e587a7ba38d43a6a60865a9", null ],
     [ "operator<<", "namespacekurlyk.html#aec267ed5a0ba7f985e972341f82dfb98", null ],
+    [ "peak_receive_memory_bytes", "namespacekurlyk.html#a0fa70f4d7170c82a21d54ac7e1ae6f34", null ],
     [ "process", "namespacekurlyk.html#acb3c4a47343ed818b4579d9ad5c918bf", null ],
+    [ "receive_memory_bytes", "namespacekurlyk.html#a92b8fbdfb13b9581fd92b40d21077eb8", null ],
     [ "remove_limit", "namespacekurlyk.html#a188c29dde9ea6118fe9a821ace7dfd9e", null ],
     [ "remove_limit", "namespacekurlyk.html#abe5ef66530eb2fa86cda3acd58e88c5d", null ],
     [ "safe_set_response", "namespacekurlyk.html#a256c33d85727908962c47a565267c073", null ],
     [ "set_max_pending_requests", "namespacekurlyk.html#a19c40cbaef5bb075ce99d1b99ab7febc", null ],
+    [ "set_max_total_receive_memory_bytes", "namespacekurlyk.html#a87f44d998e356c0755f684d1a8f5689a", null ],
     [ "shutdown", "namespacekurlyk.html#a3b37e9b3d22d6b803c8885bbd47ad56e", null ],
     [ "submit_http_request", "namespacekurlyk.html#ac834500270b0f9fca5292b45b8f0929b", null ],
     [ "to_enum", "namespacekurlyk.html#a1d04b5173fd7bee50a17a05cc1deb0c6", null ],
@@ -127,5 +129,7 @@ var namespacekurlyk =
     [ "to_enum< WebSocketEventType >", "namespacekurlyk.html#a0f462a8938544ddea65307a63b036f25", null ],
     [ "to_str", "namespacekurlyk.html#a70e9e9ab1b4b08a495bdf1ed59d6b506", null ],
     [ "to_str", "namespacekurlyk.html#ad78a685005ff7246fc7b7e339e18a285", null ],
-    [ "to_str", "namespacekurlyk.html#a067b66af5ce34d722a7330f4dbb0cd01", null ]
+    [ "to_str", "namespacekurlyk.html#a067b66af5ce34d722a7330f4dbb0cd01", null ],
+    [ "try_cancel_request_by_id", "namespacekurlyk.html#ad88b0f5966861480402259684ee42f7b", null ],
+    [ "try_cancel_requests_by_group_id", "namespacekurlyk.html#ae7fd2729e64342c35a9ea820f0f74226", null ]
 ];

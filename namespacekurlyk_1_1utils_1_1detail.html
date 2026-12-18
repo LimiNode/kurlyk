@@ -126,8 +126,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacekurly
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:HttpHeaderFields" id="r_HttpHeaderFields"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structkurlyk_1_1utils_1_1detail_1_1HttpHeaderFields.html">HttpHeaderFields</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Non-owning fields valid for the duration of a libcurl header callback.  <a href="structkurlyk_1_1utils_1_1detail_1_1HttpHeaderFields.html#details">More...</a><br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a51a41c326a28f0324501f1685d6b7670" id="r_a51a41c326a28f0324501f1685d6b7670"><td class="memItemLeft"><a class="el" href="structkurlyk_1_1utils_1_1detail_1_1HttpHeaderFields.html">HttpHeaderFields</a>&#160;</td><td class="memItemRight"><a class="el" href="#a51a41c326a28f0324501f1685d6b7670">split_http_header_pair</a> (const char *line, std::size_t size) noexcept</td></tr>
+<tr class="memdesc:a51a41c326a28f0324501f1685d6b7670"><td class="mdescLeft">&#160;</td><td class="mdescRight">Splits one header without allocating a scratch string before budget admission.  <br /></td></tr>
 <tr class="memitem:a387d8f775b668d62f750feb9d261fbc0" id="r_a387d8f775b668d62f750feb9d261fbc0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a387d8f775b668d62f750feb9d261fbc0">random_bytes</a> (uint8_t *data, std::size_t size)</td></tr>
 <tr class="memdesc:a387d8f775b668d62f750feb9d261fbc0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fills a byte buffer with cryptographically secure random data.  <br /></td></tr>
 <tr class="memitem:a47e213d6061be705bdd08e1394811a67" id="r_a47e213d6061be705bdd08e1394811a67"><td class="memItemLeft">std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a47e213d6061be705bdd08e1394811a67">sha256</a> (const void *data, std::size_t size)</td></tr>
@@ -212,6 +219,39 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>SHA-256 digest bytes. </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="pkce_8hpp_source.html#l00038">38</a> of file <a class="el" href="pkce_8hpp_source.html">pkce.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a51a41c326a28f0324501f1685d6b7670" name="a51a41c326a28f0324501f1685d6b7670"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a51a41c326a28f0324501f1685d6b7670">&#9670;&#160;</a></span>split_http_header_pair()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structkurlyk_1_1utils_1_1detail_1_1HttpHeaderFields.html">HttpHeaderFields</a> kurlyk::utils::detail::split_http_header_pair </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>line</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Splits one header without allocating a scratch string before budget admission. </p>
+
+<p class="definition">Definition at line <a class="el" href="http__parser_8hpp_source.html#l00020">20</a> of file <a class="el" href="http__parser_8hpp_source.html">http_parser.hpp</a>.</p>
 
 </div>
 </div>

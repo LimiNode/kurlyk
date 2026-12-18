@@ -139,6 +139,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ac775d9e4f5a9a8deafa71effe6deb72d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cleans up the multi handle and removes all request handles.  <br /></td></tr>
 <tr class="memitem:a9ae05633a36add802776fb5e94f94d54" id="r_a9ae05633a36add802776fb5e94f94d54"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a9ae05633a36add802776fb5e94f94d54">process</a> ()</td></tr>
 <tr class="memdesc:a9ae05633a36add802776fb5e94f94d54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Processes the requests within the handler.  <br /></td></tr>
+<tr class="memitem:aeae4e5f96839d31297f35aacffed0477" id="r_aeae4e5f96839d31297f35aacffed0477"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aeae4e5f96839d31297f35aacffed0477">empty</a> () const noexcept</td></tr>
+<tr class="memdesc:aeae4e5f96839d31297f35aacffed0477"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true after cancellation removed the last active transfer.  <br /></td></tr>
 <tr class="memitem:a9e6e9f0b803d803ec583ac384eca4a36" id="r_a9e6e9f0b803d803ec583ac384eca4a36"><td class="memItemLeft">std::list&lt; std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequestContext.html">HttpRequestContext</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9e6e9f0b803d803ec583ac384eca4a36">extract_failed_requests</a> ()</td></tr>
 <tr class="memdesc:a9e6e9f0b803d803ec583ac384eca4a36"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extracts the list of failed requests.  <br /></td></tr>
 <tr class="memitem:a4a73c0df1f73d1be3e49672f48afd822" id="r_a4a73c0df1f73d1be3e49672f48afd822"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a4a73c0df1f73d1be3e49672f48afd822">has_group_id</a> (uint64_t group_id) const</td></tr>
@@ -149,9 +151,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a47144f6b255a7437d68a5d8a6795201a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cancels HTTP requests based on their unique IDs.  <br /></td></tr>
 <tr class="memitem:af7280eb7d513cd1322880138ec377a46" id="r_af7280eb7d513cd1322880138ec377a46"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af7280eb7d513cd1322880138ec377a46">cancel_requests</a> (const std::unordered_map&lt; uint64_t, std::list&lt; std::function&lt; void()&gt; &gt; &gt; &amp;requests_to_cancel, const std::unordered_map&lt; uint64_t, std::list&lt; std::function&lt; void()&gt; &gt; &gt; &amp;groups_to_cancel)</td></tr>
 <tr class="memdesc:af7280eb7d513cd1322880138ec377a46"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cancels HTTP requests based on their request or group IDs.  <br /></td></tr>
+<tr class="memitem:afdfa2c56f335e5a9fffea9ca208138cb" id="r_afdfa2c56f335e5a9fffea9ca208138cb"><td class="memTemplParams" colspan="2">template&lt;class Predicate&gt; </td></tr>
+<tr class="memitem:afdfa2c56f335e5a9fffea9ca208138cb template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afdfa2c56f335e5a9fffea9ca208138cb">cancel_matching</a> (Predicate matches)</td></tr>
+<tr class="memdesc:afdfa2c56f335e5a9fffea9ca208138cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Detaches matching transfers before delivering their terminal response.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
+<tr class="memitem:a80a48ff739cd66a1d4870265bbdfcb19" id="r_a80a48ff739cd66a1d4870265bbdfcb19"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a80a48ff739cd66a1d4870265bbdfcb19">transfer_failed_requests_to</a> (std::list&lt; std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequestContext.html">HttpRequestContext</a> &gt; &gt; &amp;destination)</td></tr>
 <tr class="memitem:a6d205a4c38b4d6fb2d672f0e76d5ca7d" id="r_a6d205a4c38b4d6fb2d672f0e76d5ca7d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6d205a4c38b4d6fb2d672f0e76d5ca7d">handle_completed_request</a> (CURLMsg *message)</td></tr>
 <tr class="memdesc:a6d205a4c38b4d6fb2d672f0e76d5ca7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handles the completion of a single request.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -163,6 +169,10 @@ Private Attributes</h2></td></tr>
 <tr class="memdesc:aa547965f69eed95789c157a4d9337ba5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Collection of active request handlers.  <br /></td></tr>
 <tr class="memitem:a52487f89ae2908ee86dd1c7d0906aef4" id="r_a52487f89ae2908ee86dd1c7d0906aef4"><td class="memItemLeft">std::list&lt; std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequestContext.html">HttpRequestContext</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a52487f89ae2908ee86dd1c7d0906aef4">m_failed_requests</a></td></tr>
 <tr class="memdesc:a52487f89ae2908ee86dd1c7d0906aef4"><td class="mdescLeft">&#160;</td><td class="mdescRight">List of failed request contexts.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
+Friends</h2></td></tr>
+<tr class="memitem:aad1d98d10f42ff834877570d80751461" id="r_aad1d98d10f42ff834877570d80751461"><td class="memItemLeft">class&#160;</td><td class="memItemRight"><a class="el" href="#aad1d98d10f42ff834877570d80751461">HttpRequestManager</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Handles multiple asynchronous HTTP requests using libcurl's multi interface. </p>
@@ -229,11 +239,42 @@ Private Attributes</h2></td></tr>
 
 <p>Cleans up the multi handle and removes all request handles. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00071">71</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00045">45</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="afdfa2c56f335e5a9fffea9ca208138cb" name="afdfa2c56f335e5a9fffea9ca208138cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afdfa2c56f335e5a9fffea9ca208138cb">&#9670;&#160;</a></span>cancel_matching()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class Predicate&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void kurlyk::HttpBatchRequestHandler::cancel_matching </td>
+          <td>(</td>
+          <td class="paramtype">Predicate</td>          <td class="paramname"><span class="paramname"><em>matches</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Detaches matching transfers before delivering their terminal response. </p>
+
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00139">139</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a47144f6b255a7437d68a5d8a6795201a" name="a47144f6b255a7437d68a5d8a6795201a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a47144f6b255a7437d68a5d8a6795201a">&#9670;&#160;</a></span>cancel_request_by_id()</h2>
 
@@ -265,7 +306,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00150">150</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00120">120</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
 
 </div>
 </div>
@@ -305,7 +346,36 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00157">157</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00127">127</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aeae4e5f96839d31297f35aacffed0477" name="aeae4e5f96839d31297f35aacffed0477"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeae4e5f96839d31297f35aacffed0477">&#9670;&#160;</a></span>empty()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool kurlyk::HttpBatchRequestHandler::empty </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns true after cancellation removed the last active transfer. </p>
+
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00084">84</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
 
 </div>
 </div>
@@ -335,7 +405,7 @@ Private Attributes</h2></td></tr>
 <p>Extracts the list of failed requests. </p>
 <dl class="section return"><dt>Returns</dt><dd>A list of failed request contexts. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00122">122</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00090">90</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
 
 </div>
 </div>
@@ -371,7 +441,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Number of active requests belonging to this group. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00136">136</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00106">106</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
 
 </div>
 </div>
@@ -406,7 +476,7 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00184">184</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00165">165</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
 
 </div>
 </div>
@@ -442,7 +512,7 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if at least one active request belongs to this group. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00129">129</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00099">99</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
 
 </div>
 </div>
@@ -472,7 +542,59 @@ Private Attributes</h2></td></tr>
 <p>Processes the requests within the handler. </p>
 <dl class="section return"><dt>Returns</dt><dd>True if all requests are completed, false otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00084">84</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00058">58</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a80a48ff739cd66a1d4870265bbdfcb19" name="a80a48ff739cd66a1d4870265bbdfcb19"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80a48ff739cd66a1d4870265bbdfcb19">&#9670;&#160;</a></span>transfer_failed_requests_to()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void kurlyk::HttpBatchRequestHandler::transfer_failed_requests_to </td>
+          <td>(</td>
+          <td class="paramtype">std::list&lt; std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequestContext.html">HttpRequestContext</a> &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>destination</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00155">155</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-related-members" id="doc-related-members"></a><h2 id="header-doc-related-members" class="groupheader">Friends And Related Symbol Documentation</h2>
+<a id="aad1d98d10f42ff834877570d80751461" name="aad1d98d10f42ff834877570d80751461"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad1d98d10f42ff834877570d80751461">&#9670;&#160;</a></span>HttpRequestManager</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">friend class HttpRequestManager</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00153">153</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
 
 </div>
 </div>
@@ -499,7 +621,7 @@ Private Attributes</h2></td></tr>
 
 <p>List of failed request contexts. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00180">180</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00161">161</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
 
 </div>
 </div>
@@ -525,7 +647,7 @@ Private Attributes</h2></td></tr>
 
 <p>Collection of active request handlers. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00179">179</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00160">160</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
 
 </div>
 </div>
@@ -551,7 +673,7 @@ Private Attributes</h2></td></tr>
 
 <p>libcurl multi handle. </p>
 
-<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00178">178</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpBatchRequestHandler_8hpp_source.html#l00159">159</a> of file <a class="el" href="HttpBatchRequestHandler_8hpp_source.html">HttpBatchRequestHandler.hpp</a>.</p>
 
 </div>
 </div>

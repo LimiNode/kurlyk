@@ -5,11 +5,11 @@ var indexSectionsWithContent =
   2: "aks",
   3: "abcdehikmnoprstuw",
   4: "abcdefghilmnoprstuvw~",
-  5: "_acdefghikmnoprstuv",
-  6: "cehijqrstw",
-  7: "acfprw",
-  8: "acdhimnpqrstuw",
-  9: "h",
+  5: "_abcdefghikmnopqrstuv",
+  6: "cdehijmqrstw",
+  7: "acfprsw",
+  8: "abcdghimnpqrstuw",
+  9: "dh",
   10: "ak",
   11: "abcefghiklmpqrstuw"
 };

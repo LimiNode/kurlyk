@@ -64,16 +64,17 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "ApiKeyAuthProvider_8hpp.html",
-"classkurlyk_1_1BaseWebSocketClient.html#a6989274a614a436bafe98c747374241f",
-"classkurlyk_1_1EmscriptenWebSocketClientAdapter.html#aee6b756d1774e1256c8234637b377b80adce7299940d6b112b5da0090e02a3bca",
-"classkurlyk_1_1HttpRateLimitHandle.html#ae386847841fbc3cdd0c69797e68cc88d",
-"classkurlyk_1_1HttpRequestHandler.html#a1a110c020b10057ecb41ccb29be8d5db",
-"classkurlyk_1_1ProxyChecker.html#a6107385f6afd170d81707906d23da104",
-"classkurlyk_1_1WebSocketConfig.html#a6777d2cf462d3913e1d89764ed1b8fec",
-"classkurlyk_1_1http_1_1auth_1_1OAuthPkceClient.html#a1f2f2f2e18e16ff09e2fa5c831da1f29",
-"index.html#http_backpressure",
-"simple__websocket__server__client_8hpp_source.html",
-"utility__functions__example_8cpp_source.html"
+"classkurlyk_1_1BaseWebSocketClient.html#a5d19bb3a59329f5fec9013a997e4dc26",
+"classkurlyk_1_1EmscriptenWebSocketClientAdapter.html#aee6b756d1774e1256c8234637b377b80",
+"classkurlyk_1_1HttpClient.html#af22949acecaf07f9acd53afe982a1b1d",
+"classkurlyk_1_1HttpRequestContext.html#a30c83e8c998d1f0bb35dfbe04f86d384",
+"classkurlyk_1_1HttpRequestManager.html#af7f983e82785d5d393437c5014843536",
+"classkurlyk_1_1WebSocketClient.html#a5c090b319d0b808ffee54718062e6830",
+"classkurlyk_1_1core_1_1NetworkWorker.html#a17e2045510e03fe39bcd2e9d73bd12a6",
+"classkurlyk_1_1http_1_1auth_1_1ApiKeyAuthProvider.html#ab078e86bac17a73655a19222df388d51",
+"globals.html",
+"namespacekurlyk_1_1utils.html#adf0d43b87bf594459f6295307df6e0f4",
+"structkurlyk_1_1ProxyCheckOptions.html#a6c73405d615b34a8d8ee90ba6ddc97fd"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';
