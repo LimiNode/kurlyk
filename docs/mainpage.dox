@@ -13,12 +13,14 @@ requests, process WebSocket events and apply rate limiting.
 \section features_sec Features
 
 - HTTP and WebSocket clients with a common, class-based API.
-- Asynchronous or synchronous execution via a background worker.
+- Background or manually pumped execution with serialized callbacks.
 - Rate limiting for both HTTP requests and WebSocket messages.
 - Optional bounded admission for selected HTTP and WebSocket queues.
 - Automatic reconnection logic for WebSocket connections.
 - Proxy support, configurable timeouts and custom headers.
-- Retry logic and ability to cancel outstanding requests.
+- Per-attempt body limits and optional per-attempt and shared receive budgets.
+- Retry logic, cancellation by request or group and asynchronous acknowledgements.
+- Optional bounded plain HTTP listener with an independent runner and CMake target.
 - Standalone helper functions for one-off HTTP calls.
 - Header-only design, works with C++11 and newer.
 
@@ -51,6 +53,11 @@ startup this is the background worker thread; with synchronous startup it is
 the thread that calls `kurlyk::process()`. Keep callbacks short and hand work
 off to application-owned queues or threads when needed, because blocking a
 callback delays other HTTP/WebSocket work handled by the same worker.
+Check the submission result. A rejected request has no callback and its
+future overload returns an immediately ready error. A final callback keeps
+its group's admission until it returns. A future becomes ready after the
+sequential token and admission have been released. Both shutdown() and
+deinit() request one final drain. Inside a callback they schedule it and return.
 
 \subsubsection http_basic Basic GET request
 \code{.cpp}
@@ -98,6 +105,21 @@ Each HTTP request has a `request_id` for cancelling one concrete request and a
 to all requests created by that client, so `HttpClient::cancel_requests()`
 cancels the client's request group. Standalone and manually created requests can
 use `cancel_request_by_id(...)` or `cancel_requests_by_group_id(...)` directly.
+Use `HttpClient::request_with_id()` to obtain the generated request ID.
+`try_cancel_request_by_id()`, `try_cancel_requests_by_group_id()` and
+`HttpClient::try_cancel_requests()` return whether cancellation was registered.
+An optional acknowledgement follows settlement, including for a missing ID.
+During shutdown these calls return false without a callback. Legacy cancellation
+overloads acknowledge inline once dispatch has closed.
+
+\subsubsection http_receive_budget Receive storage
+The body byte limit is independent of the receive budget. Configure
+`HttpClient::set_max_receive_memory_bytes()` or the corresponding request
+setter for an attempt. Configure `kurlyk::set_max_total_receive_memory_bytes()`
+between attempts for the shared budget. Zero disables each limit. These budgets
+bound allocated staging blocks and reserve room for output. STL conversion
+temporaries, backend buffers and application-owned results are outside the hard
+staging bound. Check for `ReceiveMemoryLimitExceeded` on the final result.
 
 \subsubsection http_rate_limits HTTP rate limit lifetime
 HTTP rate limits are held through `HttpRateLimitHandlePtr`. Functions such as

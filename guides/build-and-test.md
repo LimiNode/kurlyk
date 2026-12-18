@@ -3,9 +3,10 @@
 ## Dependencies
 
 - **libcurl** — HTTP transport
-- **OpenSSL** — TLS for both HTTP and WebSocket
-- **Boost.Asio** or **standalone Asio** — WebSocket I/O
+- **OpenSSL** — WebSocket TLS and OAuth PKCE. The HTTP client uses libcurl's TLS backend.
+- **Boost.Asio** or **standalone Asio** — WebSocket and optional listener I/O
 - **Simple-WebSocket-Server** — WebSocket protocol layer
+- **Simple-Web-Server** — optional [HTTP listener](../docs/http-server.md) and local integration fixtures
 
 Header-only dependencies such as Asio and Simple-WebSocket-Server are bundled
 as git submodules under `external/`. libcurl and OpenSSL can be provided by the
@@ -46,10 +47,35 @@ CMake can automatically download missing dependencies. Availability depends on t
 
 | Dependency | MinGW (Shared) | MinGW (Static) | MSVC (Shared) | MSVC (Static) | macOS (system/Homebrew) |
 |------------|---------------|---------------|---------------|---------------|-------------------------|
-| OpenSSL    | yes           | yes           | yes           | yes           | yes                     |
-| curl       | yes           | yes           | yes           | no            | yes                     |
+| OpenSSL    | yes           | no            | yes           | yes           | yes                     |
+| curl       | yes           | no            | yes           | no            | yes                     |
 
 Asio and Simple-WebSocket-Server are header-only and work for all build variants.
+
+Both x64 Windows toolchains use the same pinned curl-for-win snapshot
+built with LLVM-MinGW. `libcurl.dll.a` is the import library for
+`libcurl-x64.dll`. The fallback requires shared mode and enabled downloads.
+For static linking or an offline build, supply `CURL::libcurl` or an
+installed package discoverable by `find_package(CURL)`. Deploy the DLL
+beside the executable or add its directory to `PATH` at runtime.
+See the [Windows qualification guide](../docs/mingw-curl-fallback.md) for
+header isolation, the runtime DLL checksum and offline consumer tests.
+
+An existing `simple_web_server` target keeps precedence over local/remote
+sources, but its transitive usage requirements are validated first. The
+integration loader requires an include root exposing `server_http.hpp`.
+Standalone mode requires effective `ASIO_STANDALONE` and forbids Boost target
+dependencies; Boost mode forbids `ASIO_STANDALONE`. Plain target dependencies,
+aliases and build-interface include paths are supported. Unevaluated dependency
+generator expressions fail closed rather than silently selecting a backend.
+
+The local configuration fixtures run offline with the default CMake generator.
+Use `-DCMAKE_GENERATOR="MinGW Makefiles" -DCMAKE_CXX_COMPILER=g++` before `-P`
+to select MinGW on Windows.
+
+```bash
+cmake -DKURLYK_SOURCE_DIR="$PWD" -DKURLYK_TEST_BUILD_DIR="$PWD/build/provider-contracts" -P tests/flat/check_provider_contracts.cmake
+```
 
 ### CMake fallback options
 
@@ -62,12 +88,43 @@ Asio and Simple-WebSocket-Server are header-only and work for all build variants
 | `KURLYK_OPENSSL_SHARED` | Loads OpenSSL as a shared library when fallback is enabled. |
 | `KURLYK_CURL_SHARED` | Loads libcurl as a shared library when fallback is enabled. |
 | `KURLYK_BUILD_EXAMPLES` | Builds all targets from the `examples/` directory. |
+| `KURLYK_ALLOW_DOWNLOADS` | Allows pinned remote fallbacks (default `ON`); set `OFF` for fail-closed offline configuration. |
+| `KURLYK_SIMPLE_WEB_SERVER_SOURCE_DIR` | Uses a local HTTP-server checkout when no `simple_web_server` target exists. |
+| `KURLYK_HTTP_SERVER_SUPPORT` | Enables the separate `kurlyk::http_server` target and installed listener component. Defaults to `OFF`. |
 
 ## Testing
 
 The repository includes auth unit tests, integration tests, ODR checks, and portable smoke checks. When modifying library headers, compile at least one example from `examples/` (e.g., `simple_http_request_example.cpp`) to ensure the code still builds.
 
+### Native HTTP regression suite
+
+With local submodules, curl and OpenSSL available, run the integration
+suite without dependency downloads. Configure separate build directories
+for C++11/Debug and C++17/Release.
+
+```bash
+cmake -S tests/integration -B build-http-11 -DCMAKE_CXX_STANDARD=11 \
+    -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF \
+    -DCMAKE_BUILD_TYPE=Debug -DKURLYK_ALLOW_DOWNLOADS=OFF \
+    -DKURLYK_USE_FALLBACK_ASIO=ON -DKURLYK_USE_FALLBACK_SIMPLE_WS_SERVER=ON
+cmake --build build-http-11
+ctest --test-dir build-http-11 --no-tests=error --output-on-failure --timeout 120
+```
+
+The processing, cancellation, future, streaming, body and receive budget
+regressions support C++11. Some older integration targets explicitly
+request C++17. MSVC uses its earliest available language mode for a C++11
+minimum. Inspect the generated compile options when reporting coverage.
+CTest clears proxy environment variables for the child processes.
+The [offline example](../examples/cancel_http_requests.cpp) exercises
+pre-dispatch cancellation and both budgets without opening a connection.
+
 ### Windows integration suite
+
+The PowerShell runner configures both MinGW and MSVC profiles, builds Release
+targets and runs each registered test through CTest. This includes the controlled
+proxy routes, per-test deadlines and isolation of inherited proxy variables.
+Any failed configuration, build or test makes the script exit unsuccessfully.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tests/integration/run_integration_tests.ps1
@@ -121,10 +178,11 @@ cmake --build build-full-cpp11-smoke
 
 | Platform | Coverage |
 |----------|----------|
-| Windows | MinGW and MSVC integration builds with fallback dependencies, HTTP backpressure regression, and local WebSocket integration coverage. |
+| Windows | MinGW and MSVC integration builds, pinned curl DLL and OpenSSL header checks, offline and installed consumers, HTTP and WebSocket integration. |
 | Windows extras | ODR checks for singleton and auto-initialization headers. |
-| Linux | C++11/C++17 header smoke, C++11 HTTP/proxy checks, full C++11 HTTP/WebSocket compile-only smoke, examples, and local response-body-limit integration tests in C++11/C++17. |
+| Linux | C++11/C++17 header smoke, HTTP/WebSocket compile checks, examples, full integration suite, Auth and OAuth, installed and offline consumers, remote dependency fallbacks and focused Clang ASan/UBSan tests. |
 | macOS | C++11/C++17 header smoke, C++11 HTTP/proxy checks, full C++11 HTTP/WebSocket compile-only smoke, and C++17 integration tests. |
+| Optional HTTP listener | C++11/C++17 Debug and Release loopback tests on Linux, Windows and macOS. Installed components, incompatible provider rejection, ASan and UBSan on Linux. |
 
 ## Documentation
 

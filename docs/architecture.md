@@ -40,7 +40,7 @@ This flow illustrates how an HTTP request moves from the caller through `HttpCli
 ## Architectural Patterns & Invariants
 
 - Header-only design keeps all functionality in headers; no compiled library.
-- `NetworkWorker` processes tasks on a single background thread; avoid blocking it.
+- `NetworkWorker` serializes processing on the background worker or an exclusive manual processor. Keep callbacks short.
 - HTTP and WebSocket managers apply rate limits and retries consistently.
 - Error dispatch flows through `NetworkWorker`; maintain exception safety.
 - Public APIs rely on value semantics and RAII.
@@ -69,13 +69,13 @@ This is implemented through an **in-flight token** mechanism rather than a globa
 
 `HttpRequest::request_id` is public API and may be set by the caller, reused, or left at `0`. Using it as the internal sequential lock key would create subtle bugs when two unrelated requests happen to share the same `request_id`. Instead, `HttpRequestManager` assigns a private monotonic `in_flight_token` to every `HttpRequestContext` when it is submitted. The token travels with the context through the entire lifecycle (`pending -> active -> failed -> pending -> ... -> done`) and is never exposed to callers.
 
-#### Why `std::function<void()>` in `HttpRequestContext` instead of a new RAII lease object?
+#### Token release and terminal delivery
 
-A dedicated RAII lease class would need to be stored in `HttpRequest`, but `HttpClient::make_request()` copies its template `HttpRequest` from `m_request`. A `unique_ptr` inside `HttpRequest` would not survive that copy, and a `shared_ptr` would require synchronised creation in multiple code paths. The `std::function` in `HttpRequestContext` is simpler: the context is already moved between queues, the callback is set exactly once when a sequential limit is acquired, and it is invoked exactly once by `HttpRequestContext::complete()` when the request definitively finishes.
-
-#### Why `complete()` is idempotent and thread-safe
-
-A request may finish through several paths: normal completion, exhaustion of retries, explicit cancellation, or destruction of the `HttpRequestHandler` before any of the above. More than one path can trigger in edge cases (for example, an active request is cancelled and the handler is destroyed shortly after). `complete()` uses `std::atomic<bool>` with `compare_exchange_strong` so that the release callback is invoked at most once, preventing a double-release of the sequential lock.
+The context owns its request through completion. Before checking the limits
+it arms the release function once, with access to the request's handles,
+partition keys and private token. It survives temporary refusals and moves
+between queues. An atomic exchange claims the **entire** terminal operation,
+including delivery and accounting. Cleanup cannot repeat a user callback.
 
 #### Why `allow_request()` is atomic
 
@@ -83,30 +83,139 @@ A single request may reference both a `general_limit` and a `specific_limit`. `a
 
 #### Retry behaviour
 
-When a request fails and still has retry attempts left, the handler returns `false` from `handle_curl_message()` and moves the context back to the `m_failed_requests` queue. `complete()` is **not** called, so the in-flight token stays in the sequential set. After the retry delay the context is promoted back to `m_pending_requests`, and `allow_request()` sees the same token already registered — the retry is allowed. Only when the request finally succeeds or exhausts its retries does `complete()` fire and release the lock.
+A retry keeps its token and moves to the retry queue as soon as its attempt
+finishes, even when a sibling in the same curl multi handle is still receiving.
+The manager promotes it back to pending after the delay. A full admission
+queue cannot block that promotion. A pending sibling may itself be waiting
+for the retry's sequential token. The next attempt reuses the same token.
 
 #### Legacy API compatibility
 
 Legacy `allow_request(long, long)` and the handle-based overload without an explicit token both pass `token = 0`. A sequential limit with `token == 0` is treated as non-sequential for that call. This means old code that does not know about sequential mode continues to work unchanged; the sequential guarantee is only enforced for requests created through the new `HttpRequestManager` path where a token is generated.
 
-Current bounded admission points:
+### Admission
 
-- HTTP bounds only the global pending request queue.
-- WebSocket bounds only the per-client outbound send queue.
+- `set_max_pending_requests()` gates **new** HTTP submissions against the
+  pending queue. Already admitted retries can return to it.
+- `HttpClient::set_max_in_flight()` checks the client's group count under
+  the same lock as insertion. Requests created from the client stay in the
+  count through retries. A prepared low-level request keeps its supplied
+  group, including zero. Direct manager submissions bypass the client guard.
+- WebSocket admission limits are per outbound send queue. Worker tasks,
+  cancellation notifications and WebSocket event queues remain unbounded.
+- [Receive budgets](http-receive-memory.md) control active HTTP response
+  storage independently of queue depth, rate limits and accepted body bytes.
 
-Current non-bounded areas:
+## HTTP Completion
 
-- `core::NetworkWorker` task queue
-- WebSocket FSM queue
-- WebSocket stored event queue
-- WebSocket send callback queue
+A callback response with `stream_chunk == true` and `ready == false`
+carries a body fragment. A response with both flags false can report an
+intermediate state such as a failed attempt before a retry. The final
+response has `ready == true` and `stream_chunk == false` for success,
+failure and cancellation.
 
-This means queue limits are a memory/admission safety feature, not a full QoS system, and they should not be described as replacing existing rate limiting behavior.
+The request remains in the admission count while its final user callback
+runs. After the callback returns, Kurlyk releases its sequential token
+and settles the group count. Applications that enqueue the final response
+may process it while the callback is returning. Check group admission
+before submitting again under `max_in_flight`.
+
+For a future request, Kurlyk releases that request's sequential token
+and updates the group count before publishing the response. Publication
+and the group count update share the manager lock. The future represents
+one request. Other requests can still be active, and transport cleanup
+can continue after publication. A pre-admission rejection makes the
+future ready immediately with the submission error.
+
+A successful `wait_requests()` observes group completion after all
+final callbacks have returned and all admitted results have been
+published to their futures. Group waiters and error handlers run outside
+the manager lock.
 
 ## HTTP Cancellation
 
-HTTP cancellation has two scopes. `request_id` targets one concrete request, while `group_id` targets related requests. `HttpClient` assigns a generated `group_id` to every request created from that client, so `HttpClient::cancel_requests()` is implemented as group cancellation for that client. Standalone and manually constructed requests can choose their own `group_id` and use `cancel_requests_by_group_id(...)` directly.
+`HttpClient::request_with_id(method, path, query, headers, content)` returns
+an ID and a future. Its callback overload returns the admitted ID or zero.
+A generated ID in a future pair can also accompany a ready rejection.
+Low-level callers can assign IDs with `generate_request_id()` and
+`generate_group_id()`. Keep IDs unique among live requests. Reusing an ID
+can target multiple requests.
+
+`try_cancel_request_by_id(id, ack)`, `try_cancel_requests_by_group_id(group, ack)`
+and `HttpClient::try_cancel_requests(ack)` return a registration decision.
+The acknowledgement is optional. These functions take the admission lock
+briefly and can allocate. They never wait for the transfer, call `process()`,
+or wait for a callback. They are unsuitable for hard real-time use.
+
+- A return value of `true` means the processor will handle the intent. Zero,
+  unknown and completed IDs are accepted no-ops while running. Zero never
+  selects ungrouped requests. Each registered acknowledgement runs once.
+- Under the admission lock the manager records a cutoff using the next
+  private token. Later requests in a reused group survive the earlier intent.
+  A subsequent cancellation can include those requests. Duplicate intents
+  may be processed together, retaining every acknowledgement.
+- Pending work covered by an intent stays out of dispatch. The processor
+  detaches matching active transfers and removes delayed retries. An attempt
+  already completing can win the race, including inside a streaming callback.
+  A committed cancellation yields status 499 and `CancelledByUser`. An
+  existing terminal receive error takes precedence.
+- An acknowledgement follows settlement of its targets, including final
+  callback return or future publication. It carries no outcome. Read the
+  response to distinguish success, error and cancellation. An acknowledgement
+  does not imply that a reused group is now idle.
+
+`HttpClient::cancel_requests()` and destruction wait for outstanding client
+work to settle when invoked off the processor. A manual caller may pump other
+work during that wait. From a processor callback these operations schedule
+cancellation and return to avoid waiting on themselves. Keep callback captures
+alive through settlement. The free `cancel_request_by_id()` and
+`cancel_requests_by_group_id()` functions keep their callback and future
+overloads. Waiting on those futures requires a running processor.
 
 ## Lifecycle
 
-Automatic startup registers managers and starts `NetworkWorker` before application code uses the public API. Manual lifecycle disables auto-init with `KURLYK_AUTO_INIT 0`: `init(true)` starts asynchronous processing, while `init(false)` leaves processing to application calls to `process()`. In both modes `deinit()` is the explicit cleanup point before shutdown.
+Initialize before submitting work. Automatic startup is the default.
+With `KURLYK_AUTO_INIT=0`, call `init(true)` or `init(false)` before client
+construction and low-level calls. The first start chooses the mode. Startup
+is one-shot. Both `deinit()` and `shutdown()` request the same final drain.
+
+| Operation | Running | Stopping | Stopped |
+|---|---|---|---|
+| New HTTP submission | Subject to admission | Rejected with `ShuttingDown` | Rejected with `ShuttingDown` |
+| Admitted response | Processor delivers chunks, retry attempts and one final result | Processor settles remaining requests | All results settled |
+| New `try_cancel_*` | Accept, then acknowledge on processor | Return false, no callback | Return false, no callback |
+| Earlier accepted cancellation | Processor handles it | Processor drains it | Already acknowledged |
+| Legacy cancellation and idle waiter | Processor, including empty groups | Processor until dispatch closes | Immediate caller-thread notification |
+| External stop | Request and await drain | Wait for that drain | Return immediately |
+
+Running in background mode means one worker thread. A producer can race
+the worker, so a callback may finish before the submission call returns,
+without running inline on that producer's stack. In manual mode the thread
+entering `process()` owns delivery for that pass. Concurrent and nested
+pumps are ignored. If no pass is active, an external stop takes ownership
+of the manual drain. A stop from a processor callback returns immediately.
+The drain follows unwinding of that pass. It closes task admission while
+observing an empty queue under the same lock. No extra dispatch thread is
+created. After closure, the legacy inline fallback preserves its notification
+and ready-future guarantees. Use `try_cancel_*` to require processor affinity
+even if shutdown races the call.
+
+An unadmitted request has no response callback. Check the returned boolean,
+ID or `SubmitResult`. A rejected future is immediately ready with status 0
+and `QueueLimitExceeded` or `ShuttingDown`. A null request that **was**
+admitted completes on the processor with status 400. Pending and retrying
+requests interrupted by shutdown retain the legacy 499 with `CURLE_OK`.
+An interrupted active transfer reports 499 with `AbortedDuringDestruction`.
+Always inspect both the HTTP status and the error code.
+
+Manager registration, admission and task locks are released before invoking
+user code. Idle waiters for an already empty group are queued while running.
+The private promise used by `HttpClient::wait_requests()` can resolve an
+already idle group immediately. On the processor, `wait_requests()` throws
+`std::logic_error` and `wait_requests_for()` returns false. An off-processor
+manual wait for a busy group requires another thread to pump it. Synchronous
+request construction, authorization providers and reporting a caller-side
+exception remain caller-side operations.
+
+See the [offline C++11 example](../examples/cancel_http_requests.cpp) and
+[1.2 migration notes](release-notes-v1.2.0.md#migration-from-111).

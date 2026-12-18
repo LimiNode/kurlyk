@@ -4,6 +4,35 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 1.2.0 candidate
+
+See the [release notes and migration guide](docs/release-notes-v1.2.0.md).
+
+#### Added
+
+- Added optional plain HTTP listeners with bounded input and connection
+  handling, an independent runner, neutral contracts and a separate
+  `kurlyk::http_server` target.
+- Added offline and parent-provided dependency resolution, installed package
+  components and opt-in direct HTTP connections.
+- Added accepted body-byte limits and separate per-attempt and aggregate
+  receive memory budgets. All three are unlimited by default.
+- Added `HttpClient::request_with_id()` and nonblocking cancellation by
+  request or group with optional completion acknowledgements.
+
+#### Fixed
+
+- Release admission and sequential tokens before publishing HTTP futures.
+  Keep group waits behind final callbacks and prevent duplicate delivery.
+- Serialize manual processing and shutdown. Drain cancellation notifications,
+  including invalid IDs and retries sharing a batch with a held transfer.
+- Keep streaming futures from replaying a request after accepting body data.
+  Preserve the 1.1.1 positional field order of `HttpRequest`.
+- Use the qualified Windows x64 shared curl 8.24.0 provider with separate
+  OpenSSL headers. Correct Emscripten adapter metadata.
+- Isolate loopback fixtures from proxy variables and port 80. Join proxy
+  relay threads before closing sockets and support large MSVC Debug objects.
+
 ## [v1.1.1] - 2026-10-10
 
 ### Added

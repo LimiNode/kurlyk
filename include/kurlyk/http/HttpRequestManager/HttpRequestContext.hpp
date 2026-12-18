@@ -15,7 +15,7 @@ namespace kurlyk {
 
         std::unique_ptr<HttpRequest> request;       ///< The HTTP request associated with this context.
         HttpResponseCallback         callback;      ///< Callback function to be invoked when the request completes.
-        long                         retry_attempt; ///< Number of retry attempts made for this request.
+        long                         retry_attempt = 0; ///< Number of retry attempts made for this request.
         time_point_t                 start_time;    ///< Time when the request was initially created or last retried.
         uint64_t                     in_flight_token = 0; ///< Token for sequential rate-limit tracking.
         std::function<void()>        on_complete;   ///< Callback invoked once when the request finishes (including retries).
@@ -51,20 +51,37 @@ namespace kurlyk {
             }
         }
 
-        /// \brief Invokes the final response callback, then performs idempotent request completion.
-        /// \param response Final response passed to the callback.
+        /// \brief Claims the terminal result once, including the user callback.
+        /// \param response Final response passed to the callback or future.
         void invoke_final_callback(HttpResponsePtr response) noexcept {
-            invoke_callback(std::move(response));
-            complete();
+            if (complete_called.exchange(true)) return;
+            if (!m_settle_future) invoke_callback(std::move(response));
+            finish(std::move(response));
         }
 
         /// \brief Invokes completion callbacks exactly once. Thread-safe and idempotent.
         void complete() noexcept {
-            bool expected = false;
-            if (!complete_called.compare_exchange_strong(expected, true)) {
-                return;
-            }
+            if (!complete_called.exchange(true)) finish(nullptr);
+        }
 
+    private:
+        friend class HttpRequestManager;
+        friend class HttpRequestHandler;
+        friend class HttpBatchRequestHandler;
+
+        std::function<void(HttpResponsePtr)> m_settle_future;
+        // A pending or retry-waiting request always owns an empty response.
+        // Cancellation and shutdown never need to allocate one after removal.
+        HttpResponsePtr m_next_response{new HttpResponse()};
+
+        void finish_unstarted(long status, std::error_code error) noexcept {
+            m_next_response->status_code = status;
+            m_next_response->error_code = error;
+            m_next_response->ready = true;
+            invoke_final_callback(std::move(m_next_response));
+        }
+
+        void finish(HttpResponsePtr response) noexcept {
             try {
                 if (on_complete) {
                     on_complete();
@@ -76,7 +93,9 @@ namespace kurlyk {
             }
 
             try {
-                if (on_group_complete) {
+                if (m_settle_future) {
+                    m_settle_future(std::move(response));
+                } else if (on_group_complete) {
                     on_group_complete();
                 }
             } catch (...) {
@@ -86,7 +105,6 @@ namespace kurlyk {
             }
         }
 
-    private:
         static void report_callback_exception(
                 std::exception_ptr exception,
                 const char* message) noexcept {

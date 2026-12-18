@@ -67,12 +67,18 @@ public:
     }
 
     void stop() {
+        if (!thread_.joinable()) return;
+        // Wake the two synchronous relays. Closing either descriptor while
+        // its peer thread is still in recv() allows the OS to reuse it.
+        {
+            std::lock_guard<std::mutex> lock(sockets_mutex_);
+            ErrorCode error;
+            if (client_socket_) client_socket_->shutdown(Tcp::socket::shutdown_both, error);
+            if (origin_socket_) origin_socket_->shutdown(Tcp::socket::shutdown_both, error);
+        }
+        thread_.join();
         ErrorCode error;
         acceptor_.close(error);
-        close_active_sockets();
-        if (thread_.joinable()) {
-            thread_.join();
-        }
     }
 
 private:
@@ -293,9 +299,8 @@ int main() {
 
     ConnectProxy connect_proxy(https_port);
     std::future<std::string> connect_target = connect_proxy.target_future();
-    connect_proxy.start();
-
     proxy.set_proxy("127.0.0.1", static_cast<int>(connect_proxy.port()), kurlyk::ProxyType::PROXY_HTTP);
+    connect_proxy.start();
     kurlyk::ProxyCheckOptions https_options;
     https_options.test_url = "https://127.0.0.1:" +
         std::to_string(static_cast<unsigned long>(https_port)) + "/probe";

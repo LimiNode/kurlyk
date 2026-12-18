@@ -5,6 +5,13 @@ add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../.." "${CMAKE_BINARY_DIR}/kurlyk")
 
 add_library(full_cpp11_smoke OBJECT full_cpp11_smoke.cpp)
 target_link_libraries(full_cpp11_smoke PRIVATE kurlyk)
+# The full smoke translation unit can exceed the object-file section limit
+# in Debug. Keep the workaround private to this test target.
+if(MSVC)
+    target_compile_options(full_cpp11_smoke PRIVATE /bigobj)
+elseif(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(full_cpp11_smoke PRIVATE -Wa,-mbig-obj)
+endif()
 set_target_properties(full_cpp11_smoke PROPERTIES
     CXX_STANDARD 11
     CXX_STANDARD_REQUIRED YES
@@ -33,6 +40,13 @@ if(KURLYK_USE_BUNDLED_SIMPLE_WS_SERVER AND
     set_target_properties(direct_websocket_backend_smoke PROPERTIES
         CXX_EXTENSIONS NO
     )
+    # The bundled WebSocket translation unit can exceed the object-file
+    # section limit in Debug. Keep the workaround private to this test target.
+    if(MSVC)
+        target_compile_options(direct_websocket_backend_smoke PRIVATE /bigobj)
+    elseif(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(direct_websocket_backend_smoke PRIVATE -Wa,-mbig-obj)
+    endif()
     if(KURLYK_USE_STANDALONE_ASIO)
         target_compile_definitions(direct_websocket_backend_smoke PRIVATE
             KURLYK_EXPECT_STANDALONE=1

@@ -12,6 +12,8 @@
 
 [README на русском](README-RU.md)
 
+[What changed in 1.2.0 and how to migrate](docs/release-notes-v1.2.0.md)
+
 ## What it is
 
 **kurlyk** is yet another library implementing HTTP and WebSocket clients for C++. Built as a wrapper around `curl` and `Simple-WebSocket-Server`, it provides a simplified interface for working with HTTP and WebSocket in C++ applications. It supports asynchronous HTTP requests with rate limiting and retry attempts, as well as WebSocket connections.
@@ -23,6 +25,7 @@ If, for some reason, other libraries such as *easyhttp-cpp, curl_request, curlpp
 - Asynchronous HTTP and WebSocket requests.
 - Background worker or synchronous processing via `kurlyk::process()`.
 - HTTP callback API and `std::future` API.
+- [Nonblocking cancellation by ID or group](#http-request-cancellation) and [receive budgets](#http-receive-limits).
 - Rate limits (partitioned by key), retry, proxy, custom headers, cookies, and timeouts.
 - HTTP/HTTPS proxy checks using no-body requests and curl timing metrics.
 - Streaming HTTP responses with a callback for each chunk.
@@ -31,6 +34,9 @@ If, for some reason, other libraries such as *easyhttp-cpp, curl_request, curlpp
 - Bearer token and API-key auth providers (`BearerTokenAuthProvider`, `ApiKeyAuthProvider`).
 - OAuth2 Authorization Code + PKCE client (`OAuthPkceClient`) using standalone HTTP helpers.
 - Support for C++11 and newer toolchains.
+- Optional [bounded plain HTTP listener](docs/http-server.md) with owned requests/responses, explicit runner ownership, and abortive shutdown (`KURLYK_HTTP_SERVER_SUPPORT=ON`, default OFF).
+  Its standalone `<kurlyk/http/server/data.hpp>` DTO/handler contract has no backend dependencies; the listener keeps `<kurlyk/http_server.hpp>` as its aggregate entry point.
+  Installed HTTP-only consumers use `find_package(kurlyk CONFIG REQUIRED COMPONENTS http_server)` without client dependencies; `COMPONENTS client http_server` loads both targets, while a lookup without components retains the existing full package behavior.
 
 ## Quick start
 
@@ -135,7 +141,11 @@ void print_response(const kurlyk::HttpResponsePtr& response) {
 
 ### Callback API
 
-Callback overloads of `get(...)`, `post(...)`, and `request(...)` return `bool`: `true` when the request is accepted into the queue and `false` when it is rejected during admission. The callback itself receives `kurlyk::HttpResponsePtr` and is not limited to the final response: in streaming mode it is called for each chunk with `stream_chunk == true`, and during retry it may receive an intermediate non-ready response for a failed attempt. The final result is identified by `response && response->ready`.
+The callback overloads of `get(...)`, `post(...)` and `request(...)` return
+`false` on rejection and invoke no callback in that case. An accepted request
+receives exactly one final response with `ready == true`. Streaming chunks
+carry `stream_chunk == true`. Retry notifications can also arrive before the
+final response. `wait_requests()` includes the final callback's execution.
 
 ```cpp
 int main() {
@@ -159,6 +169,8 @@ int main() {
 ```
 
 ### Future API
+
+An admitted request releases its sequential token and updates its group count before its future becomes ready. Other requests in the group can still be active.
 
 If a request is rejected before it enters the pending queue, the future becomes ready immediately and returns an `HttpResponse` with `error_code = QueueLimitExceeded` or `ShuttingDown`.
 
@@ -195,6 +207,11 @@ int main() {
     return 0;
 }
 ```
+
+`HttpClient::set_direct_connection(true)` sends subsequent requests directly to
+their origin even when a proxy is configured on the client or in the
+environment. Pass `false` to restore normal proxy selection. For a manually
+constructed request, set `HttpRequest::direct_connection`.
 
 ### Proxy checks
 
@@ -350,7 +367,12 @@ int main() {
 }
 ```
 
-`kurlyk::deinit()` is the normal cleanup call for both asynchronous `init(true)` and synchronous `init(false)` modes. `kurlyk::shutdown()` remains available for explicit manager cleanup/reset scenarios, but normal manual lifetime management should use the `init()` / `deinit()` pair.
+With `init(true)`, the background worker handles responses. With `init(false)`,
+call `kurlyk::process()` regularly. Nested or concurrent pumps are ignored.
+Both `deinit()` and `shutdown()` request a one-shot shutdown. An external
+caller waits for completion. A processor callback requests stop and returns.
+The engine cannot restart in the same process.
+See the [lifecycle and dispatch table](docs/architecture.md#lifecycle).
 
 ## Advanced features
 
@@ -386,6 +408,20 @@ Prefer handle-based APIs for new code:
 ID-based APIs such as `set_rate_limit_id(...)` and per-request `long specific_rate_limit_id` overloads remain legacy lookup helpers. If the manager-owned handle has already been removed, lookup by ID returns an empty handle and the request is submitted without that additional specific limit.
 
 ### HTTP request cancellation
+
+To register cancellation without waiting, use `kurlyk::try_cancel_request_by_id(id, ack)`,
+`kurlyk::try_cancel_requests_by_group_id(group, ack)` or
+`client.try_cancel_requests(ack)`. The optional acknowledgement runs after
+the targeted requests settle. A return value of `true` confirms registration.
+A request can still finish first, so check its actual result. During shutdown
+these methods return `false` without invoking `ack`. While running, the processor
+also acknowledges zero or already completed IDs.
+
+`client.request_with_id("GET", "/path", {}, {}, "")` returns an ID and a future.
+Its callback overload returns an ID or zero on rejection. The
+[offline example](examples/cancel_http_requests.cpp) shows both scopes.
+Continue pumping in manual mode. Never wait for cancellation on the processor.
+After the final drain, legacy cancellation acknowledges inline.
 
 HTTP requests can be cancelled by the ID of one concrete request or by the ID of a related request group. `HttpClient` assigns one `group_id` to all requests created by that client, so `HttpClient::cancel_requests()` cancels the client's request group.
 
@@ -451,7 +487,8 @@ if (!submit) {
 
 Current bounded queues:
 
-- HTTP uses a global pending-queue limit configured with `kurlyk::set_max_pending_requests(...)`.
+- `kurlyk::set_max_pending_requests(...)` limits new submissions to the global pending queue. Admitted retries can return to it.
+- `HttpClient::set_max_in_flight(...)` guards admission against the client group’s outstanding count.
 - WebSocket uses a per-client outbound send/close queue limit configured with `WebSocketClient::set_max_send_queue_size(...)`.
 - A value of `0` means an unbounded queue.
 
@@ -469,6 +506,26 @@ Compatibility notes:
 - older `bool` APIs remain available as wrappers;
 - HTTP future overloads become ready immediately on admission reject and return an `HttpResponse` with `error_code` instead of throwing `runtime_error`;
 - this pass does not bound `NetworkWorker`, WebSocket FSM queues, or accumulated event queues.
+
+### HTTP receive limits
+
+Configure the shared budget before submitting requests. All three limits default to zero (disabled).
+
+```cpp
+if (!kurlyk::set_max_total_receive_memory_bytes(64u * 1024u * 1024u)) {
+    throw std::runtime_error("HTTP receive policy is busy");
+}
+kurlyk::HttpClient client("https://example.org");
+client.set_max_response_body_bytes(4u * 1024u * 1024u);
+client.set_max_receive_memory_bytes(16u * 1024u * 1024u);
+```
+
+The body limit counts accepted bytes after decoding. `ResponseTooLarge`
+may include an accepted prefix. The memory budgets bound body and header
+staging blocks and charge a delivery reserve. `ReceiveMemoryLimitExceeded`
+returns an empty payload. Neither error retries. Temporary STL allocations
+during conversion, libcurl memory and user-retained responses are outside
+the hard staging bound. See [accounting and counters](docs/http-receive-memory.md).
 
 ### Streaming
 
@@ -650,19 +707,26 @@ includes Kurlyk WebSocket headers.
 
 ### curl
 
-Add paths for `curl`, for example for version *8.22.0*:
+For manual builds, put your OpenSSL include directory before the full curl-for-win include directory to avoid selecting its private LibreSSL headers. The [CMake fallback](docs/mingw-curl-fallback.md) exports only the curl headers.
+
+Add paths for `curl`, for example for version *8.24.0*:
 
 ```text
-curl-8.22.0_1-win64-mingw/bin
-curl-8.22.0_1-win64-mingw/include
-curl-8.22.0_1-win64-mingw/lib
+curl-8.24.0_1-win64-mingw/bin
+curl-8.24.0_1-win64-mingw/include
+curl-8.24.0_1-win64-mingw/lib
 ```
 
-Link the `curl` libraries from the `lib` folder:
+Link the `libcurl.dll.a` import library from the `lib` folder:
 
 ```text
 libcurl.dll.a
 ```
+
+The pinned curl-for-win snapshot uses LLVM-MinGW. Its x64 shared build
+is tested with both MinGW and MSVC consumers. Deploy `bin/libcurl-x64.dll`
+beside the executable or place its directory on the runtime `PATH`.
+The snapshot has the DLL, headers and import library for shared linking.
 
 ### Simple-WebSocket-Server
 
@@ -689,7 +753,7 @@ The library supports automatically downloading dependencies when they are missin
 | Dependency | MinGW (Shared) | MinGW (Static) | MSVC (Shared) | MSVC (Static) | macOS (system/Homebrew) |
 |------------|---------------|---------------|---------------|---------------|-------------------------|
 | OpenSSL    | yes           | yes           | yes           | yes           | yes                     |
-| curl       | yes           | yes           | yes           | no            | yes                     |
+| curl       | yes           | no            | yes           | no            | yes                     |
 
 Asio and Simple-WebSocket-Server are header-only libraries and work for all listed build variants.
 

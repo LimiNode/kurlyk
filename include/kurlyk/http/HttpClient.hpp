@@ -36,57 +36,45 @@ namespace kurlyk {
         HttpClient(HttpClient&&) = delete;
         HttpClient& operator=(HttpClient&&) = delete;
 
-        /// \brief Destroys the client, cancels requests associated with this client, and releases owned rate limits.
-        /// \warning This method blocks until cancellation callback is delivered.
-        /// It must not be called from the network worker thread.
+        /// \brief Cancels outstanding client requests and releases owned limits.
+        /// \note From a processor callback, cancellation is deferred until the callback returns.
         ~HttpClient() {
             cancel_requests();
             clear_rate_limit(RateLimitType::RL_GENERAL);
             clear_rate_limit(RateLimitType::RL_SPECIFIC);
         }
 
-        /// \brief Cancels requests associated with this client and waits for cancellation callbacks.
-        /// \note All requests created by one HttpClient share the same group_id.
-        /// \warning This method blocks until cancellation callback is delivered.
-        /// It must not be called from the network worker thread.
+        /// \brief Registers cancellation of this client's current requests without waiting.
+        /// \param callback Optional acknowledgement delivered on the processor.
+        /// \return True if registered, even if the group was already idle.
+        bool try_cancel_requests(std::function<void()> callback = {}) {
+            return HttpRequestManager::get_instance().try_cancel_requests_by_group_id(
+                m_request.group_id, std::move(callback));
+        }
+
+        /// \brief Cancels this client's current requests and waits for acknowledgement.
+        /// \note A manual caller can advance processing. Inside a callback this only
+        /// schedules cancellation, since the current request cannot wait for itself.
         void cancel_requests() {
-            auto& worker = core::NetworkWorker::get_instance();
             auto& manager = HttpRequestManager::get_instance();
             const uint64_t group_id = m_request.group_id;
+            if (!manager.has_requests_by_group_id(group_id)) return;
+
+            auto& worker = core::NetworkWorker::get_instance();
             if (worker.is_worker_thread()) {
-                // On the worker thread: execute cancellation inline to avoid self-deadlock.
                 manager.cancel_requests_by_group_id(group_id, nullptr);
-                worker.process();
                 return;
             }
             auto promise = std::make_shared<std::promise<void>>();
             auto future = promise->get_future();
-            manager.cancel_requests_by_group_id(group_id, [promise](){
-                try {
-                    promise->set_value();
-                } catch (const std::future_error& e) {
-                    if (e.code() == std::make_error_condition(std::future_errc::promise_already_satisfied)) {
-                        KURLYK_HANDLE_ERROR(e, "Promise already satisfied in HttpClient::request callback");
-                    } else {
-                        KURLYK_HANDLE_ERROR(e, "Future error in HttpClient::request callback");
-                    }
-                } catch (const std::exception& e) {
-                    KURLYK_HANDLE_ERROR(e, "Unhandled exception in HttpClient::request callback");
-                } catch (...) {
-                    // Unknown fatal error in request callback
-                }
-            });
-            worker.notify();
-            try {
-                future.get();
-            } catch (const std::exception& e) {
-                KURLYK_HANDLE_ERROR(e, "cancel_requests() future.get() failed");
-            }
+            manager.cancel_requests_by_group_id(group_id, [promise]() { promise->set_value(); });
+            worker.wait_for_cancellation(future);
         }
 
         /// \brief Waits until all requests associated with this client group finish.
-        /// \warning Blocks until all callbacks for this client's group are delivered.
-        /// Must not be called from the network worker thread.
+        /// \note Final callbacks have returned and admitted response futures are ready
+        /// when this wait completes.
+        /// \warning Must not be called from the network worker thread.
         /// \throws std::logic_error If called from the network worker thread.
         void wait_requests() {
             auto& worker = core::NetworkWorker::get_instance();
@@ -137,18 +125,16 @@ namespace kurlyk {
         /// \note Concurrent submissions through the same HttpClient are serialized for this
         /// admission check.
         void set_max_in_flight(std::size_t max_in_flight) {
-            std::lock_guard<std::mutex> lock(m_submit_mutex);
-            m_max_in_flight = max_in_flight;
+            m_max_in_flight.store(max_in_flight);
         }
 
         /// \brief Returns this client's configured admission cap.
         /// \return Configured per-client admission cap, or `0` if disabled.
         std::size_t max_in_flight() const {
-            std::lock_guard<std::mutex> lock(m_submit_mutex);
-            return m_max_in_flight;
+            return m_max_in_flight.load();
         }
 
-        /// \brief Returns the number of admitted requests whose final callback is still pending for this group.
+        /// \brief Returns the number of admitted requests still accounted for in this group.
         /// \return Number of outstanding requests with this client's group ID.
         /// \note This is a snapshot of HttpRequestManager state and may change immediately in concurrent code.
         std::size_t in_flight_requests() const {
@@ -434,6 +420,12 @@ namespace kurlyk {
             m_request.proxy_tunnel = value;
         }
 
+        /// \brief Use a direct connection for subsequently created HTTP requests.
+        /// \param value True disables explicit and environment proxies. False restores normal proxy selection.
+        void set_direct_connection(bool value) {
+            m_request.direct_connection = value;
+        }
+
         /// \brief Configures whether to send only the HTTP headers (HEAD request).
         /// \param value If true, the request will not download the response body (uses CURLOPT_NOBODY internally).
         /// Useful for measuring latency or checking resource availability without downloading content.
@@ -452,6 +444,12 @@ namespace kurlyk {
         /// \details An oversized response completes with ResponseTooLarge without automatic retry.
         void set_max_response_body_bytes(std::size_t bytes) {
             m_request.max_response_body_bytes = bytes;
+        }
+
+        /// \brief Sets the receive storage budget for subsequent attempts on this client.
+        /// \param bytes Maximum charged storage per attempt, or zero to disable the local limit.
+        void set_max_receive_memory_bytes(std::size_t bytes) {
+            m_request.max_receive_memory_bytes = bytes;
         }
 
         /// \brief Sets the proxy server address.
@@ -585,6 +583,33 @@ namespace kurlyk {
             m_request.max_redirects = max_redirects;
         }
 
+        /// \brief Submits a request using this client's defaults and returns its cancellation ID.
+        /// \return Request ID, or zero on rejection. Rejection never invokes the callback.
+        uint64_t request_with_id(
+                const std::string& method,
+                const std::string& path,
+                const QueryParams& query,
+                const Headers& headers,
+                const std::string& content,
+                HttpResponseCallback callback) {
+            auto prepared = make_request(method, path, query, headers, content);
+            const auto id = prepared->request_id;
+            return request(std::move(prepared), std::move(callback)) ? id : 0;
+        }
+
+        /// \brief Submits a future request with an ID, following the standalone future API.
+        /// \return Generated ID and future. Admission failures yield a ready error response.
+        std::pair<uint64_t, std::future<HttpResponsePtr>> request_with_id(
+                const std::string& method,
+                const std::string& path,
+                const QueryParams& query,
+                const Headers& headers,
+                const std::string& content) {
+            auto prepared = make_request(method, path, query, headers, content);
+            const auto id = prepared->request_id;
+            return {id, submit_future_request(std::move(prepared))};
+        }
+
         /// \brief Attempts to submit a prepared request to the global HTTP manager.
         /// \param request_ptr Prepared HTTP request to be enqueued.
         /// \param callback Callback function to be called when the request is completed.
@@ -594,23 +619,7 @@ namespace kurlyk {
         SubmitResult submit_request(
                 std::unique_ptr<HttpRequest> request_ptr,
                 HttpResponseCallback callback) {
-            SubmitResult submit_result;
-            {
-                std::lock_guard<std::mutex> lock(m_submit_mutex);
-
-                if (m_max_in_flight != 0 &&
-                    HttpRequestManager::get_instance().group_request_count(m_request.group_id) >= m_max_in_flight) {
-                    return SubmitResult{false, utils::make_error_code(utils::ClientError::QueueLimitExceeded)};
-                }
-
-                submit_result = HttpRequestManager::get_instance().submit_request(
-                    std::move(request_ptr), std::move(callback));
-            }
-
-            if (submit_result) {
-                core::NetworkWorker::get_instance().notify();
-            }
-            return submit_result;
+            return submit_request_impl(std::move(request_ptr), std::move(callback), nullptr);
         }
 
         /// \brief Sends an HTTP request with the specified method, path, and parameters.
@@ -935,8 +944,7 @@ namespace kurlyk {
         std::string m_host;     ///< The base host URL for the HTTP client.
         bool m_owns_general_rate_limit = false; ///< Flag indicating if the client owns the general rate limit.
         bool m_owns_specific_rate_limit = false; ///< Flag indicating if the client owns the specific rate limit.
-        mutable std::mutex m_submit_mutex; ///< Protects client-side submission settings and admission checks.
-        std::size_t m_max_in_flight = 0; ///< Maximum number of in-flight requests for this client group, or 0 for disabled.
+        std::atomic<std::size_t> m_max_in_flight{0}; ///< Client cap sampled at submission, zero disables it.
 #       if KURLYK_AUTH_SUPPORT
         std::shared_ptr<http::auth::IAuthProvider> m_auth_provider; ///< Optional authentication provider applied to every request.
 #       endif
@@ -981,15 +989,21 @@ namespace kurlyk {
             return request_ptr;
         }
 
+        SubmitResult submit_request_impl(
+                std::unique_ptr<HttpRequest> request_ptr,
+                HttpResponseCallback callback,
+                const std::shared_ptr<std::promise<HttpResponsePtr>>& promise) {
+            // The group limit check and admission share the manager lock. In
+            // particular, no outer client mutex spans destruction of a rejected callback.
+            return HttpRequestManager::get_instance().submit_request_impl(
+                std::move(request_ptr), std::move(callback), promise, m_request.group_id, max_in_flight());
+        }
+
         std::future<HttpResponsePtr> submit_future_request(std::unique_ptr<HttpRequest> request_ptr) {
             auto promise = std::make_shared<std::promise<HttpResponsePtr>>();
             auto future = promise->get_future();
 
-            HttpResponseCallback callback = [promise](HttpResponsePtr response) {
-                safe_set_response(promise, std::move(response));
-            };
-
-            safe_submit_request(promise, std::move(request_ptr), std::move(callback));
+            safe_submit_request(promise, std::move(request_ptr));
             return future;
         }
 
@@ -999,24 +1013,12 @@ namespace kurlyk {
             auto promise = std::make_shared<std::promise<void>>();
             auto future = promise->get_future();
 
+            // An internal idle promise may be satisfied immediately without
+            // dispatching user code or requiring an otherwise idle manual pump.
+            std::function<void()> complete = [promise]() { promise->set_value(); };
             const uint64_t registered_waiter_id =
-                HttpRequestManager::get_instance().wait_requests_by_group_id(
-                m_request.group_id,
-                [promise]() {
-                    try {
-                        promise->set_value();
-                    } catch (const std::future_error& e) {
-                        if (e.code() == std::make_error_condition(std::future_errc::promise_already_satisfied)) {
-                            KURLYK_HANDLE_ERROR(e, "Promise already satisfied in HttpClient::wait_requests callback");
-                        } else {
-                            KURLYK_HANDLE_ERROR(e, "Future error in HttpClient::wait_requests callback");
-                        }
-                    } catch (const std::exception& e) {
-                        KURLYK_HANDLE_ERROR(e, "Unhandled exception in HttpClient::wait_requests callback");
-                    } catch (...) {
-                        // Unknown fatal error in wait callback
-                    }
-                });
+                HttpRequestManager::get_instance().register_group_waiter(m_request.group_id, complete);
+            if (!registered_waiter_id) complete();
             if (waiter_id) {
                 *waiter_id = registered_waiter_id;
             }
@@ -1065,13 +1067,11 @@ namespace kurlyk {
         /// \brief Submits a request and propagates any failure to the provided promise.
         /// \param promise Promise to signal upon success or failure.
         /// \param request_ptr Prepared HTTP request to enqueue.
-        /// \param callback Callback executed when the request completes.
         void safe_submit_request(
                 std::shared_ptr<std::promise<HttpResponsePtr>> promise,
-                std::unique_ptr<HttpRequest> request_ptr,
-                HttpResponseCallback callback) {
+                std::unique_ptr<HttpRequest> request_ptr) {
             try {
-                const SubmitResult submit_result = submit_request(std::move(request_ptr), std::move(callback));
+                const SubmitResult submit_result = submit_request_impl(std::move(request_ptr), nullptr, promise);
                 if (!submit_result) {
                     safe_set_response(promise, make_submit_error_response(submit_result));
                 }
@@ -1092,8 +1092,9 @@ namespace kurlyk {
         static void ensure_initialized() {
             static std::once_flag once;
             std::call_once(once, []() {
-                HttpRequestManager::get_instance();
-                core::NetworkWorker::get_instance().start(KURLYK_AUTO_INIT_USE_ASYNC);
+                auto& worker = core::NetworkWorker::get_instance();
+                worker.register_manager(&HttpRequestManager::get_instance());
+                worker.start(KURLYK_AUTO_INIT_USE_ASYNC);
             });
         }
 

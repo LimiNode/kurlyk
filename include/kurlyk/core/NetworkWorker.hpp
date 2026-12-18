@@ -8,6 +8,7 @@
 #define KURLYK_HANDLE_ERROR(e, msg) \
     ::kurlyk::core::NetworkWorker::get_instance().handle_error((e), (msg), __FILE__, __LINE__, __FUNCTION__)
 
+#include <memory>
 #include <thread>
 
 namespace kurlyk {
@@ -32,8 +33,11 @@ namespace core {
         /// \brief Registers a callback for handling network errors.
         /// \param handler Function invoked when an error is dispatched.
         void add_error_handler(ErrorHandler handler) {
+            auto entry = std::make_shared<const ErrorHandler>(std::move(handler));
             std::lock_guard<std::mutex> lock(m_error_handlers_mutex);
-            m_error_handlers.push_back(std::move(handler));
+            auto next = std::make_shared<ErrorHandlers>(*m_error_handlers);
+            next->push_back(std::move(entry));
+            m_error_handlers = std::move(next);
         }
 
         /// \brief Dispatches an exception to all registered error handlers.
@@ -47,18 +51,19 @@ namespace core {
                 const char* msg,
                 const char* file,
                 int line,
-                const char* func) {
-
-            std::unique_lock<std::mutex> lock(m_error_handlers_mutex);
-            if (m_error_handlers.empty()) return;
-            std::vector<ErrorHandler> handlers = m_error_handlers;
-            lock.unlock();
-
-            for (const auto& handler : handlers) {
+                const char* func) noexcept {
+            // A handler can throw on copy, invoke user code or register another
+            // handler. Publish immutable snapshots at registration time.
+            std::shared_ptr<const ErrorHandlers> handlers;
+            {
+                std::lock_guard<std::mutex> lock(m_error_handlers_mutex);
+                handlers = m_error_handlers;
+            }
+            for (const auto& handler : *handlers) {
                 try {
-                    handler(e, msg, file, line, func);
+                    (*handler)(e, msg, file, line, func);
                 } catch (...) {
-                    // Never let handler crash the system
+                    // One failing reporter must not prevent sibling notifications.
                 }
             }
         }
@@ -74,8 +79,7 @@ namespace core {
                 const char* msg,
                 const char* file,
                 int line,
-                const char* func) {
-
+                const char* func) noexcept {
             if (!eptr) return;
 
             try {
@@ -83,157 +87,155 @@ namespace core {
             } catch (const std::exception& e) {
                 handle_error(e, msg, file, line, func);
             } catch (...) {
-                const std::runtime_error unknown("Unknown non-std::exception");
-                handle_error(unknown, msg, file, line, func);
+                try {
+                    const std::runtime_error unknown("Unknown non-std::exception");
+                    handle_error(unknown, msg, file, line, func);
+                } catch (...) {
+                    // Even an allocation failure while reporting cannot end a drain.
+                }
             }
         }
 
-        /// \brief Returns true if the calling thread is the worker thread.
+        /// \brief True only on the active background worker or manual processor.
         bool is_worker_thread() const {
-            return std::this_thread::get_id() == m_worker_thread_id;
+            std::lock_guard<std::mutex> lock(m_lifecycle_mutex);
+            return m_processor == std::this_thread::get_id();
         }
 
-        /// \brief Adds a task to the queue and notifies the worker thread.
-        /// \param task A function or lambda with no arguments to be executed by the worker.
-        void add_task(std::function<void()> task) {
-            std::unique_lock<std::mutex> lock(m_tasks_list_mutex);
-            m_tasks_list.push_back(std::move(task));
-            lock.unlock();
+        /// \brief True from the start of the one-shot shutdown, including after the drain.
+        bool is_stopping() const {
+            return m_shutdown.load();
+        }
+
+        /// \brief Enqueues a task unless the last shutdown drain has closed the queue.
+        /// \return False on rejection, leaving the task with the caller.
+        bool try_add_task(std::function<void()>&& task) {
+            {
+                std::lock_guard<std::mutex> lock(m_tasks_list_mutex);
+                if (m_tasks_closed) return false;
+                if (!m_tasks_list) m_tasks_list.reset(new TaskList());
+                m_tasks_list->push_back(std::move(task));
+            }
             notify();
+            return true;
         }
 
-        /// \brief Registers a network task manager to be managed by the NetworkWorker.
-        /// \param manager Pointer to a manager implementing INetworkTaskManager. Must remain valid during its lifetime.
+        /// \brief Schedules a worker task while the dispatch queue is open.
+        void add_task(std::function<void()> task) {
+            try_add_task(std::move(task));
+        }
+
+        /// \brief Registers a manager that remains valid for the lifetime of the worker.
         void register_manager(INetworkTaskManager* manager) {
             std::lock_guard<std::mutex> lock(m_managers_mutex);
-            if (std::find(m_managers.begin(), m_managers.end(), manager) == m_managers.end()) {
-                m_managers.push_back(manager);
-            }
+            if (!manager || std::find(m_managers->begin(), m_managers->end(), manager) != m_managers->end()) return;
+            auto next = std::make_shared<Managers>(*m_managers);
+            next->push_back(manager);
+            m_managers = std::move(next);
         }
 
-        /// \brief Processes all queued tasks and active HTTP and WebSocket requests.
-        ///
-        /// Processes pending tasks in the task list and manages network requests in both HTTP and WebSocket managers.
+        /// \brief Advances manual processing once. Nested and concurrent pumps are ignored.
         void process() {
-            std::unique_lock<std::mutex> lock(m_managers_mutex);
-            for (auto* m : m_managers) m->process();
-            lock.unlock();
-            process_tasks();
+            {
+                std::lock_guard<std::mutex> lock(m_lifecycle_mutex);
+                if (!m_started || m_future.valid() || m_shutdown || m_processor != std::thread::id()) return;
+                m_processor = std::this_thread::get_id();
+            }
+            process_once();
+            {
+                std::lock_guard<std::mutex> lock(m_lifecycle_mutex);
+                if (!m_shutdown) {
+                    m_processor = std::thread::id();
+                    return;
+                }
+            }
+            drain();
         }
 
-        /// \brief Notifies the worker to begin processing requests or tasks.
-        ///
-        /// Signals the condition variable to wake up the worker thread if it is waiting, allowing tasks to be processed.
+        /// \brief Waits for cancellation, advancing a manual worker when no pump is active.
+        /// \pre The caller is outside the processor.
+        void wait_for_cancellation(std::future<void>& completion) {
+            {
+                std::unique_lock<std::mutex> lock(m_lifecycle_mutex);
+                if (m_future.valid()) {
+                    lock.unlock();
+                    completion.wait();
+                    return;
+                }
+            }
+            do {
+                process();
+            } while (completion.wait_for(std::chrono::milliseconds(1)) != std::future_status::ready);
+        }
+
+        /// \brief Wakes up the background worker.
         void notify() {
-            std::lock_guard<std::mutex> locker(m_notify_mutex);
+            std::lock_guard<std::mutex> lock(m_notify_mutex);
             m_notify = true;
             m_notify_condition.notify_one();
         }
 
-        /// \brief Starts the worker thread for asynchronous task processing.
-        ///
-        /// If `use_async` is true, the worker runs in a separate thread, continually processing tasks and network events
-        /// until `stop()` is called.
-        /// \param use_async Indicates whether the worker should run asynchronously.
-        void start(const bool use_async) {
-            std::unique_lock<std::mutex> locker(m_is_worker_started_mutex);
-            if (m_is_worker_started) return;
-            m_is_worker_started = true;
-            if (!use_async) return;
-            locker.unlock();
-
-            m_future = std::async(
-                    std::launch::async,
-                    [this] {
-                m_worker_thread_id = std::this_thread::get_id();
-                for (;;) {
-                    std::unique_lock<std::mutex> locker(m_notify_mutex);
-                    m_notify_condition.wait(locker, [this]() { return m_notify; });
-                    m_notify = false;
-                    locker.unlock();
-
-                    if (m_shutdown) {
-                        shutdown();
-                        return;
-                    }
-
-                    while (is_loaded()) {
-                        process();
-                        if (m_shutdown) {
-                            shutdown();
-                            return;
-                        }
-
-                        std::unique_lock<std::mutex> locker(m_notify_mutex);
-                        m_notify_condition.wait_for(locker, std::chrono::milliseconds(1), [this] {
-                            return m_notify || m_shutdown;
-                        });
-                        m_notify = false;
-                        locker.unlock();
-
-                        if (m_shutdown) {
-                            shutdown();
-                            return;
-                        }
-                    }
-
-                    if (m_shutdown) {
-                        shutdown();
-                        return;
-                    }
-                }
-            }).share();
+        /// \brief Starts background or manual processing once.
+        void start(bool use_async) {
+            std::lock_guard<std::mutex> lock(m_lifecycle_mutex);
+            if (m_started) return;
+            if (use_async) {
+                m_future = std::async(std::launch::async, [this]() { run(); }).share();
+            }
+            m_started = true;
         }
 
-        /// \brief Stops the worker thread, ensuring all tasks are completed.
-        ///
-        /// Signals the worker thread to stop and waits for it to complete all tasks before fully shutting down.
+        /// \brief Requests shutdown. External callers wait for a single serialized drain.
+        /// \note The processor itself can only request shutdown until its callback returns.
         void stop() {
-            {
-                std::lock_guard<std::mutex> locker(m_is_worker_started_mutex);
-                if (!m_is_worker_started && !m_future.valid()) return;
-            }
-
-            const bool was_shutdown = m_shutdown.exchange(true);
-            if (!m_future.valid()) {
-                if (!was_shutdown) shutdown();
+            std::unique_lock<std::mutex> lock(m_lifecycle_mutex);
+            if (!m_started) return;
+            m_shutdown = true;
+            if (m_processor == std::this_thread::get_id()) return;
+            if (m_future.valid()) {
+                auto done = m_future;
+                lock.unlock();
+                notify();
+                done.wait();
                 return;
             }
-
-            notify();
-            try {
-                m_future.wait();
-                m_future.get();
-            } catch(...) {
-                KURLYK_HANDLE_ERROR(std::current_exception(), "Exception during NetworkWorker shutdown");
-            };
+            if (m_finished) return;
+            if (m_processor != std::thread::id()) {
+                m_stopped_condition.wait(lock, [this]() { return m_finished; });
+                return;
+            }
+            m_processor = std::this_thread::get_id();
+            lock.unlock();
+            drain();
         }
 
-        /// \brief Shuts down the worker, clearing all active requests and pending tasks.
-        ///
-        /// Stops both HTTP and WebSocket managers and processes any remaining tasks in the queue.
+        /// \brief Stops the worker and its managers on the processing thread.
         void shutdown() {
-            std::unique_lock<std::mutex> lock(m_managers_mutex);
-            for (auto* m : m_managers) m->shutdown();
-            lock.unlock();
-            process_tasks();
+            stop();
         }
 
     private:
-        std::shared_future<void>    m_future;                           ///< Future for managing asynchronous worker execution.
-        std::atomic<bool>           m_shutdown = ATOMIC_VAR_INIT(false);///< Flag indicating if shutdown has been requested.
-        std::thread::id             m_worker_thread_id;                 ///< ID of the async worker thread, if started.
-        std::mutex                  m_notify_mutex;                     ///< Mutex for managing worker notifications.
-        std::condition_variable     m_notify_condition;                 ///< Condition variable for notifying the worker.
-        bool                        m_notify = false;                   ///< Flag indicating whether a notification is pending. Access is always guarded by m_notify_mutex; atomic is unnecessary because the mutex provides the happens-before relation.
-        std::mutex                  m_is_worker_started_mutex;          ///< Mutex to control worker thread initialization.
-        bool                        m_is_worker_started = false;        ///< Flag indicating if the worker thread is started.
-        mutable std::mutex          m_tasks_list_mutex;                 ///< Mutex for protecting access to the task list.
-        std::list<std::function<void()>> m_tasks_list;                  ///< List of tasks queued for processing by the worker.
+        using Managers = std::vector<INetworkTaskManager*>;
+        using TaskList = std::list<std::function<void()>>;
+        using ErrorHandlers = std::vector<std::shared_ptr<const ErrorHandler>>;
+
+        mutable std::mutex          m_lifecycle_mutex;                ///< Protects startup and exclusive processing ownership.
+        std::condition_variable     m_stopped_condition;              ///< External stop callers waiting on a manual pump.
+        bool                        m_started = false;
+        bool                        m_finished = false;
+        std::shared_future<void>    m_future;
+        std::atomic<bool>           m_shutdown = ATOMIC_VAR_INIT(false);
+        std::thread::id             m_processor;                       ///< Background thread or temporary manual owner.
+        std::mutex                  m_notify_mutex;
+        std::condition_variable     m_notify_condition;
+        bool                        m_notify = false;
+        mutable std::mutex          m_tasks_list_mutex;
+        bool                        m_tasks_closed = false;           ///< Set atomically with observing the last empty queue.
+        std::unique_ptr<TaskList>   m_tasks_list;                    ///< Queue allocated by producers and detached by the processor.
         mutable std::mutex          m_managers_mutex;                   ///< Mutex protecting access to registered managers.
-        std::vector<INetworkTaskManager*> m_managers;                   ///< List of registered network task managers.
+        std::shared_ptr<const Managers> m_managers = std::make_shared<Managers>();
         std::mutex                  m_error_handlers_mutex;             ///< Mutex guarding the error handler list.
-        std::vector<ErrorHandler>   m_error_handlers;                   ///< Collection of registered error handlers.
+        std::shared_ptr<const ErrorHandlers> m_error_handlers = std::make_shared<ErrorHandlers>();
 
 
         /// \brief Private constructor to enforce singleton pattern.
@@ -253,39 +255,100 @@ namespace core {
         /// \brief Deleted copy assignment operator to enforce the singleton pattern.
         NetworkWorker& operator=(const NetworkWorker&) = delete;
 
-        /// \brief Processes all tasks in the task list, then clears the list.
-        ///
-        /// This method moves tasks from the task list to a local list, processes each one, and then clears the local list.
-        void process_tasks() {
-            std::unique_lock<std::mutex> lock(m_tasks_list_mutex);
-            if (m_tasks_list.empty()) return;
-            auto tasks_list = std::move(m_tasks_list);
-            m_tasks_list.clear();
-            lock.unlock();
-            for (auto &item : tasks_list) {
-                item();
+        // Snapshot non-owning manager pointers under the registry lock. A callback
+        // can register a manager or call init() without blocking the current pump.
+        std::shared_ptr<const Managers> managers() const {
+            std::lock_guard<std::mutex> lock(m_managers_mutex);
+            return m_managers;
+        }
+
+        void run() {
+            {
+                std::lock_guard<std::mutex> lock(m_lifecycle_mutex);
+                m_processor = std::this_thread::get_id();
             }
-            tasks_list.clear();
+            while (!m_shutdown) {
+                const bool busy = is_loaded();
+                std::unique_lock<std::mutex> lock(m_notify_mutex);
+                const auto ready = [this]() { return m_notify || m_shutdown; };
+                if (busy) {
+                    m_notify_condition.wait_for(lock, std::chrono::milliseconds(1), ready);
+                } else {
+                    m_notify_condition.wait(lock, ready);
+                }
+                m_notify = false;
+                lock.unlock();
+                if (!m_shutdown) process_once();
+            }
+            drain();
         }
 
-        /// \brief Checks if there are any pending tasks in the task list.
-        /// \return True if there are pending tasks, otherwise false.
-        bool has_pending_tasks() const {
-            std::lock_guard<std::mutex> lock(m_tasks_list_mutex);
-            return !m_tasks_list.empty();
+        void process_once() {
+            const auto snapshot = managers();
+            for (auto* manager : *snapshot) {
+                if (m_shutdown) break;
+                try {
+                    manager->process();
+                } catch (...) {
+                    KURLYK_HANDLE_ERROR(std::current_exception(), "Exception while processing network requests");
+                }
+            }
+            process_tasks(false);
         }
 
-        /// \brief Checks if the NetworkWorker has pending tasks or active network events.
-        ///
-        /// Checks if there are any tasks or events in the HTTP or WebSocket manager or in the task list.
-        /// \return True if there are tasks or events to process; otherwise, false.
+        void drain() {
+            const auto snapshot = managers();
+            for (auto* manager : *snapshot) {
+                try {
+                    manager->shutdown();
+                } catch (...) {
+                    KURLYK_HANDLE_ERROR(std::current_exception(), "Exception during manager shutdown");
+                }
+            }
+            process_tasks(true);
+            {
+                std::lock_guard<std::mutex> lock(m_lifecycle_mutex);
+                m_finished = true;
+                m_processor = std::thread::id();
+            }
+            m_stopped_condition.notify_all();
+        }
+
+        // During shutdown a callback can still schedule a notification. Closing
+        // and testing the queue under one lock prevents a lost last producer.
+        void process_tasks(bool closing) {
+            do {
+                std::unique_ptr<TaskList> tasks;
+                {
+                    std::lock_guard<std::mutex> lock(m_tasks_list_mutex);
+                    if (!closing && m_shutdown) return;
+                    if (!m_tasks_list || m_tasks_list->empty()) {
+                        if (closing) m_tasks_closed = true;
+                        return;
+                    }
+                    tasks.swap(m_tasks_list);
+                }
+                for (auto& task : *tasks) {
+                    try {
+                        if (task) task();
+                    } catch (...) {
+                        KURLYK_HANDLE_ERROR(std::current_exception(), "Exception in network worker task");
+                    }
+                }
+            } while (closing);
+        }
+
         bool is_loaded() const {
-            std::unique_lock<std::mutex> lock(m_managers_mutex);
-            for (auto* m : m_managers) {
-                if (m->is_loaded()) return true;
+            const auto snapshot = managers();
+            for (auto* manager : *snapshot) {
+                try {
+                    if (manager->is_loaded()) return true;
+                } catch (...) {
+                    KURLYK_HANDLE_ERROR(std::current_exception(), "Exception while polling a network manager");
+                }
             }
-            lock.unlock();
-            return has_pending_tasks();
+            std::lock_guard<std::mutex> lock(m_tasks_list_mutex);
+            return m_tasks_list && !m_tasks_list->empty();
         }
 
     }; // NetworkWorker

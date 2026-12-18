@@ -2,7 +2,7 @@ function(use_or_fetch_openssl out_target)
 	
 	# if targets were added earlier
 	if (TARGET OpenSSL::SSL AND TARGET OpenSSL::Crypto)
-		message(AUTHOR_WARNING "Targets OpenSSL::SSL and OpenSSL::Crypto were found")
+		message(STATUS "OpenSSL: using parent targets OpenSSL::SSL and OpenSSL::Crypto")
 		target_link_libraries(${out_target} INTERFACE 
 			OpenSSL::SSL 
 			OpenSSL::Crypto
@@ -14,7 +14,7 @@ function(use_or_fetch_openssl out_target)
 	
 	# if consumer has package
 	if(WIN32)
-		set(OPENSSL_USE_STATIC_LIBS OFF CACHE BOOL "" FORCE)
+		set(OPENSSL_USE_STATIC_LIBS OFF)
 		find_package(OpenSSL 3.4.0 QUIET)
 	else()
 		find_package(OpenSSL QUIET)

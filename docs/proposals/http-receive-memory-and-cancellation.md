@@ -1,6 +1,9 @@
 ﻿# Proposal: bounded HTTP receive memory and nonblocking targeted cancellation
 
-Status: proposed; no runtime behavior or public API changes are implemented here.
+Implemented in the 1.2.0 candidate. This document records the original design
+questions. For the current contracts, see [receive memory](../http-receive-memory.md),
+[cancellation](../architecture.md#http-cancellation) and
+[shutdown](../architecture.md#lifecycle).
 
 ## Existing contracts
 

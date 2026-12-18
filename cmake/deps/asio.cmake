@@ -5,7 +5,7 @@ function(use_or_fetch_asio out_target)
 # Boost library
 # if target Boost already exist
 		if (TARGET Boost::boost)
-			message(AUTHOR_WARNING "Targets Boost::boost was found")
+			message(STATUS "Asio: using parent target Boost::boost")
 			target_link_libraries(${out_target} INTERFACE Boost::boost)
 			return()
 		endif()
@@ -24,7 +24,7 @@ function(use_or_fetch_asio out_target)
 # Asio standalone
 # if target asio::asio already exist
 		if (TARGET asio::asio)
-			message(AUTHOR_WARNING "Target asio::asio was found")
+			message(STATUS "Asio: using parent target asio::asio")
 			
 			get_target_property(_aliased asio::asio ALIASED_TARGET)
 			if(_aliased)

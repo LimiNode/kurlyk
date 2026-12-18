@@ -14,25 +14,10 @@ namespace kurlyk {
 
         /// \brief Constructs a handler for managing multiple HTTP requests asynchronously.
         /// \param context_list List of unique pointers to HttpRequestContext objects.
-        explicit HttpBatchRequestHandler(std::vector<std::unique_ptr<HttpRequestContext>>& context_list)
-            : m_multi_handle(curl_multi_init()) {
-            if (!m_multi_handle) {
-                // libcurl multi handle creation failed: fail all requests immediately.
-                for (auto& context : context_list) {
-                    if (!context) continue;
-#                   if __cplusplus >= 201402L
-                    auto response = std::make_unique<HttpResponse>();
-#                   else
-                    auto response = std::unique_ptr<HttpResponse>(new HttpResponse());
-#                   endif
-                    response->error_code = utils::make_error_code(utils::ClientError::AbortedDuringDestruction);
-                    response->status_code = 499; // Client closed request
-                    response->ready = true;
-                    context->invoke_final_callback(std::move(response));
-                    context.reset();
-                }
-                return;
-            }
+        explicit HttpBatchRequestHandler(std::vector<std::unique_ptr<HttpRequestContext>>& context_list) {
+            // Allocate handlers before creating the multi handle. A failed
+            // allocation then unwinds only independent RAII-owned attempts.
+            m_handlers.reserve(context_list.size());
             for (auto& context : context_list) {
                 if (!context) continue;
 #               if __cplusplus >= 201402L
@@ -40,30 +25,19 @@ namespace kurlyk {
 #               else
                 auto handler = std::unique_ptr<HttpRequestHandler>(new HttpRequestHandler(std::move(context)));
 #               endif
-                CURL* curl = handler->get_curl();
-                if (!curl) {
-                    // curl_easy_init failed: deliver error immediately.
-                    auto ctx = handler->get_request_context();
-                    if (ctx) {
-#                       if __cplusplus >= 201402L
-                        auto response = std::make_unique<HttpResponse>();
-#                       else
-                        auto response = std::unique_ptr<HttpResponse>(new HttpResponse());
-#                       endif
-                        response->error_code = utils::make_error_code(utils::ClientError::AbortedDuringDestruction);
-                        response->status_code = 499; // Client closed request
-                        response->ready = true;
-                        ctx->invoke_final_callback(std::move(response));
-                    }
-                    continue;
-                }
-
-                curl_multi_add_handle(m_multi_handle, curl);
-                m_handlers.push_back(std::move(handler));
+                if (handler->get_curl()) m_handlers.push_back(std::move(handler));
             }
-            // Ensure the source vector is empty after moving contexts into handlers or failing them.
-            for (auto& context : context_list) {
-                context.reset();
+            if (m_handlers.empty()) return;
+            m_multi_handle = curl_multi_init();
+            if (!m_multi_handle) {
+                m_handlers.clear();
+                return;
+            }
+            // Failed additions are never attached. Their destructors report
+            // setup failure and settle the same admission as every other abort.
+            for (auto it = m_handlers.begin(); it != m_handlers.end();) {
+                if (curl_multi_add_handle(m_multi_handle, (*it)->get_curl()) == CURLM_OK) ++it;
+                else it = m_handlers.erase(it);
             }
         }
 
@@ -82,45 +56,41 @@ namespace kurlyk {
         /// \brief Processes the requests within the handler.
         /// \return True if all requests are completed, false otherwise.
         bool process() {
-            if (!m_multi_handle) {
-                // Multi handle was never created: fail all handlers immediately.
-                for (auto& handler : m_handlers) {
-                    auto ctx = handler->get_request_context();
-                    if (ctx) {
-#                       if __cplusplus >= 201402L
-                        auto response = std::make_unique<HttpResponse>();
-#                       else
-                        auto response = std::unique_ptr<HttpResponse>(new HttpResponse());
-#                       endif
-                        response->error_code = utils::make_error_code(utils::ClientError::AbortedDuringDestruction);
-                        response->status_code = 499; // Client closed request
-                        response->ready = true;
-                        ctx->invoke_final_callback(std::move(response));
-                    }
-                }
-                m_handlers.clear();
+            if (!m_multi_handle || m_handlers.empty()) return true;
+            int still_running = 0;
+            if (curl_multi_perform(m_multi_handle, &still_running) != CURLM_OK) {
+                // A failed multi transfer cannot be resumed safely. Destruction
+                // detaches the handles and terminates each unfinished attempt.
                 return true;
             }
-            int still_running = 0;
-            CURLMcode res = curl_multi_perform(m_multi_handle, &still_running);
-            if (res != CURLM_OK) return false;
 
             int pending_messages;
+            bool retired = false;
             while (CURLMsg* message = curl_multi_info_read(m_multi_handle, &pending_messages)) {
                 if (message->msg != CURLMSG_DONE) continue;
                 handle_completed_request(message);
+                retired = true;
             }
-            if (still_running == 0) {
-                m_handlers.clear();
-                return true;
+            if (retired) {
+                m_handlers.erase(std::remove_if(m_handlers.begin(), m_handlers.end(),
+                    [](const std::unique_ptr<HttpRequestHandler>& handler) {
+                        return handler->is_done();
+                    }), m_handlers.end());
             }
-            return false;
+            return still_running == 0 || m_handlers.empty();
+        }
+
+        /// \brief Returns true after cancellation removed the last active transfer.
+        bool empty() const noexcept {
+            return m_handlers.empty();
         }
 
         /// \brief Extracts the list of failed requests.
         /// \return A list of failed request contexts.
         std::list<std::unique_ptr<HttpRequestContext>> extract_failed_requests() {
-            return std::move(m_failed_requests);
+            std::list<std::unique_ptr<HttpRequestContext>> failed;
+            failed.swap(m_failed_requests);
+            return failed;
         }
 
         /// \brief Checks whether this batch contains a request from the specified group.
@@ -157,14 +127,19 @@ namespace kurlyk {
         void cancel_requests(
                 const std::unordered_map<uint64_t, std::list<std::function<void()>>>& requests_to_cancel,
                 const std::unordered_map<uint64_t, std::list<std::function<void()>>>& groups_to_cancel) {
+            cancel_matching([&requests_to_cancel, &groups_to_cancel](HttpRequestHandler& handler) {
+                const uint64_t id = handler.get_request_id();
+                const uint64_t group = handler.get_group_id();
+                return (id && requests_to_cancel.count(id)) || (group && groups_to_cancel.count(group));
+            });
+        }
+
+        /// \brief Detaches matching transfers before delivering their terminal response.
+        template<class Predicate>
+        void cancel_matching(Predicate matches) {
             auto it = m_handlers.begin();
             while (it != m_handlers.end()) {
-                const uint64_t request_id = (*it)->get_request_id();
-                const uint64_t group_id = (*it)->get_group_id();
-                const bool should_cancel =
-                    (request_id != 0 && requests_to_cancel.count(request_id) > 0) ||
-                    (group_id != 0 && groups_to_cancel.count(group_id) > 0);
-                if (!should_cancel) {
+                if (!matches(**it)) {
                     ++it;
                     continue;
                 }
@@ -175,6 +150,12 @@ namespace kurlyk {
         }
 
     private:
+        friend class HttpRequestManager;
+
+        void transfer_failed_requests_to(std::list<std::unique_ptr<HttpRequestContext>>& destination) {
+            destination.splice(destination.end(), m_failed_requests);
+        }
+
         CURLM* m_multi_handle = nullptr; ///< libcurl multi handle.
         std::vector<std::unique_ptr<HttpRequestHandler>> m_handlers; ///< Collection of active request handlers.
         std::list<std::unique_ptr<HttpRequestContext>>   m_failed_requests; ///< List of failed request contexts.
@@ -184,9 +165,9 @@ namespace kurlyk {
         void handle_completed_request(CURLMsg* message) {
             CURL* curl = message->easy_handle;
 
-            void* ptr = nullptr;
+            char* ptr = nullptr;
             curl_easy_getinfo(curl, CURLINFO_PRIVATE, &ptr);
-            auto* handler = static_cast<HttpRequestHandler*>(ptr);
+            auto* handler = reinterpret_cast<HttpRequestHandler*>(ptr);
             if (!handler) return;
 
             const bool completed = handler->handle_curl_message(message);
@@ -194,7 +175,12 @@ namespace kurlyk {
 
             if (!completed) {
                 handler->mark_done();
-                m_failed_requests.push_back(handler->get_request_context());
+                auto context = handler->get_request_context();
+                try {
+                    m_failed_requests.push_back(std::move(context));
+                } catch (...) {
+                    context->finish_unstarted(499, std::make_error_code(std::errc::not_enough_memory));
+                }
             }
         }
 

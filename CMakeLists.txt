@@ -6,7 +6,7 @@ if(POLICY CMP0169)
     cmake_policy(SET CMP0169 OLD)
 endif()
 
-project(kurlyk VERSION 1.1.1 LANGUAGES CXX)
+project(kurlyk VERSION 1.2.0 LANGUAGES CXX)
 
 include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
@@ -14,8 +14,12 @@ include(GNUInstallDirs)
 
 option(KURLYK_USE_STANDALONE_ASIO "Use Asio standalone instead of Boost.Asio" ON)
 option(KURLYK_BUILD_EXAMPLES "Build repository examples" OFF)
+option(KURLYK_ALLOW_DOWNLOADS "Allow remote dependency fallback downloads" ON)
+set(KURLYK_SIMPLE_WEB_SERVER_SOURCE_DIR "" CACHE PATH
+    "Local Simple-Web-Server source directory (used when no target is provided)")
 option(KURLYK_AUTH_SUPPORT "Enable HTTP authentication helpers (Bearer, API-key)" ON)
 option(KURLYK_OAUTH_SUPPORT "Enable OAuth2 PKCE client (requires OpenSSL)" ON)
+option(KURLYK_HTTP_SERVER_SUPPORT "Enable optional bounded plain HTTP listener" OFF)
 
 option(KURLYK_USE_FALLBACK_OPENSSL "Use fallback for OpenSSL" OFF)
 option(KURLYK_USE_FALLBACK_CURL "Use fallback for libcurl" OFF)
@@ -135,10 +139,12 @@ if(KURLYK_USE_STANDALONE_ASIO)
 else()
     target_compile_definitions(kurlyk_package INTERFACE KURLYK_USE_BOOST_ASIO=1)
 endif()
+# Match the source target order. Parent curl-for-win snapshots may also
+# expose private LibreSSL headers under their shared include directory.
 target_link_libraries(kurlyk_package INTERFACE
-    kurlyk_package_curl
     kurlyk_package_ssl
     kurlyk_package_crypto
+    kurlyk_package_curl
     kurlyk_package_threads
     kurlyk_package_asio
     kurlyk_package_simple_ws
@@ -154,6 +160,10 @@ if(KURLYK_BUILD_EXAMPLES)
 	add_subdirectory(examples)
 endif()
 
+if(KURLYK_HTTP_SERVER_SUPPORT)
+    include(cmake/http_server.cmake)
+endif()
+
 install(TARGETS kurlyk_package EXPORT kurlykTargets)
 install(FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
@@ -165,13 +175,23 @@ file(GLOB_RECURSE KURLYK_PUBLIC_HEADERS CONFIGURE_DEPENDS
 )
 foreach(public_header IN LISTS KURLYK_PUBLIC_HEADERS)
     if(public_header STREQUAL
-            "${CMAKE_CURRENT_SOURCE_DIR}/include/kurlyk/detail/simple_websocket_server_client.hpp")
+            "${CMAKE_CURRENT_SOURCE_DIR}/include/kurlyk/detail/simple_websocket_server_client.hpp" OR
+       public_header STREQUAL
+            "${CMAKE_CURRENT_SOURCE_DIR}/include/kurlyk/http/server/backend/SimpleWeb/headers.hpp")
         continue()
     endif()
     file(RELATIVE_PATH public_header_relative
         "${CMAKE_CURRENT_SOURCE_DIR}/include"
         "${public_header}"
     )
+    # Keep the transport-neutral DTOs available without installing a facade
+    # whose backend include bridge and target are disabled.
+    if(NOT KURLYK_HTTP_SERVER_SUPPORT AND
+       (public_header_relative STREQUAL "kurlyk/http_server.hpp" OR
+        public_header_relative MATCHES "^kurlyk/http/server/") AND
+       NOT public_header_relative STREQUAL "kurlyk/http/server/data.hpp")
+        continue()
+    endif()
     get_filename_component(public_header_directory
         "${public_header_relative}"
         DIRECTORY
@@ -220,6 +240,11 @@ if(EXISTS "${KURLYK_SIMPLE_WS_HEADERS_DIR}/client_ws.hpp")
 endif()
 
 set(KURLYK_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/kurlyk")
+if(KURLYK_HTTP_SERVER_SUPPORT)
+    install(FILES cmake/deps/simple_web_server.cmake
+        DESTINATION "${KURLYK_INSTALL_CMAKEDIR}"
+        RENAME kurlykValidateHttpProvider.cmake)
+endif()
 
 install(EXPORT kurlykTargets
     FILE kurlykTargets.cmake

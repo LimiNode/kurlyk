@@ -4,8 +4,17 @@ project(integration_test LANGUAGES CXX)
 
 enable_testing()
 
+# Debug fixtures can exceed the standard COFF section count. Restrict
+# these flags to the integration tree, including newly added test targets.
+if(MSVC)
+	add_compile_options(/bigobj)
+elseif(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+	add_compile_options(-Wa,-mbig-obj)
+endif()
+
 #test options
 option(KURLYK_TEST_PRELOAD_DEPS "Preload deps before adding kurlyk lib" OFF)
+option(KURLYK_TEST_PROVE_PINNED_CURL "Verify the loaded Windows curl snapshot in the HTTP test" OFF)
 
 add_executable(integr_test
 	get_singletons_a.cpp
@@ -37,6 +46,16 @@ add_executable(http_client_wait_requests_test
 	http_client_wait_requests_main.cpp
 )
 
+add_executable(http_future_completion_test
+	http_future_completion_main.cpp
+)
+
+add_executable(http_processing_test
+	http_processing_main.cpp
+)
+
+add_executable(http_cancel_intent_test http_cancel_intent_main.cpp)
+
 add_executable(http_client_auth_provider_test
 	http_client_auth_provider_main.cpp
 )
@@ -60,6 +79,8 @@ add_executable(http_retry_streaming_test
 add_executable(http_response_body_limit_test
 	http_response_body_limit_main.cpp
 )
+
+add_executable(http_receive_memory_test http_receive_memory_main.cpp)
 
 add_executable(http_client_destructor_test
 	http_client_destructor_main.cpp
@@ -133,23 +154,33 @@ target_link_libraries(rate_limit_lifetime_test PRIVATE kurlyk)
 target_link_libraries(request_group_cancel_test PRIVATE kurlyk)
 target_link_libraries(http_client_rate_limit_api_test PRIVATE kurlyk)
 target_link_libraries(http_client_wait_requests_test PRIVATE kurlyk)
-target_include_directories(http_client_wait_requests_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../external/Simple-Web-Server")
+target_link_libraries(http_future_completion_test PRIVATE kurlyk)
+target_link_libraries(http_processing_test PRIVATE kurlyk)
+target_link_libraries(http_cancel_intent_test PRIVATE kurlyk)
 target_link_libraries(http_client_auth_provider_test PRIVATE kurlyk)
-target_include_directories(http_client_auth_provider_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../external/Simple-Web-Server")
 target_link_libraries(sequential_rate_limit_test PRIVATE kurlyk)
 target_link_libraries(rate_limit_partition_test PRIVATE kurlyk)
 target_link_libraries(http_local_test PRIVATE kurlyk)
 target_link_libraries(http_retry_streaming_test PRIVATE kurlyk)
 target_link_libraries(http_response_body_limit_test PRIVATE kurlyk)
+target_link_libraries(http_receive_memory_test PRIVATE kurlyk)
 target_link_libraries(http_client_destructor_test PRIVATE kurlyk)
 target_link_libraries(proxy_checker_test PRIVATE kurlyk)
 
 include(fallbacks/load_simple_web_server)
+load_simple_web_server(rate_limit_lifetime_test)
+load_simple_web_server(http_client_rate_limit_api_test)
 load_simple_web_server(request_group_cancel_test)
 load_simple_web_server(sequential_rate_limit_test)
+load_simple_web_server(http_client_wait_requests_test)
+load_simple_web_server(http_client_auth_provider_test)
 load_simple_web_server(http_local_test)
+load_simple_web_server(http_future_completion_test)
+load_simple_web_server(http_processing_test)
+load_simple_web_server(http_cancel_intent_test)
 load_simple_web_server(http_retry_streaming_test)
 load_simple_web_server(http_response_body_limit_test)
+load_simple_web_server(http_receive_memory_test)
 load_simple_web_server(http_client_destructor_test)
 load_simple_web_server(proxy_checker_test)
 
@@ -160,25 +191,21 @@ target_compile_features(rate_limit_lifetime_test PRIVATE cxx_std_17)
 target_compile_features(request_group_cancel_test PRIVATE cxx_std_17)
 target_compile_features(http_client_rate_limit_api_test PRIVATE cxx_std_17)
 target_compile_features(http_client_wait_requests_test PRIVATE cxx_std_17)
+target_compile_features(http_future_completion_test PRIVATE cxx_std_11)
+target_compile_features(http_processing_test PRIVATE cxx_std_11)
+target_compile_features(http_cancel_intent_test PRIVATE cxx_std_11)
 target_compile_features(http_client_auth_provider_test PRIVATE cxx_std_17)
 target_compile_features(sequential_rate_limit_test PRIVATE cxx_std_17)
 target_compile_features(rate_limit_partition_test PRIVATE cxx_std_17)
 target_compile_features(http_local_test PRIVATE cxx_std_17)
-target_compile_features(http_retry_streaming_test PRIVATE cxx_std_17)
+if(KURLYK_TEST_PROVE_PINNED_CURL)
+    target_compile_definitions(http_local_test PRIVATE KURLYK_TEST_PROVE_PINNED_CURL=1)
+endif()
+target_compile_features(http_retry_streaming_test PRIVATE cxx_std_11)
 target_compile_features(http_response_body_limit_test PRIVATE cxx_std_11)
+target_compile_features(http_receive_memory_test PRIVATE cxx_std_11)
 target_compile_features(http_client_destructor_test PRIVATE cxx_std_17)
 target_compile_features(proxy_checker_test PRIVATE cxx_std_17)
-
-if(MINGW)
-	target_compile_options(request_group_cancel_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(sequential_rate_limit_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(ws_local_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_local_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_retry_streaming_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_response_body_limit_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(http_client_destructor_test PRIVATE -Wa,-mbig-obj)
-	target_compile_options(proxy_checker_test PRIVATE -Wa,-mbig-obj)
-endif()
 
 include(copy_runtime_dlls)
 copy_runtime_dlls(integr_test)
@@ -188,12 +215,16 @@ copy_runtime_dlls(rate_limit_lifetime_test)
 copy_runtime_dlls(request_group_cancel_test)
 copy_runtime_dlls(http_client_rate_limit_api_test)
 copy_runtime_dlls(http_client_wait_requests_test)
+copy_runtime_dlls(http_future_completion_test)
+copy_runtime_dlls(http_processing_test)
+copy_runtime_dlls(http_cancel_intent_test)
 copy_runtime_dlls(http_client_auth_provider_test)
 copy_runtime_dlls(sequential_rate_limit_test)
 copy_runtime_dlls(rate_limit_partition_test)
 copy_runtime_dlls(http_local_test)
 copy_runtime_dlls(http_retry_streaming_test)
 copy_runtime_dlls(http_response_body_limit_test)
+copy_runtime_dlls(http_receive_memory_test)
 copy_runtime_dlls(http_client_destructor_test)
 copy_runtime_dlls(proxy_checker_test)
 
@@ -204,20 +235,32 @@ add_test(NAME rate_limit_lifetime_test COMMAND rate_limit_lifetime_test)
 add_test(NAME request_group_cancel_test COMMAND request_group_cancel_test)
 add_test(NAME http_client_rate_limit_api_test COMMAND http_client_rate_limit_api_test)
 add_test(NAME http_client_wait_requests_test COMMAND http_client_wait_requests_test)
+add_test(NAME http_future_completion_manual COMMAND http_future_completion_test manual)
+add_test(NAME http_future_completion_background COMMAND http_future_completion_test background)
+set_tests_properties(http_future_completion_manual http_future_completion_background PROPERTIES TIMEOUT 90)
+foreach(mode terminal errors poll transport manual background retry shutdown)
+	add_test(NAME http_processing_${mode} COMMAND http_processing_test ${mode})
+	set_tests_properties(http_processing_${mode} PROPERTIES TIMEOUT 30)
+endforeach()
+foreach(mode snapshot client admission callback stop_manual stop_background self_manual self_background)
+	add_test(NAME http_cancel_${mode} COMMAND http_cancel_intent_test ${mode})
+	set_tests_properties(http_cancel_${mode} PROPERTIES TIMEOUT 40)
+endforeach()
 add_test(NAME http_client_auth_provider_test COMMAND http_client_auth_provider_test)
 add_test(NAME sequential_rate_limit_test COMMAND sequential_rate_limit_test)
-set_tests_properties(request_group_cancel_test sequential_rate_limit_test PROPERTIES TIMEOUT 30)
+set_tests_properties(request_group_cancel_test sequential_rate_limit_test
+	rate_limit_lifetime_test http_client_rate_limit_api_test PROPERTIES TIMEOUT 30)
 add_test(NAME rate_limit_partition_test COMMAND rate_limit_partition_test)
 add_test(NAME http_local_test COMMAND http_local_test)
+add_test(NAME http_direct_connection_test COMMAND http_local_test direct-connection)
+set_tests_properties(http_direct_connection_test PROPERTIES TIMEOUT 20)
 add_test(NAME http_retry_streaming_test COMMAND http_retry_streaming_test)
 add_test(NAME http_response_body_limit_test COMMAND http_response_body_limit_test)
 set_tests_properties(http_response_body_limit_test PROPERTIES TIMEOUT 60)
+add_test(NAME http_receive_memory_test COMMAND http_receive_memory_test)
+set_tests_properties(http_receive_memory_test PROPERTIES TIMEOUT 90)
 add_test(NAME http_client_destructor_test COMMAND http_client_destructor_test)
 add_test(NAME proxy_checker_test COMMAND proxy_checker_test)
+set_tests_properties(proxy_checker_test PROPERTIES TIMEOUT 30)
 
-# Keep loopback traffic local. Inherited NO_PROXY can also bypass the
-# explicit CONNECT proxy that proxy_checker_test expects to handle HTTPS.
-get_property(integration_tests DIRECTORY PROPERTY TESTS)
-set_property(TEST ${integration_tests} APPEND PROPERTY ENVIRONMENT
-	"http_proxy=" "HTTP_PROXY=" "https_proxy=" "HTTPS_PROXY="
-	"all_proxy=" "ALL_PROXY=" "no_proxy=" "NO_PROXY=")
+include(../isolate_loopback_tests.cmake)

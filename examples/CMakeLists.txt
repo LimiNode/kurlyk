@@ -41,14 +41,22 @@ include(${CMAKE_CURRENT_LIST_DIR}/../cmake/copy_runtime_dlls.cmake)
 foreach(example_source IN LISTS KURLYK_EXAMPLE_SOURCES)
 	get_filename_component(example_target "${example_source}" NAME_WE)
 	add_executable(${example_target} ${example_source})
-	target_compile_features(${example_target} PRIVATE cxx_std_17)
+	if(example_target STREQUAL "cancel_http_requests")
+		target_compile_features(${example_target} PRIVATE cxx_std_11)
+	else()
+		target_compile_features(${example_target} PRIVATE cxx_std_17)
+	endif()
 	target_link_libraries(${example_target} PRIVATE kurlyk)
 
 	if(example_target STREQUAL "chatgpt_request_example" OR
 	   example_target STREQUAL "bearer_token_auth_provider_example")
-		target_include_directories(${example_target} PRIVATE
-			"${PROJECT_SOURCE_DIR}/external/json/include"
-		)
+		if(TARGET nlohmann_json::nlohmann_json)
+			target_link_libraries(${example_target} PRIVATE nlohmann_json::nlohmann_json)
+		else()
+			target_include_directories(${example_target} PRIVATE
+				"${CMAKE_CURRENT_LIST_DIR}/../external/json/include"
+			)
+		endif()
 	endif()
 
 	if(WIN32)

@@ -76,45 +76,19 @@ manager.allow_request(limit, limit, 3, "other_key", "other_key");
 manager.release_request(limit, limit, 1, "seq_key", "seq_key");
 ```
 
-## Token Lifecycle and the Retry Callback Bug (Fixed)
+## Token lifecycle across retries
 
-When a request is promoted from pending to active, `process_pending_requests()`
-assigns an `on_complete` lambda that releases the sequential token:
+`process_pending_requests()` arms the release hook once before asking either
+partition to admit a rate-limited request. The context owns the underlying
+request, so the hook can read the original handles and keys through completion.
+The same hook survives retry backoff and temporary denial on a later pass.
+Clearing it on denial used to strand the sequential token.
 
-```cpp
-context->on_complete = [this, general_limit, specific_limit, token,
-                        general_key, specific_key]() {
-    m_rate_limiter.release_request(general_limit, specific_limit,
-                                   token, general_key, specific_key);
-};
-```
-
-If the request later fails and enters the retry queue, `process_retry_failed_requests()`
-moves it back to `m_pending_requests`. On the next `process_pending_requests()`,
-`allow_request()` is called again. If `allow_request()` returns `false` (for
-example, because the count/period limit is temporarily exhausted), the request
-stays in pending.
-
-**Original bug**: the code overwrote `context->on_complete = nullptr` on denial.
-This destroyed the release callback, so when the request eventually succeeded on
-a later attempt, the sequential token was never released — a permanent leak for
-that key.
-
-**Fix**: save `old_on_complete` before overwriting, restore it when `!allowed`:
-
-```cpp
-auto old_on_complete = std::move(context->on_complete);
-context->on_complete = [/* release lambda */](...) { ... };
-
-if (!allowed) {
-    context->on_complete = std::move(old_on_complete);  // restore
-    ++it;
-    continue;
-}
-```
-
-When modifying retry or sequential logic, always verify that token release
-survives temporary denials.
+The terminal claim covers the response and cleanup together. A future becomes
+ready after token release and group accounting. A callback keeps both until
+it returns. A retry or stream fragment leaves both in place. Cancellation
+and the shutdown drain must also handle a delayed retry while a sibling in
+the same batch is still active.
 
 ## Garbage Collection
 
@@ -231,10 +205,11 @@ client.get("/events", kurlyk::QueryParams(), kurlyk::Headers(),
     });
 ```
 
-These run on the `NetworkWorker` thread inside `HttpBatchRequestHandler` and
-must not block. `HttpRequestContext` catches callback exceptions and reports
-them through the worker error handler. A request receives one final callback;
-group completion and sequential-token release happen after that callback returns.
+These run on the active processor and must return promptly. The first
+accepted streaming body bytes suppress automatic retry for both callbacks
+and futures. Only callbacks can observe the intermediate chunks. A future
+still receives the final accumulated response or error. See the
+[completion and lifecycle contracts](../docs/architecture.md#http-completion).
 
 ### Response body budget
 
@@ -265,6 +240,15 @@ ignored for this error, including when no streaming chunk was emitted. The
 normal final-callback, cancellation, group completion and resource cleanup
 contracts still apply. This is a body-byte bound, not a total process-memory,
 header-size or response-time bound.
+
+### Receive memory budgets
+
+Use `set_max_receive_memory_bytes()` on the request or client and
+`kurlyk::set_max_total_receive_memory_bytes()` on the engine to bound
+charged staging. Both default to zero. A budget violation reports
+`ReceiveMemoryLimitExceeded` with an empty final payload and suppresses retry.
+See [HTTP receive memory budgets](../docs/http-receive-memory.md) for sizing,
+ownership, delivery reserves and exclusions.
 
 ## Safety Invariants
 
