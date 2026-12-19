@@ -234,7 +234,43 @@ int main() {
         client.reset();
     }
 
-    // --- Test 6: future-based API with max_in_flight ---
+    // --- Test 6: final callback may submit after network admission is released ---
+    {
+        auto client = std::make_unique<kurlyk::HttpClient>(base_url);
+        client->set_max_in_flight(1);
+        std::atomic<int> callback_count{0};
+        std::atomic<bool> second_accepted{false};
+        std::atomic<bool> group_still_busy{false};
+
+        bool first = client->get("/fast", kurlyk::QueryParams(), kurlyk::Headers(),
+            [&client, &callback_count, &second_accepted, &group_still_busy](kurlyk::HttpResponsePtr response) {
+                if (!response || !response->ready) return;
+                const int callback_index = callback_count.fetch_add(1) + 1;
+                if (callback_index == 1) {
+                    group_still_busy.store(client->in_flight_requests() == 1);
+                    second_accepted.store(client->get(
+                        "/fast", kurlyk::QueryParams(), kurlyk::Headers(),
+                        [&callback_count](kurlyk::HttpResponsePtr nested_response) {
+                            if (nested_response && nested_response->ready) ++callback_count;
+                        }));
+                }
+            });
+        require(first, "first reentrant request should be accepted");
+
+        ProcessorGuard pg;
+        client->wait_requests();
+        require(second_accepted.load(),
+                "a final callback must be able to submit after network admission is released");
+        require(group_still_busy.load(),
+                "group accounting must remain active while the final callback runs");
+        require(callback_count.load() == 2,
+                "both reentrant requests must deliver their final callbacks");
+        require(client->in_flight_requests() == 0,
+                "reentrant callbacks must preserve group quiescence accounting");
+        client.reset();
+    }
+
+    // --- Test 7: future-based API with max_in_flight ---
     {
         auto client = std::make_unique<kurlyk::HttpClient>(base_url);
         client->set_max_in_flight(1);

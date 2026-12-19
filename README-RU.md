@@ -12,7 +12,7 @@
 
 [Do you speak English?](README.md)
 
-[Изменения и переход на 1.2.0](docs/release-notes-v1.2.0.md)
+[Изменения и переход на 1.2.1](docs/release-notes-v1.2.1.md)
 
 ## Что это
 
@@ -146,6 +146,8 @@ void print_response(const kurlyk::HttpResponsePtr& response) {
 У принятого запроса один финальный ответ с `ready == true`. До него возможны
 фрагменты с `stream_chunk == true` и сообщения о повторных попытках.
 `wait_requests()` учитывает запрос до выхода из финального callback.
+Сетевой admission slot освобождается до его запуска, поэтому callback может
+сразу отправить следующий запрос даже при `max_in_flight == 1`.
 
 ```cpp
 int main() {
@@ -489,7 +491,7 @@ if (!submit) {
 Что ограничивается сейчас:
 
 - `kurlyk::set_max_pending_requests(...)` ограничивает приём новых запросов в общую очередь. Уже принятые запросы могут вернуться в очередь для повторной попытки.
-- `HttpClient::set_max_in_flight(...)` ограничивает число незавершённых запросов группы клиента.
+- `HttpClient::set_max_in_flight(...)` ограничивает сетевой admission группы клиента. Слот освобождается до финального callback, а учёт завершения группы сохраняется до выхода из callback.
 - WebSocket использует per-client лимит очереди исходящих send/close через `WebSocketClient::set_max_send_queue_size(...)`;
 - значение `0` означает unbounded queue.
 

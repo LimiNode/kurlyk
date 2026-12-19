@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 1.2.1
+
+#### Fixed
+
+- Separate per-client network admission accounting from group completion
+  accounting. A callback can submit the next request after the network slot is
+  released, while `wait_requests()` and `in_flight_requests()` still include
+  callbacks until they return.
+
 ### 1.2.0
 
 See the [release notes and migration guide](docs/release-notes-v1.2.0.md).

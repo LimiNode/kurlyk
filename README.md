@@ -12,7 +12,7 @@
 
 [README на русском](README-RU.md)
 
-[What changed in 1.2.0 and how to migrate](docs/release-notes-v1.2.0.md)
+[What changed in 1.2.1 and how to migrate](docs/release-notes-v1.2.1.md)
 
 ## What it is
 
@@ -146,6 +146,8 @@ The callback overloads of `get(...)`, `post(...)` and `request(...)` return
 receives exactly one final response with `ready == true`. Streaming chunks
 carry `stream_chunk == true`. Retry notifications can also arrive before the
 final response. `wait_requests()` includes the final callback's execution.
+The network admission slot is released before that callback starts, so a
+callback can submit the next request even when `max_in_flight` is `1`.
 
 ```cpp
 int main() {
@@ -488,7 +490,7 @@ if (!submit) {
 Current bounded queues:
 
 - `kurlyk::set_max_pending_requests(...)` limits new submissions to the global pending queue. Admitted retries can return to it.
-- `HttpClient::set_max_in_flight(...)` guards admission against the client group’s outstanding count.
+- `HttpClient::set_max_in_flight(...)` guards network admission for the client group. The slot is released before the final callback, while group completion remains active until that callback returns.
 - WebSocket uses a per-client outbound send/close queue limit configured with `WebSocketClient::set_max_send_queue_size(...)`.
 - A value of `0` means an unbounded queue.
 

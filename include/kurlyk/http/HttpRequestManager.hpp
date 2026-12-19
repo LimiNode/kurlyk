@@ -77,15 +77,15 @@ namespace kurlyk {
 
             const std::size_t queue_limit = m_max_pending_requests.load();
             if ((queue_limit && m_pending_requests.size() >= queue_limit) ||
-                (client_limit && group_request_count_unlocked(client_group_id) >= client_limit)) {
+                (client_limit && group_admission_count_unlocked(client_group_id) >= client_limit)) {
                 return SubmitResult{false, utils::make_error_code(utils::ClientError::QueueLimitExceeded)};
             }
 
+            const uint64_t group_id = request_ptr ? request_ptr->group_id : 0;
             context.reset(new HttpRequestContext());
             context->request = std::move(request_ptr);
             context->callback = std::move(callback);
             context->in_flight_token = m_next_in_flight_token++;
-            const uint64_t group_id = context->request ? context->request->group_id : 0;
             if (promise) {
                 context->m_settle_future = [this, group_id, promise](HttpResponsePtr response) {
                     complete_group_request(group_id, promise.get(), std::move(response));
@@ -97,6 +97,10 @@ namespace kurlyk {
             }
             if (group_id != 0) {
                 ++m_group_request_counts[group_id];
+                ++m_group_admission_counts[group_id];
+                context->on_admission_release = [this, group_id]() {
+                    release_group_admission(group_id);
+                };
             }
             try {
                 m_pending_requests.push_back(std::move(context));
@@ -108,6 +112,14 @@ namespace kurlyk {
                             --count_it->second;
                         } else {
                             m_group_request_counts.erase(count_it);
+                        }
+                    }
+                    auto admission_it = m_group_admission_counts.find(group_id);
+                    if (admission_it != m_group_admission_counts.end()) {
+                        if (admission_it->second > 1) {
+                            --admission_it->second;
+                        } else {
+                            m_group_admission_counts.erase(admission_it);
                         }
                     }
                 }
@@ -366,6 +378,7 @@ namespace kurlyk {
         std::unique_ptr<Cancellations>                      m_cancellations;
         waiter_map_t                                       m_group_waiters;            ///< Map of group IDs to callbacks waiting until a group becomes idle.
         std::unordered_map<uint64_t, std::size_t>           m_group_request_counts;     ///< Outstanding admitted requests by group.
+        std::unordered_map<uint64_t, std::size_t>           m_group_admission_counts;   ///< Requests occupying per-client network admission slots by group.
         HttpRateLimiter                                     m_rate_limiter;           ///< Rate limiter for controlling request frequency.
         uint64_t                                            m_next_in_flight_token = 1; ///< Serialized by m_mutex.
         std::atomic<uint64_t>                               m_request_id_counter = ATOMIC_VAR_INIT(1); ///< Atomic counter for unique request IDs.
@@ -380,6 +393,24 @@ namespace kurlyk {
 
             auto it = m_group_request_counts.find(group_id);
             return it == m_group_request_counts.end() ? 0 : it->second;
+        }
+
+        std::size_t group_admission_count_unlocked(uint64_t group_id) const {
+            if (group_id == 0) return 0;
+
+            auto it = m_group_admission_counts.find(group_id);
+            return it == m_group_admission_counts.end() ? 0 : it->second;
+        }
+
+        void release_group_admission(uint64_t group_id) {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            auto count_it = m_group_admission_counts.find(group_id);
+            if (count_it == m_group_admission_counts.end()) return;
+            if (count_it->second > 1) {
+                --count_it->second;
+            } else {
+                m_group_admission_counts.erase(count_it);
+            }
         }
 
         uint64_t register_group_waiter(uint64_t group_id, std::function<void()>& callback) {
