@@ -938,6 +938,8 @@ Your support helps me spend more time on development, documentation, and researc
 
 [Lab website](https://liminode.github.io/) · [Project page](https://liminode.github.io/projects/kurlyk/)
 
-**kurlyk!**
+---
+
+In a word… **Kurlyk!**
 
 ![kurlyk logo](docs/kurlyk-logo-mini-end-universal-640.png)
