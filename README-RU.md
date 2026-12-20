@@ -1,5 +1,5 @@
 # kurlyk
-![logo](docs/logo-mini.png)
+![kurlyk logo](docs/kurlyk-logo-mini-universal-640.png)
 
 **C++ library for easy networking**
 
@@ -932,7 +932,7 @@ doxygen Doxyfile
 
 Одним словом, **kurlyk!**
 
-![logo](docs/logo-mini-end.png)
+![kurlyk logo](docs/kurlyk-logo-mini-end-universal-640.png)
 
 
 ## LimiNode Lab
