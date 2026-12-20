@@ -63,6 +63,15 @@ void check_ok(const HttpResponsePtr& response, const char* body) {
             "Expected a successful HTTP response with the fixture body");
 }
 
+/// \brief Verifies synchronous rejection before the processor runs.
+void check_refused(std::future<HttpResponsePtr> future) {
+    require(ready(future), "Over-cap refusal must be immediate");
+    const auto response = future.get();
+    require(response && response->ready && response->error_code ==
+                kurlyk::utils::make_error_code(ClientError::QueueLimitExceeded),
+            "Over-cap refusal needs a final QueueLimitExceeded response");
+}
+
 struct Gate {
     std::promise<void> entered;
     std::promise<void> release;
@@ -180,18 +189,20 @@ int main(int argc, char** argv) {
         require(!ready(peer) && client.in_flight_requests() == 1,
                 "The completed future must release only its own slot");
         client.set_max_in_flight(1);
-        auto refused = client.get("/value", {}, {});
-        require(ready(refused), "Over-cap refusal must be immediate");
-        require(take(std::move(refused), background)->error_code ==
-                    kurlyk::utils::make_error_code(ClientError::QueueLimitExceeded),
-                "Over-cap refusal needs QueueLimitExceeded");
+        check_refused(client.get("/value", {}, {}));
         require(get_count.load() == pairs + 1, "A refused request reached the server");
         peer_gate.release.set_value();
         check_ok(take(std::move(peer), background), "ok");
 
-        Gate callback_gate;
-        require(client.get("/value", {}, {}, [&callback_gate](HttpResponsePtr response) {
-                    if (response && response->ready) callback_gate.hold();
+        const auto limit = kurlyk::create_rate_limit(0, 60000, true);
+        require(client.assign_rate_limit_handle(limit), "Could not install sequential limit");
+        Gate callback_gate, submitted;
+        std::future<HttpResponsePtr> nested;
+        require(client.get("/value", {}, {}, [&client, &callback_gate, &submitted, &nested](HttpResponsePtr response) {
+                    if (!response || !response->ready) return;
+                    callback_gate.hold();
+                    nested = client.get("/value", {}, {});
+                    submitted.hold();
                 }),
                 "Ordinary callback request was refused");
         std::future<void> pump;
@@ -204,9 +215,40 @@ int main(int argc, char** argv) {
         await(callback_gate.reached, true, "Ordinary callback did not run");
         require(client.in_flight_requests() == 1 && !client.wait_requests_for(milliseconds(20)),
                 "A held ordinary callback must keep the group busy");
+
+        // A free client slot cannot override a full global queue. Refusal
+        // must preserve the running callback and leave its slot available.
+        const auto queue_limit = kurlyk::max_pending_requests();
+        kurlyk::set_max_pending_requests(1);
+        auto queued = kurlyk::http_get(host + "/value", {}, {});
+        require(!ready(queued.second), "Could not occupy the global queue");
+        check_refused(client.get("/value", {}, {}));
+        require(client.in_flight_requests() == 1, "Queue refusal changed the callback's group");
+        kurlyk::set_max_pending_requests(queue_limit);
+
+        // The callback and the calling thread compete for the same free slot.
+        // Keep the processor inside the callback until both submissions return.
         callback_gate.release.set_value();
+        auto competing = client.get("/value", {}, {});
+        await(submitted.reached, true, "Callback could not submit a successor");
+        require(ready(nested) != ready(competing), "Exactly one successor must be admitted");
+        if (ready(nested)) std::swap(nested, competing);
+        check_refused(std::move(competing));
+        require(!client.get("/value", {}, {}, [](HttpResponsePtr) {
+                    require(false, "Rejected third request received a callback");
+                }), "Third request acquired an occupied slot");
+        require(client.in_flight_requests() == 2 && !client.wait_requests_for(milliseconds(20)),
+                "Group must include the first callback and the admitted successor");
+        require(kurlyk::HttpRequestManager::get_instance().time_until_next_allowed(limit, {}, "", "").sequential_blocked,
+                "Admission release also released the sequential token");
+        submitted.release.set_value();
         if (pump.valid()) pump.get();
-        require(client.wait_requests_for(deadline), "Group stayed busy after the callback returned");
+        check_ok(take(std::move(queued.second), background), "ok");
+        check_ok(take(std::move(nested), background), "ok");
+        require(client.wait_requests_for(deadline) && client.in_flight_requests() == 0,
+                "Group stayed busy after the callback and successor completed");
+        client.clear_rate_limit();
+        kurlyk::HttpRequestManager::get_instance().remove_limit(limit);
 
         client.set_rate_limit(8, 60000, kurlyk::RateLimitType::RL_GENERAL, true);
         client.set_retry_attempts(2, 0);
@@ -214,6 +256,7 @@ int main(int argc, char** argv) {
         await(retry_gate.reached, background, "Retry did not reach the server");
         require(!ready(retry) && client.in_flight_requests() == 1,
                 "An intermediate retry released its future or admission slot");
+        check_refused(client.get("/value", {}, {}));
         retry_gate.release.set_value();
         auto exhausted = take(std::move(retry), background);
         require(exhausted->status_code == 500 && exhausted->retry_attempt == 2 &&

@@ -3,6 +3,8 @@
 
 #include <atomic>
 #include <future>
+#include <list>
+#include <memory>
 #include <stdexcept>
 #include <vector>
 
@@ -107,7 +109,47 @@ void test_client() {
     kurlyk::deinit();
 }
 
+/// \brief Fails at insertion without depending on an allocator or an STL implementation.
+struct UnavailableQueue {
+    /// \brief Rejects the context before taking ownership.
+    void push_back(std::unique_ptr<kurlyk::HttpRequestContext>&&) {
+        throw std::runtime_error("queue unavailable");
+    }
+};
+
+/// \brief Verifies rollback for a new group and for re-entry from a final callback.
+void test_queue_rollback() {
+    kurlyk::detail::HttpGroupMap groups;
+    std::unique_ptr<kurlyk::HttpRequestContext> context(new kurlyk::HttpRequestContext());
+    UnavailableQueue unavailable;
+    const auto reject = [&groups, &context, &unavailable]() {
+        try {
+            kurlyk::detail::enqueue_http_request(unavailable, groups, 7, context);
+            require(false, "Queue failure did not propagate");
+        } catch (const std::runtime_error&) {
+            require(static_cast<bool>(context), "Failed insertion consumed the request");
+        }
+    };
+
+    reject();
+    require(groups.empty(), "Failed first submission left an idle group in the manager");
+    groups[7].outstanding = 1; // Callback A is running, its network slot is free.
+    reject();
+    require(groups.size() == 1 && groups.at(7).outstanding == 1 && groups.at(7).admitted == 0,
+            "Failed nested submission changed the active callback's group");
+
+    std::list<std::unique_ptr<kurlyk::HttpRequestContext>> pending;
+    kurlyk::detail::enqueue_http_request(pending, groups, 7, context);
+    require(pending.size() == 1 && !context && groups.at(7).outstanding == 2 &&
+            groups.at(7).admitted == 1, "Retry did not commit exactly one admission");
+    context.reset(new kurlyk::HttpRequestContext());
+    reject();
+    require(pending.size() == 1 && groups.at(7).outstanding == 2 && groups.at(7).admitted == 1,
+            "Failed insertion changed an existing admission");
+}
+
 void test_admission() {
+    test_queue_rollback();
     kurlyk::init(false);
     LoopbackHttpFixture server;
     kurlyk::HttpClient client(server.origin());

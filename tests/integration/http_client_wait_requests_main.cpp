@@ -253,12 +253,18 @@ int main() {
                         [&callback_count](kurlyk::HttpResponsePtr nested_response) {
                             if (nested_response && nested_response->ready) ++callback_count;
                         }));
+                    require(client->in_flight_requests() == 2,
+                            "A callback and its admitted successor are both outstanding");
+                    require(!client->get("/fast", {}, {}, [](kurlyk::HttpResponsePtr) {
+                                require(false, "Refused request ran a callback");
+                            }), "A third request must not bypass the admission cap");
                 }
             });
         require(first, "first reentrant request should be accepted");
 
         ProcessorGuard pg;
-        client->wait_requests();
+        require(client->wait_requests_for(std::chrono::seconds(5)),
+                "Timed out waiting for the reentrant callback and its successor");
         require(second_accepted.load(),
                 "a final callback must be able to submit after network admission is released");
         require(group_still_busy.load(),

@@ -12,6 +12,8 @@ All notable changes to this project will be documented in this file.
   accounting. A callback can submit the next request after the network slot is
   released, while `wait_requests()` and `in_flight_requests()` still include
   callbacks until they return.
+- Commit both group counters only after a successful queue insertion. An
+  exception during submission leaves existing requests and waiters intact.
 
 ### 1.2.0
 
