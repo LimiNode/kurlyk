@@ -926,15 +926,23 @@ doxygen Doxyfile
 
 Эта библиотека распространяется под лицензией MIT. Подробности смотрите в файле [LICENSE](LICENSE) в репозитории.
 
-## Поддержка
+## Вопросы и сообщения об ошибках
 
-Если у вас возникли вопросы или проблемы при использовании библиотеки, вы можете обратиться к документации или оставить вопрос в разделе Issues на GitHub.
+Если нужна помощь с использованием kurlyk, загляните в [документацию](https://liminode.github.io/kurlyk/).
+Вопросы, сообщения об ошибках и предложения по улучшению можно оставлять в
+[GitHub Issues](https://github.com/LimiNode/kurlyk/issues).
 
-Одним словом, **kurlyk!**
+## Поддержка разработки
 
-![kurlyk logo](docs/kurlyk-logo-mini-end-universal-640.png)
-
+Если kurlyk оказался вам полезен, вы можете [поддержать LimiNode Lab](https://liminode.github.io/support/).
+Ваша поддержка помогает мне уделять больше времени разработке, документации и исследованиям.
 
 ## LimiNode Lab
 
-[Сайт лаборатории](https://liminode.github.io/ru/) · [Страница проекта](https://liminode.github.io/ru/projects/kurlyk/) · [Поддержать лабораторию](https://liminode.github.io/ru/support/)
+[Сайт лаборатории](https://liminode.github.io/) · [Страница проекта](https://liminode.github.io/projects/kurlyk/)
+
+---
+
+Одним словом... **Kurlyk!**
+
+![kurlyk logo](docs/kurlyk-logo-mini-end-universal-640.png)
