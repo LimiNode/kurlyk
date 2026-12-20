@@ -923,15 +923,21 @@ Published documentation: <https://liminode.github.io/kurlyk/>.
 
 This library is distributed under the MIT license. See [LICENSE](LICENSE) for details.
 
-## Support
+## Questions and issues
 
-If you have questions or issues while using the library, consult the documentation or ask a question in GitHub Issues.
+For help using kurlyk, see the [documentation](https://liminode.github.io/kurlyk/).
+If you have a question, encounter a bug, or want to suggest an improvement,
+[open an issue](https://github.com/LimiNode/kurlyk/issues).
 
-In short, **kurlyk!**
+## Support development
 
-![kurlyk logo](docs/kurlyk-logo-mini-end-universal-640.png)
-
+If you find kurlyk useful, consider [supporting LimiNode Lab](https://liminode.github.io/support/).
+Your support helps me spend more time on development, documentation, and research.
 
 ## LimiNode Lab
 
-[Lab website](https://liminode.github.io/) · [Project page](https://liminode.github.io/projects/kurlyk/) · [Support the lab](https://liminode.github.io/support/)
+[Lab website](https://liminode.github.io/) · [Project page](https://liminode.github.io/projects/kurlyk/)
+
+**kurlyk!**
+
+![kurlyk logo](docs/kurlyk-logo-mini-end-universal-640.png)
