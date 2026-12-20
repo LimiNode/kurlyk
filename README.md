@@ -1,5 +1,5 @@
 # kurlyk
-![logo](docs/logo-mini.png)
+![kurlyk logo](docs/kurlyk-logo-mini-universal-640.png)
 
 **C++ library for easy networking**
 
@@ -929,7 +929,7 @@ If you have questions or issues while using the library, consult the documentati
 
 In short, **kurlyk!**
 
-![logo](docs/logo-mini-end.png)
+![kurlyk logo](docs/kurlyk-logo-mini-end-universal-640.png)
 
 
 ## LimiNode Lab
