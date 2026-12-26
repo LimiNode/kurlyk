@@ -234,6 +234,31 @@ int main() {
         client.reset();
     }
 
+    // A final callback may still use a second slot when the limit is two.
+    {
+        kurlyk::HttpClient client(base_url);
+        client.set_max_in_flight(2);
+        std::atomic<int> callbacks{0};
+        require(client.get("/fast", {}, {}, [&client, &callbacks](kurlyk::HttpResponsePtr response) {
+            if (!response || !response->ready) return;
+            ++callbacks;
+            require(client.get("/fast", {}, {}, [&client, &callbacks](kurlyk::HttpResponsePtr next) {
+                if (!next || !next->ready) return;
+                require(client.in_flight_requests() == 1, "First callback did not release its own slot");
+                ++callbacks;
+            }), "A second slot should be available to the callback");
+            require(client.in_flight_requests() == 2, "Both requests must remain outstanding");
+            require(!client.get("/fast", {}, {}, [](kurlyk::HttpResponsePtr) {
+                require(false, "Refused request ran a callback");
+            }), "Third request bypassed the two-slot cap");
+        }), "First request should be accepted");
+
+        ProcessorGuard pg;
+        require(client.wait_requests_for(std::chrono::seconds(5)), "Reentrant group did not settle");
+        require(callbacks.load() == 2 && client.in_flight_requests() == 0,
+                "Both admitted callbacks must finish before the group becomes idle");
+    }
+
     // --- Test 6: future-based API with max_in_flight ---
     {
         auto client = std::make_unique<kurlyk::HttpClient>(base_url);
@@ -396,13 +421,17 @@ int main() {
 
         ProcessorGuard pg;
         auto client = std::make_unique<kurlyk::HttpClient>(base_url);
+        client->set_max_in_flight(1);
 
         bool accepted = client->get(
             "/fast",
             kurlyk::QueryParams(),
             kurlyk::Headers(),
-            [](kurlyk::HttpResponsePtr response) {
+            [&client](kurlyk::HttpResponsePtr response) {
                 if (response && response->ready) {
+                    require(!client->get("/fast", {}, {}, [](kurlyk::HttpResponsePtr) {
+                        require(false, "Refused request ran a callback");
+                    }), "Throwing callback did not retain its admission slot");
                     throw std::runtime_error("intentional callback failure");
                 }
             });
