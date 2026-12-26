@@ -117,12 +117,12 @@ namespace kurlyk {
             return true;
         }
 
-        /// \brief Limits the number of network requests admitted through this client.
+        /// \brief Limits admission against the outstanding requests in this client's group.
         /// \param max_in_flight Maximum occupied slots in this client's group. Zero disables the limit.
-        /// \note Pending requests, retries and streaming chunks retain their slots.
-        /// A final callback may submit a successor because its own slot is already free.
-        /// Concurrent submissions compete for that slot under the manager lock. Direct
-        /// submissions through HttpRequestManager bypass the client guard.
+        /// \note Requests retain their slots through retries, streaming and the final
+        /// callback, even if it throws. At a limit of one, submissions from the callback
+        /// and other threads are rejected while it runs. A future becomes ready after
+        /// its slot is released. Direct manager submissions bypass the client guard.
         void set_max_in_flight(std::size_t max_in_flight) {
             m_max_in_flight.store(max_in_flight);
         }
@@ -135,8 +135,8 @@ namespace kurlyk {
 
         /// \brief Counts requests awaiting final callback return or future publication.
         /// \return Snapshot of outstanding work in this client's group.
-        /// \note With a limit of one, a final callback that submits a successor observes
-        /// two outstanding requests until it returns. Only the successor occupies a slot.
+        /// \note A running final callback is included. Concurrent activity may change
+        /// the count immediately after this call.
         std::size_t in_flight_requests() const {
             return HttpRequestManager::get_instance().group_request_count(m_request.group_id);
         }

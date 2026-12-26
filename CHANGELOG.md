@@ -6,14 +6,13 @@ All notable changes to this project will be documented in this file.
 
 ### 1.2.1
 
-#### Fixed
+#### Changed
 
-- Separate per-client network admission accounting from group completion
-  accounting. A callback can submit the next request after the network slot is
-  released, while `wait_requests()` and `in_flight_requests()` still include
-  callbacks until they return.
-- Commit both group counters only after a successful queue insertion. An
-  exception during submission leaves existing requests and waiters intact.
+- Commit group counts and the request token only after queue insertion
+  succeeds. A failed insertion preserves existing requests and waiters.
+- Retain the [1.2.0 admission contract](docs/release-notes-v1.2.1.md).
+  A final callback holds its slot until it exits. This applies to callers
+  inside the callback and on other threads.
 
 ### 1.2.0
 

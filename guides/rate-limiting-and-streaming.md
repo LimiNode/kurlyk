@@ -85,14 +85,16 @@ The same hook survives retry backoff and temporary denial on a later pass.
 Clearing it on denial used to strand the sequential token.
 
 The terminal claim covers the response and cleanup together. A future becomes
-ready after token release and group accounting. For callbacks, the network
-admission slot is released before user code runs, while the sequential token
-and group-completion accounting remain in place until the callback returns.
-A callback can therefore submit another request under `max_in_flight`, while
-`wait_requests()` still waits for the callback. A retry or stream fragment
-leaves both forms of accounting in place. Cancellation and the shutdown drain
-must also handle a delayed retry while a sibling in the same batch is still
-active.
+ready after token release and group accounting. A final callback retains
+both its slot and the sequential token until it exits. A retry or stream
+fragment leaves both in place. Cancellation and the shutdown drain must
+also handle a delayed retry while a sibling in the same batch is still active.
+
+At `max_in_flight == 1`, the client rejects a successor during a final
+callback, even from another thread. To queue a successor while serializing
+transfers, allow room for it in the client and global queues and share a
+sequential limit. The successor can start once the current request releases
+its token.
 
 ## Garbage Collection
 

@@ -54,10 +54,13 @@ the thread that calls `kurlyk::process()`. Keep callbacks short and hand work
 off to application-owned queues or threads when needed, because blocking a
 callback delays other HTTP/WebSocket work handled by the same worker.
 Check the submission result. A rejected request has no callback and its
-future overload returns an immediately ready error. A final callback keeps
-its group's admission until it returns. A future becomes ready after the
-sequential token and admission have been released. Both shutdown() and
-deinit() request one final drain. Inside a callback they schedule it and return.
+future overload returns an immediately ready error. A final callback holds
+the request's admission slot until it exits, even if it throws. With
+`max_in_flight == 1` the same client rejects submissions from the callback
+and other threads while the callback runs. An accepted future becomes ready
+after release of its sequential token and admission slot. Both shutdown()
+and deinit() request one final drain. Inside a callback they schedule it
+and return.
 
 \subsubsection http_basic Basic GET request
 \code{.cpp}

@@ -27,7 +27,7 @@ namespace kurlyk {
         /// \brief Tracks network admission and result delivery for one HTTP group.
         struct HttpGroupCounts {
             std::size_t outstanding = 0; ///< Includes callbacks that have not returned.
-            std::size_t admitted = 0;    ///< Includes pending, active and retrying requests.
+            std::size_t admitted = 0;    ///< Slots held through final callback return or future settlement.
         };
         using HttpGroupMap = std::unordered_map<uint64_t, HttpGroupCounts>;
 
@@ -43,8 +43,7 @@ namespace kurlyk {
             try {
                 pending.push_back(std::move(context));
             } catch (...) {
-                // Only a new entry has no outstanding work. A final callback may
-                // still own the group after releasing its last admission slot.
+                // Only a newly created entry can have no outstanding work.
                 if (counts && !counts->outstanding) groups.erase(group_id);
                 throw;
             }
@@ -124,11 +123,6 @@ namespace kurlyk {
             } else if (group_id != 0) {
                 context->on_group_complete = [this, group_id]() {
                     complete_group_request(group_id);
-                };
-            }
-            if (group_id != 0) {
-                context->on_admission_release = [this, group_id]() {
-                    release_group_admission(group_id);
                 };
             }
             detail::enqueue_http_request(m_pending_requests, m_group_counts, group_id, context);
@@ -407,14 +401,6 @@ namespace kurlyk {
             return it == m_group_counts.end() ? 0 : it->second.admitted;
         }
 
-        void release_group_admission(uint64_t group_id) {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            const auto it = m_group_counts.find(group_id);
-            if (it != m_group_counts.end() && it->second.admitted != 0) {
-                --it->second.admitted;
-            }
-        }
-
         uint64_t register_group_waiter(uint64_t group_id, std::function<void()>& callback) {
             std::lock_guard<std::mutex> lock(m_mutex);
             if (group_request_count_unlocked(group_id) == 0) return 0;
@@ -473,6 +459,9 @@ namespace kurlyk {
                 std::lock_guard<std::mutex> lock(m_mutex);
                 auto count_it = m_group_counts.find(group_id);
                 if (count_it != m_group_counts.end()) {
+                    // Settle both counts under the admission lock after the final
+                    // callback returns, or just before publishing a future below.
+                    --count_it->second.admitted;
                     if (--count_it->second.outstanding == 0) {
                         m_group_counts.erase(count_it);
                         auto waiter_it = m_group_waiters.find(group_id);

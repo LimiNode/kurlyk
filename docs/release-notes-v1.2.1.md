@@ -1,40 +1,33 @@
 # Kurlyk 1.2.1
 
-This patch release separates network admission accounting from callback
-completion accounting for `HttpClient::set_max_in_flight()`.
+This candidate preserves the [1.2.0 admission contract](release-notes-v1.2.0.md#migration-from-111).
+No changes to client configuration or public API signatures are required.
 
-## Callback re-entrancy
+## HTTP admission
 
-When a request reaches its final response, Kurlyk now releases its per-client
-network admission slot before invoking the user callback. A callback may submit
-the next request immediately, including when `max_in_flight` is `1`. The usual
-queue limit and concurrent submissions still apply.
+A callback request holds its slot through retries, streaming and the final
+callback, even if the callback throws. While that callback runs, a client
+with `max_in_flight == 1` rejects a second request from any thread, including
+the callback itself. The rejected callback is never invoked. The future
+overload immediately returns a ready response with status 0 and
+`QueueLimitExceeded`.
 
-The existing completion contract is unchanged. The group-completion count and
-`HttpClient::in_flight_requests()` remain active until the final callback
-returns. `wait_requests()` still waits for all final callbacks in the group.
-Sequential rate-limit tokens also remain held through the callback and are
-released by the existing completion path.
+For an accepted future, Kurlyk releases the sequential token and updates
+the group counts before publishing the response. `wait_requests()` still
+covers all final callbacks and accepted futures in the group. Never block
+the processing thread waiting for its own group.
 
-When callback A submits B under a limit of one, `in_flight_requests()` can
-report two until A returns. Only B occupies a network slot. A third request
-is rejected while B holds that slot. See [the state transitions](architecture.md#http-completion).
+## Migration from the review build
 
-Both counts share a group entry. Queue insertion commits them together.
-If submission throws, no new work is counted and an existing group keeps
-its previous state, including any running handler.
+Users of the unreleased `8f7b923` revision could submit a successor as soon
+as a final callback began. Applications relying on that timing can wait for
+group completion on another thread or allow a second slot and use a shared
+sequential rate limit to serialize transfers. The global queue limit still
+applies. See [HTTP completion](architecture.md#http-completion).
 
-Future requests retain their existing behavior. Their admission and group
-completion accounting are released before the future is published.
+## Internal accounting
 
-## Compatibility
-
-No public API signatures changed. The release preserves C++11 and C++17
-consumers and the documented callback, future, retry, cancellation and
-shutdown contracts.
-
-## Verification
-
-The integration tests exercise queue insertion failure for new and existing
-groups, reentrant submission, competing callers, retry and streaming limits,
-and callback and future completion with manual and background processing.
+The manager stores admission and outstanding counts in one group entry.
+It advances both counts and the request token only after queue insertion
+succeeds. If insertion throws, the group retains its previous state and
+any registered waiters. Both counts are settled under the same lock.
