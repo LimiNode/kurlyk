@@ -26,6 +26,7 @@ var hierarchy =
     [ "kurlyk::HttpRequestManager::GroupWaiter", "structkurlyk_1_1HttpRequestManager_1_1GroupWaiter.html", null ],
     [ "kurlyk::HttpBatchRequestHandler", "classkurlyk_1_1HttpBatchRequestHandler.html", null ],
     [ "kurlyk::HttpClient", "classkurlyk_1_1HttpClient.html", null ],
+    [ "kurlyk::detail::HttpGroupCounts", "structkurlyk_1_1detail_1_1HttpGroupCounts.html", null ],
     [ "kurlyk::utils::detail::HttpHeaderFields", "structkurlyk_1_1utils_1_1detail_1_1HttpHeaderFields.html", null ],
     [ "kurlyk::HttpRateLimiter", "classkurlyk_1_1HttpRateLimiter.html", null ],
     [ "kurlyk::HttpRateLimitHandle", "classkurlyk_1_1HttpRateLimitHandle.html", null ],

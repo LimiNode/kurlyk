@@ -7,6 +7,7 @@ var annotated_dup =
       ] ],
       [ "detail", "namespacekurlyk_1_1detail.html", [
         [ "BasicHttpServer", "classkurlyk_1_1detail_1_1BasicHttpServer.html", "classkurlyk_1_1detail_1_1BasicHttpServer" ],
+        [ "HttpGroupCounts", "structkurlyk_1_1detail_1_1HttpGroupCounts.html", "structkurlyk_1_1detail_1_1HttpGroupCounts" ],
         [ "HttpReceiveBudget", "classkurlyk_1_1detail_1_1HttpReceiveBudget.html", "classkurlyk_1_1detail_1_1HttpReceiveBudget" ],
         [ "HttpReceiveStorage", "classkurlyk_1_1detail_1_1HttpReceiveStorage.html", "classkurlyk_1_1detail_1_1HttpReceiveStorage" ],
         [ "HttpServerBackend", "classkurlyk_1_1detail_1_1HttpServerBackend.html", "classkurlyk_1_1detail_1_1HttpServerBackend" ],

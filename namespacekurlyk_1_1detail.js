@@ -1,12 +1,15 @@
 var namespacekurlyk_1_1detail =
 [
     [ "BasicHttpServer", "classkurlyk_1_1detail_1_1BasicHttpServer.html", "classkurlyk_1_1detail_1_1BasicHttpServer" ],
+    [ "HttpGroupCounts", "structkurlyk_1_1detail_1_1HttpGroupCounts.html", "structkurlyk_1_1detail_1_1HttpGroupCounts" ],
     [ "HttpReceiveBudget", "classkurlyk_1_1detail_1_1HttpReceiveBudget.html", "classkurlyk_1_1detail_1_1HttpReceiveBudget" ],
     [ "HttpReceiveStorage", "classkurlyk_1_1detail_1_1HttpReceiveStorage.html", "classkurlyk_1_1detail_1_1HttpReceiveStorage" ],
     [ "HttpServerBackend", "classkurlyk_1_1detail_1_1HttpServerBackend.html", "classkurlyk_1_1detail_1_1HttpServerBackend" ],
     [ "HttpServerResponseFraming", "structkurlyk_1_1detail_1_1HttpServerResponseFraming.html", "structkurlyk_1_1detail_1_1HttpServerResponseFraming" ],
     [ "HttpServerSocket", "classkurlyk_1_1detail_1_1HttpServerSocket.html", "classkurlyk_1_1detail_1_1HttpServerSocket" ],
     [ "SimpleWebHttpServerAdapter", "classkurlyk_1_1detail_1_1SimpleWebHttpServerAdapter.html", "classkurlyk_1_1detail_1_1SimpleWebHttpServerAdapter" ],
+    [ "HttpGroupMap", "namespacekurlyk_1_1detail.html#aad7764d953a2ce5196ad5b203ef29285", null ],
+    [ "enqueue_http_request", "namespacekurlyk_1_1detail.html#a132d4801e2e6dc71e7d151d7264d2f7b", null ],
     [ "http_server_header_equal", "namespacekurlyk_1_1detail.html#a9ba4b01e165bb78ef98036767f8c103a", null ],
     [ "make_proxy_check_error", "namespacekurlyk_1_1detail.html#aef173e09eb5dcec0901a1f3838172783", null ],
     [ "make_proxy_check_result", "namespacekurlyk_1_1detail.html#adf165706b51df53cc2b34a98bda82b37", null ],

@@ -129,6 +129,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacekurly
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:BasicHttpServer" id="r_BasicHttpServer"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1detail_1_1BasicHttpServer.html">BasicHttpServer</a></td></tr>
+<tr class="memitem:HttpGroupCounts" id="r_HttpGroupCounts"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structkurlyk_1_1detail_1_1HttpGroupCounts.html">HttpGroupCounts</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tracks network admission and result delivery for one HTTP group.  <a href="structkurlyk_1_1detail_1_1HttpGroupCounts.html#details">More...</a><br /></td></tr>
 <tr class="memitem:HttpReceiveBudget" id="r_HttpReceiveBudget"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1detail_1_1HttpReceiveBudget.html">HttpReceiveBudget</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shared receive policy and charges for one HTTP engine.  <a href="classkurlyk_1_1detail_1_1HttpReceiveBudget.html#details">More...</a><br /></td></tr>
 <tr class="memitem:HttpReceiveStorage" id="r_HttpReceiveStorage"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1detail_1_1HttpReceiveStorage.html">HttpReceiveStorage</a></td></tr>
@@ -138,9 +140,16 @@ Classes</h2></td></tr>
 <tr class="memitem:HttpServerSocket" id="r_HttpServerSocket"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1detail_1_1HttpServerSocket.html">HttpServerSocket</a></td></tr>
 <tr class="memitem:SimpleWebHttpServerAdapter" id="r_SimpleWebHttpServerAdapter"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classkurlyk_1_1detail_1_1SimpleWebHttpServerAdapter.html">SimpleWebHttpServerAdapter</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:aad7764d953a2ce5196ad5b203ef29285" id="r_aad7764d953a2ce5196ad5b203ef29285"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#aad7764d953a2ce5196ad5b203ef29285">HttpGroupMap</a> = std::unordered_map&lt;uint64_t, <a class="el" href="structkurlyk_1_1detail_1_1HttpGroupCounts.html">HttpGroupCounts</a>&gt;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a889bcc4eb6a55a704af6393c0ed01445" id="r_a889bcc4eb6a55a704af6393c0ed01445"><td class="memItemLeft"><a class="el" href="structkurlyk_1_1SubmitResult.html">SubmitResult</a>&#160;</td><td class="memItemRight"><a class="el" href="#a889bcc4eb6a55a704af6393c0ed01445">submit_http_future_request</a> (std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequest.html">HttpRequest</a> &gt; request, const std::shared_ptr&lt; std::promise&lt; <a class="el" href="namespacekurlyk.html#a3edebba92661af6dfefe442ba4ee09f4">HttpResponsePtr</a> &gt; &gt; &amp;promise)</td></tr>
+<tr class="memitem:a132d4801e2e6dc71e7d151d7264d2f7b" id="r_a132d4801e2e6dc71e7d151d7264d2f7b"><td class="memTemplParams" colspan="2">template&lt;class PendingQueue&gt; </td></tr>
+<tr class="memitem:a132d4801e2e6dc71e7d151d7264d2f7b template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a132d4801e2e6dc71e7d151d7264d2f7b">enqueue_http_request</a> (PendingQueue &amp;pending, <a class="el" href="#aad7764d953a2ce5196ad5b203ef29285">HttpGroupMap</a> &amp;groups, uint64_t group_id, std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequestContext.html">HttpRequestContext</a> &gt; &amp;context)</td></tr>
+<tr class="memdesc:a132d4801e2e6dc71e7d151d7264d2f7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Commits the queue entry and both counters under the manager lock.  <br /></td></tr>
 <tr class="memitem:a46ba80a9f3b1b7dc9b5500e407c798c3" id="r_a46ba80a9f3b1b7dc9b5500e407c798c3"><td class="memItemLeft"><a class="el" href="classkurlyk_1_1detail_1_1HttpReceiveBudget.html">HttpReceiveBudget</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a46ba80a9f3b1b7dc9b5500e407c798c3">receive_memory_budget</a> ()</td></tr>
 <tr class="memdesc:a46ba80a9f3b1b7dc9b5500e407c798c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shares the process lifetime of the singleton HTTP manager across translation units.  <br /></td></tr>
 <tr class="memitem:ab6d1055eec1005395c8053f582a6ad7d" id="r_ab6d1055eec1005395c8053f582a6ad7d"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab6d1055eec1005395c8053f582a6ad7d">proxy_check_has_scheme</a> (const std::string &amp;url, const char *scheme)</td></tr>
@@ -152,7 +161,62 @@ Functions</h2></td></tr>
 <tr class="memitem:a9ba4b01e165bb78ef98036767f8c103a" id="r_a9ba4b01e165bb78ef98036767f8c103a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a9ba4b01e165bb78ef98036767f8c103a">http_server_header_equal</a> (const std::string &amp;left, const char *right)</td></tr>
 <tr class="memitem:a0742e6e9fc04b011e5b4985942932772" id="r_a0742e6e9fc04b011e5b4985942932772"><td class="memItemLeft"><a class="el" href="structkurlyk_1_1detail_1_1HttpServerResponseFraming.html">HttpServerResponseFraming</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0742e6e9fc04b011e5b4985942932772">prepare_http_server_response</a> (const <a class="el" href="structkurlyk_1_1HttpServerConfig.html">HttpServerConfig</a> &amp;config, const std::string &amp;method, <a class="el" href="structkurlyk_1_1HttpServerResponse.html">HttpServerResponse</a> &amp;response)</td></tr>
 </table>
+<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="aad7764d953a2ce5196ad5b203ef29285" name="aad7764d953a2ce5196ad5b203ef29285"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad7764d953a2ce5196ad5b203ef29285">&#9670;&#160;</a></span>HttpGroupMap</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#aad7764d953a2ce5196ad5b203ef29285">kurlyk::detail::HttpGroupMap</a> = std::unordered_map&lt;uint64_t, <a class="el" href="structkurlyk_1_1detail_1_1HttpGroupCounts.html">HttpGroupCounts</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="HttpRequestManager_8hpp_source.html#l00032">32</a> of file <a class="el" href="HttpRequestManager_8hpp_source.html">HttpRequestManager.hpp</a>.</p>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a132d4801e2e6dc71e7d151d7264d2f7b" name="a132d4801e2e6dc71e7d151d7264d2f7b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a132d4801e2e6dc71e7d151d7264d2f7b">&#9670;&#160;</a></span>enqueue_http_request()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class PendingQueue&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void kurlyk::detail::enqueue_http_request </td>
+          <td>(</td>
+          <td class="paramtype">PendingQueue &amp;</td>          <td class="paramname"><span class="paramname"><em>pending</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#aad7764d953a2ce5196ad5b203ef29285">HttpGroupMap</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>groups</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>group_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::unique_ptr&lt; <a class="el" href="classkurlyk_1_1HttpRequestContext.html">HttpRequestContext</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>context</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Commits the queue entry and both counters under the manager lock. </p>
+<dl class="section note"><dt>Note</dt><dd>On failure the caller retains the context so user captures outlive the lock. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="HttpRequestManager_8hpp_source.html#l00037">37</a> of file <a class="el" href="HttpRequestManager_8hpp_source.html">HttpRequestManager.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a9ba4b01e165bb78ef98036767f8c103a" name="a9ba4b01e165bb78ef98036767f8c103a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9ba4b01e165bb78ef98036767f8c103a">&#9670;&#160;</a></span>http_server_header_equal()</h2>
 

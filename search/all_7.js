@@ -29,9 +29,10 @@ var searchData=
   ['get_5frequest_5fid_26',['get_request_id',['../classkurlyk_1_1HttpRequestHandler.html#a90904611661f76a0774c3e8a8fa22efb',1,'kurlyk::HttpRequestHandler']]],
   ['get_5fusername_27',['get_username',['../structkurlyk_1_1ProxyConfig.html#a95aa8a3df8a31ea206ad70978d5daa08',1,'kurlyk::ProxyConfig']]],
   ['group_28',['Group',['../classkurlyk_1_1HttpRequestManager.html#a661dcb322b26b1f3ccb16ac08cfbc02da03937134cedab9078be39a77ee3a48a0',1,'kurlyk::HttpRequestManager']]],
-  ['group_5fid_29',['group_id',['../classkurlyk_1_1HttpRequest.html#ade463edde7ca9e4e339ad3dc31533e50',1,'kurlyk::HttpRequest']]],
-  ['group_5frequest_5fcount_30',['group_request_count',['../classkurlyk_1_1HttpRequestManager.html#a5bf00cd0f207f79896aec1945896834d',1,'kurlyk::HttpRequestManager::group_request_count()'],['../classkurlyk_1_1HttpBatchRequestHandler.html#ad7e017143bd3d721639d3253868272da',1,'kurlyk::HttpBatchRequestHandler::group_request_count()']]],
-  ['group_5frequest_5fcount_5funlocked_31',['group_request_count_unlocked',['../classkurlyk_1_1HttpRequestManager.html#aaab4f9320e4f7223eddf1ef5c3254ca0',1,'kurlyk::HttpRequestManager']]],
-  ['groups_32',['groups',['../structkurlyk_1_1HttpRequestManager_1_1Cancellations.html#ac9c8eafd2c2e1d484413f9de4a865005',1,'kurlyk::HttpRequestManager::Cancellations']]],
-  ['groupwaiter_33',['GroupWaiter',['../structkurlyk_1_1HttpRequestManager_1_1GroupWaiter.html',1,'kurlyk::HttpRequestManager']]]
+  ['group_5fadmission_5fcount_5funlocked_29',['group_admission_count_unlocked',['../classkurlyk_1_1HttpRequestManager.html#af410742f2352e32fc22aa82172143bb1',1,'kurlyk::HttpRequestManager']]],
+  ['group_5fid_30',['group_id',['../classkurlyk_1_1HttpRequest.html#ade463edde7ca9e4e339ad3dc31533e50',1,'kurlyk::HttpRequest']]],
+  ['group_5frequest_5fcount_31',['group_request_count',['../classkurlyk_1_1HttpRequestManager.html#a5bf00cd0f207f79896aec1945896834d',1,'kurlyk::HttpRequestManager::group_request_count()'],['../classkurlyk_1_1HttpBatchRequestHandler.html#ad7e017143bd3d721639d3253868272da',1,'kurlyk::HttpBatchRequestHandler::group_request_count()']]],
+  ['group_5frequest_5fcount_5funlocked_32',['group_request_count_unlocked',['../classkurlyk_1_1HttpRequestManager.html#aaab4f9320e4f7223eddf1ef5c3254ca0',1,'kurlyk::HttpRequestManager']]],
+  ['groups_33',['groups',['../structkurlyk_1_1HttpRequestManager_1_1Cancellations.html#ac9c8eafd2c2e1d484413f9de4a865005',1,'kurlyk::HttpRequestManager::Cancellations']]],
+  ['groupwaiter_34',['GroupWaiter',['../structkurlyk_1_1HttpRequestManager_1_1GroupWaiter.html',1,'kurlyk::HttpRequestManager']]]
 ];

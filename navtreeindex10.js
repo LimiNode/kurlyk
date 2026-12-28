@@ -1,5 +1,9 @@
 var NAVTREEINDEX10 =
 {
+"namespacekurlyk_1_1utils.html#abd20c4f9a5c41f92bf5589dce7dcc2ec":[1,0,1,4,19],
+"namespacekurlyk_1_1utils.html#ac30e85a34834107568db3f139c59b279":[1,0,1,4,32],
+"namespacekurlyk_1_1utils.html#ac8a4a00cb3c32f26dd64ef05d7eba649":[1,0,1,4,22],
+"namespacekurlyk_1_1utils.html#aca3e430ae5956e098c633a214e6c1fb9":[1,0,1,4,39],
 "namespacekurlyk_1_1utils.html#adf0d43b87bf594459f6295307df6e0f4":[1,0,1,4,43],
 "namespacekurlyk_1_1utils.html#aea756180c07f19d1505f2e324ea68c3c":[1,0,1,4,40],
 "namespacekurlyk_1_1utils.html#aef533e2794bccd98dd88b04927ac526e":[1,0,1,4,34],
@@ -245,9 +249,5 @@ var NAVTREEINDEX10 =
 "structkurlyk_1_1ProxyCheckOptions.html#a0a106c44ba76a3534a9ac011b31b8d2b":[2,0,0,27,1],
 "structkurlyk_1_1ProxyCheckOptions.html#a0fc47c2ac8ac12127e787afdaa625bbd":[1,0,1,27,0],
 "structkurlyk_1_1ProxyCheckOptions.html#a0fc47c2ac8ac12127e787afdaa625bbd":[2,0,0,27,0],
-"structkurlyk_1_1ProxyCheckOptions.html#a3ffa7ccf31308552ccccf18d56d25fba":[1,0,1,27,5],
-"structkurlyk_1_1ProxyCheckOptions.html#a3ffa7ccf31308552ccccf18d56d25fba":[2,0,0,27,5],
-"structkurlyk_1_1ProxyCheckOptions.html#a5fdbc74095c0b9352f16f4bc947a0999":[1,0,1,27,2],
-"structkurlyk_1_1ProxyCheckOptions.html#a5fdbc74095c0b9352f16f4bc947a0999":[2,0,0,27,2],
-"structkurlyk_1_1ProxyCheckOptions.html#a6c73405d615b34a8d8ee90ba6ddc97fd":[1,0,1,27,3]
+"structkurlyk_1_1ProxyCheckOptions.html#a3ffa7ccf31308552ccccf18d56d25fba":[1,0,1,27,5]
 };

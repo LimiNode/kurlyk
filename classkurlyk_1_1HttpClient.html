@@ -152,11 +152,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a155dce13a9a5ebb9dc7f51618718a4f3" id="r_a155dce13a9a5ebb9dc7f51618718a4f3"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a155dce13a9a5ebb9dc7f51618718a4f3">wait_requests_for</a> (std::chrono::milliseconds timeout)</td></tr>
 <tr class="memdesc:a155dce13a9a5ebb9dc7f51618718a4f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits until all requests associated with this client group finish or timeout expires.  <br /></td></tr>
 <tr class="memitem:aad4c462013a5527d85f3677bd4db1cdd" id="r_aad4c462013a5527d85f3677bd4db1cdd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aad4c462013a5527d85f3677bd4db1cdd">set_max_in_flight</a> (std::size_t max_in_flight)</td></tr>
-<tr class="memdesc:aad4c462013a5527d85f3677bd4db1cdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets maximum number of requests this client may submit while its group is busy.  <br /></td></tr>
+<tr class="memdesc:aad4c462013a5527d85f3677bd4db1cdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Limits admission against the outstanding requests in this client's group.  <br /></td></tr>
 <tr class="memitem:a15e48e130d9fcc8f2b2d4f1cc7f49642" id="r_a15e48e130d9fcc8f2b2d4f1cc7f49642"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a15e48e130d9fcc8f2b2d4f1cc7f49642">max_in_flight</a> () const</td></tr>
 <tr class="memdesc:a15e48e130d9fcc8f2b2d4f1cc7f49642"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns this client's configured admission cap.  <br /></td></tr>
 <tr class="memitem:aa2add123fd64a2fa8c664d3363c9e43a" id="r_aa2add123fd64a2fa8c664d3363c9e43a"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#aa2add123fd64a2fa8c664d3363c9e43a">in_flight_requests</a> () const</td></tr>
-<tr class="memdesc:aa2add123fd64a2fa8c664d3363c9e43a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of admitted requests still accounted for in this group.  <br /></td></tr>
+<tr class="memdesc:aa2add123fd64a2fa8c664d3363c9e43a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Counts requests awaiting final callback return or future publication.  <br /></td></tr>
 <tr class="memitem:a8ce99ad6c9ce76b97b2fe83dcc506c17" id="r_a8ce99ad6c9ce76b97b2fe83dcc506c17"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8ce99ad6c9ce76b97b2fe83dcc506c17">clear_rate_limit</a> (<a class="el" href="namespacekurlyk.html#a23c88f8eb4092642746144a019793ccf">RateLimitType</a> type=<a class="el" href="namespacekurlyk.html#a23c88f8eb4092642746144a019793ccface1b45fae7118ee510d863ac32a3a5d0">RateLimitType::RL_GENERAL</a>)</td></tr>
 <tr class="memdesc:a8ce99ad6c9ce76b97b2fe83dcc506c17"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears the configured rate limit of the specified type.  <br /></td></tr>
 <tr class="memitem:ac5b1684d28dff736adede8a51a41dbd1" id="r_ac5b1684d28dff736adede8a51a41dbd1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac5b1684d28dff736adede8a51a41dbd1">set_host</a> (const std::string &amp;host)</td></tr>
@@ -1072,9 +1072,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns the number of admitted requests still accounted for in this group. </p>
-<dl class="section return"><dt>Returns</dt><dd>Number of outstanding requests with this client's group ID. </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>This is a snapshot of <a class="el" href="classkurlyk_1_1HttpRequestManager.html" title="Manages and processes HTTP requests using a singleton pattern.">HttpRequestManager</a> state and may change immediately in concurrent code. </dd></dl>
+<p>Counts requests awaiting final callback return or future publication. </p>
+<dl class="section return"><dt>Returns</dt><dd>Snapshot of outstanding work in this client's group. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>A running final callback is included. Concurrent activity may change the count immediately after this call. </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00140">140</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
@@ -1218,7 +1218,7 @@ Private Attributes</h2></td></tr>
 <p>Returns this client's configured admission cap. </p>
 <dl class="section return"><dt>Returns</dt><dd>Configured per-client admission cap, or <span class="tt">0</span> if disabled. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00133">133</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00132">132</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>
@@ -2922,18 +2922,16 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Sets maximum number of requests this client may submit while its group is busy. </p>
+<p>Limits admission against the outstanding requests in this client's group. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">max_in_flight</td><td>Maximum observed managed requests for this client's group. <span class="tt">0</span> disables the limit. </td></tr>
+    <tr><td class="paramname">max_in_flight</td><td>Maximum occupied slots in this client's group. Zero disables the limit. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section note"><dt>Note</dt><dd>This is a per-client admission guard. It is checked before this <a class="el" href="classkurlyk_1_1HttpClient.html" title="Concrete HTTP client for making requests to a specific host.">HttpClient</a> submits a request and does not enforce a global per-group invariant for requests submitted directly through <a class="el" href="classkurlyk_1_1HttpRequestManager.html" title="Manages and processes HTTP requests using a singleton pattern.">HttpRequestManager</a> or other producers. </dd>
-<dd>
-Concurrent submissions through the same <a class="el" href="classkurlyk_1_1HttpClient.html" title="Concrete HTTP client for making requests to a specific host.">HttpClient</a> are serialized for this admission check. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Requests retain their slots through retries, streaming and the final callback, even if it throws. At a limit of one, submissions from the callback and other threads are rejected while it runs. A future becomes ready after its slot is released. Direct manager submissions bypass the client guard. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00127">127</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="HttpClient_8hpp_source.html#l00126">126</a> of file <a class="el" href="HttpClient_8hpp_source.html">HttpClient.hpp</a>.</p>
 
 </div>
 </div>

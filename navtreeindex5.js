@@ -1,10 +1,12 @@
 var NAVTREEINDEX5 =
 {
-"classkurlyk_1_1HttpRequestManager.html#af7f983e82785d5d393437c5014843536":[2,0,0,16,37],
-"classkurlyk_1_1HttpRequestManager.html#af9fb1dee08b92179888741433b8357c4":[1,0,1,16,53],
-"classkurlyk_1_1HttpRequestManager.html#af9fb1dee08b92179888741433b8357c4":[2,0,0,16,53],
-"classkurlyk_1_1HttpRequestManager.html#afb74159dc7ee3a283255842c62bd2c83":[1,0,1,16,64],
-"classkurlyk_1_1HttpRequestManager.html#afb74159dc7ee3a283255842c62bd2c83":[2,0,0,16,64],
+"classkurlyk_1_1HttpRequestManager.html#af6621815eeaac40e5c058e7c30fde3b2":[2,0,0,16,35],
+"classkurlyk_1_1HttpRequestManager.html#af7f983e82785d5d393437c5014843536":[1,0,1,16,38],
+"classkurlyk_1_1HttpRequestManager.html#af7f983e82785d5d393437c5014843536":[2,0,0,16,38],
+"classkurlyk_1_1HttpRequestManager.html#af9fb1dee08b92179888741433b8357c4":[1,0,1,16,54],
+"classkurlyk_1_1HttpRequestManager.html#af9fb1dee08b92179888741433b8357c4":[2,0,0,16,54],
+"classkurlyk_1_1HttpRequestManager.html#afb74159dc7ee3a283255842c62bd2c83":[1,0,1,16,65],
+"classkurlyk_1_1HttpRequestManager.html#afb74159dc7ee3a283255842c62bd2c83":[2,0,0,16,65],
 "classkurlyk_1_1HttpRequestManager.html#afdbf02b0f4da0b6691cd73a3ffd66068":[1,0,1,16,6],
 "classkurlyk_1_1HttpRequestManager.html#afdbf02b0f4da0b6691cd73a3ffd66068":[2,0,0,16,6],
 "classkurlyk_1_1HttpResponse.html":[1,0,1,17],
@@ -247,7 +249,5 @@ var NAVTREEINDEX5 =
 "classkurlyk_1_1WebSocketClient.html#a4a127e9ceb2a416a157bafe7cfe2e6ec":[2,0,0,34,17],
 "classkurlyk_1_1WebSocketClient.html#a4a4ae45b0fe97ff7ccbe8cc44257349a":[1,0,1,34,46],
 "classkurlyk_1_1WebSocketClient.html#a4a4ae45b0fe97ff7ccbe8cc44257349a":[2,0,0,34,46],
-"classkurlyk_1_1WebSocketClient.html#a59047efd4addf23328ffdb0b39af54b2":[1,0,1,34,34],
-"classkurlyk_1_1WebSocketClient.html#a59047efd4addf23328ffdb0b39af54b2":[2,0,0,34,34],
-"classkurlyk_1_1WebSocketClient.html#a5c090b319d0b808ffee54718062e6830":[1,0,1,34,23]
+"classkurlyk_1_1WebSocketClient.html#a59047efd4addf23328ffdb0b39af54b2":[1,0,1,34,34]
 };

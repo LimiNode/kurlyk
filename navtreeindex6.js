@@ -1,5 +1,7 @@
 var NAVTREEINDEX6 =
 {
+"classkurlyk_1_1WebSocketClient.html#a59047efd4addf23328ffdb0b39af54b2":[2,0,0,34,34],
+"classkurlyk_1_1WebSocketClient.html#a5c090b319d0b808ffee54718062e6830":[1,0,1,34,23],
 "classkurlyk_1_1WebSocketClient.html#a5c090b319d0b808ffee54718062e6830":[2,0,0,34,23],
 "classkurlyk_1_1WebSocketClient.html#a623e9f67df1682978551d7d78feb29ec":[1,0,1,34,2],
 "classkurlyk_1_1WebSocketClient.html#a623e9f67df1682978551d7d78feb29ec":[2,0,0,34,2],
@@ -247,7 +249,5 @@ var NAVTREEINDEX6 =
 "classkurlyk_1_1core_1_1NetworkWorker.html#a05248e914a6f70ffc8cb678835c86c91":[2,0,0,0,1,17],
 "classkurlyk_1_1core_1_1NetworkWorker.html#a0b5212794b2e3115e58edcf3b3959262":[1,0,1,0,1,31],
 "classkurlyk_1_1core_1_1NetworkWorker.html#a0b5212794b2e3115e58edcf3b3959262":[2,0,0,0,1,31],
-"classkurlyk_1_1core_1_1NetworkWorker.html#a158a4647d3922c6178d06d65285d2a78":[1,0,1,0,1,21],
-"classkurlyk_1_1core_1_1NetworkWorker.html#a158a4647d3922c6178d06d65285d2a78":[2,0,0,0,1,21],
-"classkurlyk_1_1core_1_1NetworkWorker.html#a17e2045510e03fe39bcd2e9d73bd12a6":[1,0,1,0,1,39]
+"classkurlyk_1_1core_1_1NetworkWorker.html#a158a4647d3922c6178d06d65285d2a78":[1,0,1,0,1,21]
 };
