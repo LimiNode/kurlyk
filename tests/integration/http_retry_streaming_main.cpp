@@ -148,6 +148,7 @@ int main() {
         require(static_cast<bool>(failed->error_code), "Always-fail retry request should set error_code");
 
         kurlyk::HttpClient streaming_client(host);
+        streaming_client.set_max_in_flight(1);
         streaming_client.set_streaming(true);
         streaming_client.set_retry_attempts(3, 0);
 
@@ -171,13 +172,16 @@ int main() {
         std::promise<void> stream_done;
         auto stream_future = stream_done.get_future();
         streaming_client.get("/stream", kurlyk::QueryParams(), kurlyk::Headers(),
-            [&stream_stats, &stream_done](kurlyk::HttpResponsePtr response) {
+            [&streaming_client, &stream_stats, &stream_done](kurlyk::HttpResponsePtr response) {
                 require(static_cast<bool>(response), "Streaming callback received null response");
                 std::lock_guard<std::mutex> lock(stream_stats.mutex);
                 if (response->stream_chunk) {
                     ++stream_stats.stream_chunk_count;
                     stream_stats.chunks.push_back(response->content);
                     require(!response->ready, "Streaming chunk must not be marked ready");
+                    require(!streaming_client.get("/stream", {}, {}, [](kurlyk::HttpResponsePtr) {
+                                require(false, "Refused streaming successor ran a callback");
+                            }), "Streaming chunk released the request's admission slot");
                     return;
                 }
                 if (response->ready) {

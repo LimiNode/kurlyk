@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 1.2.1
+
+#### Changed
+
+- Commit group counts and the request token only after queue insertion
+  succeeds. A failed insertion preserves existing requests and waiters.
+- Retain the [1.2.0 admission contract](docs/release-notes-v1.2.1.md).
+  A final callback holds its slot until it exits. This applies to callers
+  inside the callback and on other threads.
+
 ### 1.2.0
 
 See the [release notes and migration guide](docs/release-notes-v1.2.0.md).

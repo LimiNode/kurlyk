@@ -3,6 +3,8 @@
 
 #include <atomic>
 #include <future>
+#include <list>
+#include <memory>
 #include <stdexcept>
 #include <vector>
 
@@ -107,7 +109,45 @@ void test_client() {
     kurlyk::deinit();
 }
 
+/// \brief Fails at insertion without depending on an allocator or an STL implementation.
+struct UnavailableQueue {
+    /// \brief Rejects the context before taking ownership.
+    void push_back(std::unique_ptr<kurlyk::HttpRequestContext>&&) {
+        throw std::runtime_error("queue unavailable");
+    }
+};
+
+/// \brief Verifies rollback for a new group and an existing admission.
+void test_queue_rollback() {
+    kurlyk::detail::HttpGroupMap groups;
+    std::unique_ptr<kurlyk::HttpRequestContext> context(new kurlyk::HttpRequestContext());
+    UnavailableQueue unavailable;
+    const auto reject = [&groups, &context, &unavailable]() {
+        try {
+            kurlyk::detail::enqueue_http_request(unavailable, groups, 7, context);
+            require(false, "Queue failure did not propagate");
+        } catch (const std::runtime_error&) {
+            require(static_cast<bool>(context), "Failed insertion consumed the request");
+        }
+    };
+
+    reject();
+    require(groups.empty(), "Failed first submission left an idle group in the manager");
+    std::list<std::unique_ptr<kurlyk::HttpRequestContext>> pending;
+    kurlyk::detail::enqueue_http_request(pending, groups, 7, context);
+    require(pending.size() == 1 && !context && groups.at(7).outstanding == 1 &&
+            groups.at(7).admitted == 1, "Retry did not commit exactly one admission");
+    context.reset(new kurlyk::HttpRequestContext());
+    reject();
+    require(pending.size() == 1 && groups.at(7).outstanding == 1 && groups.at(7).admitted == 1,
+            "Failed insertion changed an existing admission");
+    kurlyk::detail::enqueue_http_request(pending, groups, 7, context);
+    require(pending.size() == 2 && !context && groups.at(7).outstanding == 2 &&
+            groups.at(7).admitted == 2, "Retry on an existing group lost an admission");
+}
+
 void test_admission() {
+    test_queue_rollback();
     kurlyk::init(false);
     LoopbackHttpFixture server;
     kurlyk::HttpClient client(server.origin());
@@ -120,9 +160,12 @@ void test_admission() {
         threads.emplace_back([gate, &client, &admitted, &callbacks]() {
             gate.wait();
             if (client.request_with_id("GET", "/pending", {}, {}, "",
-                    [&callbacks](HttpResponsePtr result) {
+                    [&client, &callbacks](HttpResponsePtr result) {
                         require(result && result->ready && result->error_code == cancelled,
                                 "Wrong terminal response after concurrent admission");
+                        require(!client.get("/nested", {}, {}, [](HttpResponsePtr) {
+                            require(false, "A refused request ran after cancellation");
+                        }), "Cancellation released the slot inside the final callback");
                         ++callbacks;
                     })) ++admitted;
         });

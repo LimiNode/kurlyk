@@ -117,13 +117,12 @@ namespace kurlyk {
             return true;
         }
 
-        /// \brief Sets maximum number of requests this client may submit while its group is busy.
-        /// \param max_in_flight Maximum observed managed requests for this client's group. `0` disables the limit.
-        /// \note This is a per-client admission guard. It is checked before this HttpClient
-        /// submits a request and does not enforce a global per-group invariant for requests
-        /// submitted directly through HttpRequestManager or other producers.
-        /// \note Concurrent submissions through the same HttpClient are serialized for this
-        /// admission check.
+        /// \brief Limits admission against the outstanding requests in this client's group.
+        /// \param max_in_flight Maximum occupied slots in this client's group. Zero disables the limit.
+        /// \note Requests retain their slots through retries, streaming and the final
+        /// callback, even if it throws. At a limit of one, submissions from the callback
+        /// and other threads are rejected while it runs. A future becomes ready after
+        /// its slot is released. Direct manager submissions bypass the client guard.
         void set_max_in_flight(std::size_t max_in_flight) {
             m_max_in_flight.store(max_in_flight);
         }
@@ -134,9 +133,10 @@ namespace kurlyk {
             return m_max_in_flight.load();
         }
 
-        /// \brief Returns the number of admitted requests still accounted for in this group.
-        /// \return Number of outstanding requests with this client's group ID.
-        /// \note This is a snapshot of HttpRequestManager state and may change immediately in concurrent code.
+        /// \brief Counts requests awaiting final callback return or future publication.
+        /// \return Snapshot of outstanding work in this client's group.
+        /// \note A running final callback is included. Concurrent activity may change
+        /// the count immediately after this call.
         std::size_t in_flight_requests() const {
             return HttpRequestManager::get_instance().group_request_count(m_request.group_id);
         }

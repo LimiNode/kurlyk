@@ -7,6 +7,7 @@
 
 #include <limits>
 #include <type_traits>
+#include <unordered_map>
 
 #include "HttpRequestManager/HttpRequestContext.hpp"
 #include "HttpRequestManager/HttpRequestHandler.hpp"
@@ -22,6 +23,35 @@ namespace kurlyk {
         inline SubmitResult submit_http_future_request(
             std::unique_ptr<HttpRequest> request,
             const std::shared_ptr<std::promise<HttpResponsePtr>>& promise);
+
+        /// \brief Tracks network admission and result delivery for one HTTP group.
+        struct HttpGroupCounts {
+            std::size_t outstanding = 0; ///< Includes callbacks that have not returned.
+            std::size_t admitted = 0;    ///< Slots held through final callback return or future settlement.
+        };
+        using HttpGroupMap = std::unordered_map<uint64_t, HttpGroupCounts>;
+
+        /// \brief Commits the queue entry and both counters under the manager lock.
+        /// \note On failure the caller retains the context so user captures outlive the lock.
+        template<class PendingQueue>
+        void enqueue_http_request(
+                PendingQueue& pending,
+                HttpGroupMap& groups,
+                uint64_t group_id,
+                std::unique_ptr<HttpRequestContext>& context) {
+            auto* counts = group_id ? &groups[group_id] : nullptr;
+            try {
+                pending.push_back(std::move(context));
+            } catch (...) {
+                // Only a newly created entry can have no outstanding work.
+                if (counts && !counts->outstanding) groups.erase(group_id);
+                throw;
+            }
+            if (counts) {
+                ++counts->outstanding;
+                ++counts->admitted;
+            }
+        }
     }
 
     /// \class HttpRequestManager
@@ -77,15 +107,15 @@ namespace kurlyk {
 
             const std::size_t queue_limit = m_max_pending_requests.load();
             if ((queue_limit && m_pending_requests.size() >= queue_limit) ||
-                (client_limit && group_request_count_unlocked(client_group_id) >= client_limit)) {
+                (client_limit && group_admission_count_unlocked(client_group_id) >= client_limit)) {
                 return SubmitResult{false, utils::make_error_code(utils::ClientError::QueueLimitExceeded)};
             }
 
+            const uint64_t group_id = request_ptr ? request_ptr->group_id : 0;
             context.reset(new HttpRequestContext());
             context->request = std::move(request_ptr);
             context->callback = std::move(callback);
-            context->in_flight_token = m_next_in_flight_token++;
-            const uint64_t group_id = context->request ? context->request->group_id : 0;
+            context->in_flight_token = m_next_in_flight_token;
             if (promise) {
                 context->m_settle_future = [this, group_id, promise](HttpResponsePtr response) {
                     complete_group_request(group_id, promise.get(), std::move(response));
@@ -95,24 +125,8 @@ namespace kurlyk {
                     complete_group_request(group_id);
                 };
             }
-            if (group_id != 0) {
-                ++m_group_request_counts[group_id];
-            }
-            try {
-                m_pending_requests.push_back(std::move(context));
-            } catch (...) {
-                if (group_id != 0) {
-                    auto count_it = m_group_request_counts.find(group_id);
-                    if (count_it != m_group_request_counts.end()) {
-                        if (count_it->second > 1) {
-                            --count_it->second;
-                        } else {
-                            m_group_request_counts.erase(count_it);
-                        }
-                    }
-                }
-                throw;
-            }
+            detail::enqueue_http_request(m_pending_requests, m_group_counts, group_id, context);
+            ++m_next_in_flight_token;
             lock.unlock();
             core::NetworkWorker::get_instance().notify();
             return SubmitResult{true, std::error_code()};
@@ -230,7 +244,7 @@ namespace kurlyk {
             return group_request_count(group_id) != 0;
         }
 
-        /// \brief Counts admitted requests that have not delivered their final callback for a group.
+        /// \brief Counts requests still awaiting final callback return or future publication.
         /// \param group_id Group ID to inspect.
         /// \return Number of managed requests that belong to this group.
         std::size_t group_request_count(uint64_t group_id) const {
@@ -334,7 +348,7 @@ namespace kurlyk {
                 !m_pending_requests.empty() ||
                 !m_failed_requests.empty() ||
                 !m_active_request_batches.empty() ||
-                !m_group_request_counts.empty() ||
+                !m_group_counts.empty() ||
                 static_cast<bool>(m_cancellations);
         }
 
@@ -365,7 +379,7 @@ namespace kurlyk {
         // list or a moved-from hash table allocates a sentinel during shutdown.
         std::unique_ptr<Cancellations>                      m_cancellations;
         waiter_map_t                                       m_group_waiters;            ///< Map of group IDs to callbacks waiting until a group becomes idle.
-        std::unordered_map<uint64_t, std::size_t>           m_group_request_counts;     ///< Outstanding admitted requests by group.
+        detail::HttpGroupMap                               m_group_counts;            ///< Admission and completion counts protected by m_mutex.
         HttpRateLimiter                                     m_rate_limiter;           ///< Rate limiter for controlling request frequency.
         uint64_t                                            m_next_in_flight_token = 1; ///< Serialized by m_mutex.
         std::atomic<uint64_t>                               m_request_id_counter = ATOMIC_VAR_INIT(1); ///< Atomic counter for unique request IDs.
@@ -377,9 +391,14 @@ namespace kurlyk {
 
         std::size_t group_request_count_unlocked(uint64_t group_id) const {
             if (group_id == 0) return 0;
+            const auto it = m_group_counts.find(group_id);
+            return it == m_group_counts.end() ? 0 : it->second.outstanding;
+        }
 
-            auto it = m_group_request_counts.find(group_id);
-            return it == m_group_request_counts.end() ? 0 : it->second;
+        std::size_t group_admission_count_unlocked(uint64_t group_id) const {
+            if (group_id == 0) return 0;
+            const auto it = m_group_counts.find(group_id);
+            return it == m_group_counts.end() ? 0 : it->second.admitted;
         }
 
         uint64_t register_group_waiter(uint64_t group_id, std::function<void()>& callback) {
@@ -438,10 +457,13 @@ namespace kurlyk {
             std::exception_ptr publication_error;
             {
                 std::lock_guard<std::mutex> lock(m_mutex);
-                auto count_it = m_group_request_counts.find(group_id);
-                if (count_it != m_group_request_counts.end()) {
-                    if (--count_it->second == 0) {
-                        m_group_request_counts.erase(count_it);
+                auto count_it = m_group_counts.find(group_id);
+                if (count_it != m_group_counts.end()) {
+                    // Settle both counts under the admission lock after the final
+                    // callback returns, or just before publishing a future below.
+                    --count_it->second.admitted;
+                    if (--count_it->second.outstanding == 0) {
+                        m_group_counts.erase(count_it);
                         auto waiter_it = m_group_waiters.find(group_id);
                         if (waiter_it != m_group_waiters.end()) {
                             ready_waiters = std::move(waiter_it->second);

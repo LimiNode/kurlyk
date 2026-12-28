@@ -97,14 +97,21 @@ Legacy `allow_request(long, long)` and the handle-based overload without an expl
 
 - `set_max_pending_requests()` gates **new** HTTP submissions against the
   pending queue. Already admitted retries can return to it.
-- `HttpClient::set_max_in_flight()` checks the client's group count under
-  the same lock as insertion. Requests created from the client stay in the
-  count through retries. A prepared low-level request keeps its supplied
-  group, including zero. Direct manager submissions bypass the client guard.
+- `HttpClient::set_max_in_flight()` checks the client's group under the same
+  lock as insertion. Pending requests, active transfers, retries and final
+  callbacks occupy slots. A prepared low-level request keeps its supplied group,
+  including zero. Direct manager submissions bypass the client guard.
 - WebSocket admission limits are per outbound send queue. Worker tasks,
   cancellation notifications and WebSocket event queues remain unbounded.
 - [Receive budgets](http-receive-memory.md) control active HTTP response
   storage independently of queue depth, rate limits and accepted body bytes.
+
+For each nonzero group, one entry holds `admitted` and `outstanding`.
+The manager prepares the completion handlers first. It increments both
+counts only after insertion into the pending queue succeeds, while holding
+the same lock. A failed insertion removes only a newly created empty entry.
+It preserves the group's previous counts and waiters, and leaves the
+manager's next request token unchanged.
 
 ## HTTP Completion
 
@@ -114,11 +121,23 @@ intermediate state such as a failed attempt before a retry. The final
 response has `ready == true` and `stream_chunk == false` for success,
 failure and cancellation.
 
-The request remains in the admission count while its final user callback
-runs. After the callback returns, Kurlyk releases its sequential token
-and settles the group count. Applications that enqueue the final response
-may process it while the callback is returning. Check group admission
-before submitting again under `max_in_flight`.
+The request retains its slot and sequential token throughout the final
+callback. When the callback exits, including by throwing, Kurlyk first
+releases the sequential token. The manager then decrements `admitted` and
+`outstanding` together under its lock. Forwarding the response to another
+thread from a callback does not release the slot.
+
+Assume the client has one request A, the global queue has room and no
+other submissions compete. While A's final callback is running, the same
+client applies its limit equally to the callback and to other threads.
+
+| Client limit | Attempt to submit B | `in_flight_requests()` after the attempt |
+| ---: | --- | ---: |
+| 1 | Rejected immediately | 1 |
+| 2 | Accepted into the second slot | 2 |
+
+With a shared sequential limit, an admitted B waits for A's token before
+starting. A client at capacity rejects B before it reaches the rate limiter.
 
 For a future request, Kurlyk releases that request's sequential token
 and updates the group count before publishing the response. Publication
