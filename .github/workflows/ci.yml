@@ -324,25 +324,27 @@ jobs:
           grep -F "Simple-WebSocket-Server backend mismatch" mismatch.log
       - name: Set up vcpkg
         run: |
-          git clone --depth 1 https://github.com/microsoft/vcpkg.git "$RUNNER_TEMP/vcpkg"
+          git clone --depth 1 --branch 2026.10.16 https://github.com/microsoft/vcpkg.git "$RUNNER_TEMP/vcpkg"
           "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
-      - name: Install overlay vcpkg port
+      - name: Install and relocate the overlay vcpkg port
         run: |
           "$RUNNER_TEMP/vcpkg/vcpkg" install kurlyk \
             --overlay-ports="$PWD/ports" \
-            --triplet=x64-linux
-      - name: Configure vcpkg package consumer
+            --triplet=x64-linux --binarysource=clear --enforce-port-checks
+          cmake -E rename "$RUNNER_TEMP/vcpkg/installed" "$RUNNER_TEMP/kurlyk-installed"
+      - name: Build and run external vcpkg consumers
         run: |
-          cmake -S tests/package/consumer \
-                -B build-vcpkg-consumer \
-                -G Ninja \
-                -DCMAKE_TOOLCHAIN_FILE="$RUNNER_TEMP/vcpkg/scripts/buildsystems/vcpkg.cmake" \
-                -DVCPKG_TARGET_TRIPLET=x64-linux \
-                -DCMAKE_CXX_STANDARD=11 \
-                -DCMAKE_CXX_STANDARD_REQUIRED=ON \
-                -Wno-dev
-      - name: Build vcpkg package consumer
-        run: cmake --build build-vcpkg-consumer
+          for profile in 11-Debug 17-Release; do
+            build="$RUNNER_TEMP/vcpkg-consumer-$profile"
+            cmake -S tests/package/vcpkg_consumer -B "$build" -G "Unix Makefiles" \
+              -DCMAKE_TOOLCHAIN_FILE="$RUNNER_TEMP/vcpkg/scripts/buildsystems/vcpkg.cmake" \
+              -DVCPKG_INSTALLED_DIR="$RUNNER_TEMP/kurlyk-installed" \
+              -DVCPKG_TARGET_TRIPLET=x64-linux \
+              -DCMAKE_BUILD_TYPE="${profile#*-}" -DCMAKE_CXX_STANDARD="${profile%-*}" \
+              -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF
+            cmake --build "$build"
+            ctest --test-dir "$build" --output-on-failure --no-tests=error --timeout 30
+          done
       - name: Configure Boost.Asio C++11 smoke
         run: |
           cmake -S tests/smoke \
