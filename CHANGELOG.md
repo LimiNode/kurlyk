@@ -4,9 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-### 1.2.1
+## [v1.2.1] - 2026-12-28
 
-#### Changed
+### Changed
 
 - Commit group counts and the request token only after queue insertion
   succeeds. A failed insertion preserves existing requests and waiters.
@@ -14,11 +14,11 @@ All notable changes to this project will be documented in this file.
   A final callback holds its slot until it exits. This applies to callers
   inside the callback and on other threads.
 
-### 1.2.0
+## [v1.2.0] - 2026-12-18
 
 See the [release notes and migration guide](docs/release-notes-v1.2.0.md).
 
-#### Added
+### Added
 
 - Added optional plain HTTP listeners with bounded input and connection
   handling, an independent runner, neutral contracts and a separate
@@ -30,7 +30,7 @@ See the [release notes and migration guide](docs/release-notes-v1.2.0.md).
 - Added `HttpClient::request_with_id()` and nonblocking cancellation by
   request or group with optional completion acknowledgements.
 
-#### Fixed
+### Fixed
 
 - Release admission and sequential tokens before publishing HTTP futures.
   Keep group waits behind final callbacks and prevent duplicate delivery.

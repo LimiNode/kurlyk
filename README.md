@@ -916,10 +916,12 @@ See the full guides for details:
 
 ## Documentation
 
-Generate Doxygen documentation:
+Build the HTML reference with Doxygen 1.11.0 and verify the Kurlyk version
+in `build/docs/html/index.html`.
 
 ```bash
-doxygen Doxyfile
+git submodule update --init -- .github/doxygen-awesome-css
+cmake -P cmake/build_docs.cmake
 ```
 
 Published documentation: <https://liminode.github.io/kurlyk/>.

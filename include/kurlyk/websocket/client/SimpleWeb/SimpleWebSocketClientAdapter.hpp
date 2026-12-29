@@ -2,7 +2,7 @@
 #ifndef KURLYK_HEADER_KURLYK_WEBSOCKET_CLIENT_SIMPLE_WEB_SIMPLE_WEB_SOCKET_CLIENT_ADAPTER_HPP_INCLUDED
 #define KURLYK_HEADER_KURLYK_WEBSOCKET_CLIENT_SIMPLE_WEB_SIMPLE_WEB_SOCKET_CLIENT_ADAPTER_HPP_INCLUDED
 
-/// \file WebSocketClientAdapter.hpp
+/// \file SimpleWebSocketClientAdapter.hpp
 /// \brief Defines the SimpleWebSocketClientAdapter class, an adapter for managing WebSocket connections using the Simple-WebSocket-Server library.
 /// This file declares the SimpleWebSocketClientAdapter class, which serves as an adapter
 /// for managing WebSocket client connections with the Simple-WebSocket-Server library.

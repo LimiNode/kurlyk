@@ -920,10 +920,12 @@ cmake --build build-full-cpp11-smoke
 
 ## Документация
 
-Генерация Doxygen:
+Для сборки справочника нужен Doxygen 1.11.0. Скрипт проверит версию
+Kurlyk в заголовке `build/docs/html/index.html`.
 
 ```bash
-doxygen Doxyfile
+git submodule update --init -- .github/doxygen-awesome-css
+cmake -P cmake/build_docs.cmake
 ```
 
 Опубликованная документация: <https://liminode.github.io/kurlyk/>.

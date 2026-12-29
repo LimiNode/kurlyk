@@ -1,5 +1,7 @@
 # Kurlyk 1.2.0
 
+[Released on 18 December 2026](https://github.com/LimiNode/kurlyk/releases/tag/v1.2.0).
+
 This release extends the header-only C++11/17 client with scoped cancellation, receive budgets and an optional HTTP listener while preserving the released client entry points and unlimited defaults.
 
 ## Choosing the HTTP API
