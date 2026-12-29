@@ -2,31 +2,42 @@ name: publish
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  deploy:
+  documentation:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          submodules: "true"
-          fetch-depth: 0
-      - name: Inject version into mainpage.dox
+          persist-credentials: false
+      - name: Prepare the theme and Doxygen 1.11.0
         run: |
-          TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "0.0.0-untagged")
-          TAG=$(echo "$TAG" | sed 's/^v//')
-          echo "Using version: $TAG"
-          test -f docs/mainpage.dox || { echo "mainpage.dox not found!"; exit 1; }
-          sed -i "0,/VERSION_PLACEHOLDER/s//$TAG/" docs/mainpage.dox
-      - name: Generate Documentation
-        uses: mattnotmitt/doxygen-action@edge
+          git submodule update --init -- .github/doxygen-awesome-css
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o doxygen.tar.gz \
+            https://github.com/doxygen/doxygen/releases/download/Release_1_11_0/doxygen-1.11.0.linux.bin.tar.gz
+          echo 'db68ca22b43c3d7efd15351329db5af9146ab1ac7eaccd61a894fe36612da8fb  doxygen.tar.gz' | sha256sum --check
+          tar -xzf doxygen.tar.gz doxygen-1.11.0/bin/doxygen
+          echo "$RUNNER_TEMP/doxygen-1.11.0/bin" >> "$GITHUB_PATH"
+      - name: Build and verify the project version in the HTML header
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || (github.ref_type == 'tag' && github.ref_name) || '' }}
+        run: cmake "-DKURLYK_RELEASE_TAG=$RELEASE_TAG" -P cmake/build_docs.cmake
       - name: Publish generated content to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.ACCESS_TOKEN }}
-          publish_dir: docs/html
+          publish_dir: build/docs/html
           publish_branch: gh-pages

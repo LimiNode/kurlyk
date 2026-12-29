@@ -186,10 +186,18 @@ cmake --build build-full-cpp11-smoke
 
 ## Documentation
 
-Generate Doxygen documentation:
+Use Doxygen 1.11.0 to build and verify the HTML reference from the repository root.
 
 ```bash
-doxygen Doxyfile
+git submodule update --init -- .github/doxygen-awesome-css
+cmake -P cmake/build_docs.cmake
 ```
 
-Published documentation: <https://newyaroslav.github.io/kurlyk/>.
+The script reads the Kurlyk version from `project()` in `CMakeLists.txt` and
+checks the generated project header in `build/docs/html/index.html`. To verify
+a release tag locally, pass it before `-P`, for example
+`cmake "-DKURLYK_RELEASE_TAG=v1.2.1" -P cmake/build_docs.cmake`.
+
+The [documentation workflow](../.github/workflows/publish.yaml) verifies
+pull requests, version tags and published releases. Only a push to `main`
+or a manual run on `main` can update the [published documentation](https://liminode.github.io/kurlyk/).

@@ -1,6 +1,8 @@
 # Kurlyk 1.2.1
 
-This candidate preserves the [1.2.0 admission contract](release-notes-v1.2.0.md#migration-from-111).
+[Released on 28 December 2026](https://github.com/LimiNode/kurlyk/releases/tag/v1.2.1).
+
+Kurlyk 1.2.1 preserves the [1.2.0 admission contract](release-notes-v1.2.0.md#migration-from-111).
 No changes to client configuration or public API signatures are required.
 
 ## HTTP admission

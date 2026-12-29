@@ -2,7 +2,7 @@
 #ifndef KURLYK_HEADER_KURLYK_HTTP_HTTP_REQUEST_MANAGER_HTTP_REQUEST_HANDLER_HPP_INCLUDED
 #define KURLYK_HEADER_KURLYK_HTTP_HTTP_REQUEST_MANAGER_HTTP_REQUEST_HANDLER_HPP_INCLUDED
 
-/// \file RequestHandler.hpp
+/// \file HttpRequestHandler.hpp
 /// \brief Defines the HttpRequestHandler class for managing asynchronous HTTP requests.
 
 #include "receive_memory.hpp"
